@@ -70,8 +70,18 @@ refresh6=()=>{
  }
  redraw6()
 }
+let gpsView94=false
 redraw6=()=>{
- if(!V.clientWidth)return
+ // The profile can be hidden on a direct GPS launch.
+ if(gpsView94){
+  room.visible=board.visible=false
+  actor.scale.setScalar(1);robot.scale.setScalar(.36)
+  R.setSize(84,92);C.aspect=84/92
+  C.position.set(0,1.35,4.2);C.lookAt(0,1.04,0)
+  C.updateProjectionMatrix()
+  return
+ }
+ if(!V.clientWidth||!V.clientHeight)return
  R.setSize(V.clientWidth,V.clientHeight);C.aspect=V.clientWidth/V.clientHeight
  let map=mode6===2
  room.visible=!map;board.visible=map;actor.scale.setScalar(map?.49:1);robot.scale.setScalar(map?.22:.39)
@@ -79,7 +89,7 @@ redraw6=()=>{
  else {C.position.set(0,1.27,4.14*Math.max(1,.87/C.aspect));C.lookAt(0,1.04,0)}
  C.updateProjectionMatrix()
 }
-window.rigMode7=on=>{room.visible=!on;if(on){R.setSize(84,92);C.aspect=84/92;C.updateProjectionMatrix()}};window.addEventListener('resize',redraw6)
+window.rigMode7=on=>{gpsView94=on;redraw6()};window.addEventListener('resize',redraw6)
 V.onpointerdown=e=>{
  if(mode6===2){
   let rect=V.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2),C)
