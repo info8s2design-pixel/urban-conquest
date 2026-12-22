@@ -1,0 +1,71 @@
+name: Build signed Android APK
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Build APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="$ANDROID_HOME/platforms/android-35/android.jar"
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          VERSION=$(python3 -c 'import re; print(re.search(r"<title>Urban Conquest[^<]*?([0-9]+\.[0-9]+\.[0-9]+)</title>",open("index.html").read(500)).group(1))')
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          CODE=$((1000 + GITHUB_RUN_NUMBER))
+          mkdir -p build/classes build/dex build/assets
+          cp index.html build/assets/
+          sed -E "s/versionCode=\"[0-9]+\"/versionCode=\"$CODE\"/; s/versionName=\"[^\"]+\"/versionName=\"$VERSION\"/" android/src/AndroidManifest.xml > build/AndroidManifest.xml
+          javac --release 8 -classpath "$SDK" -d build/classes android/src/Game.java
+          "$BT/d8" --lib "$SDK" --min-api 26 --output build/dex $(find build/classes -name '*.class')
+          "$BT/aapt" package -f -M build/AndroidManifest.xml -I "$SDK" -A build/assets -S android/src/res -F build/base.apk
+          (cd build/dex && zip -q ../base.apk classes.dex)
+          "$BT/zipalign" -f -P 16 4 build/base.apk build/aligned.apk
+      - name: Sign and verify APK
+        env:
+          KS_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          KS="$RUNNER_TEMP/urban-conquest.jks"
+          trap 'rm -f "$KS"' EXIT
+          printf '%s' "$KS_BASE64" | base64 --decode > "$KS"
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          "$BT/apksigner" sign --ks "$KS" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KS_PASSWORD --key-pass env:KEY_PASSWORD --out "build/UrbanConquest-GPS-$VERSION.apk" build/aligned.apk
+          "$BT/apksigner" verify --verbose --print-certs "build/UrbanConquest-GPS-$VERSION.apk" | tee build/certificate.txt
+          grep -qi '4cbf2c12c2fca7c59f257520bfb3d420cad6c9aff00e729392f48eefbef29998' build/certificate.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UrbanConquest-GPS-${{ env.VERSION }}
+          path: build/UrbanConquest-GPS-*.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$VERSION"
+          APK="build/UrbanConquest-GPS-$VERSION.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "Urban Conquest $VERSION" --notes "Android APK signed with 8S2 Design. First migration from 0.8.2 requires reinstall due to changed certificate."
+          fi
