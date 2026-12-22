@@ -18,12 +18,12 @@ async function request(path,method='GET',body,token){
 function accept(data){if(!data?.access_token||!data?.refresh_token)throw Error('Sessione non disponibile');save({access_token:data.access_token,refresh_token:data.refresh_token,expires_at:Math.floor(Date.now()/1000)+(data.expires_in||3600)});}
 async function token(){if(!session)throw Error('Accedi prima');if(session.expires_at<Date.now()/1000+60){try{accept(await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:session.refresh_token}))}catch(e){if(e.status===400||e.status===401){save(null);profile=null;render()}throw e}}return session.access_token}
 function render(){
- form.hidden=!!session;panel.hidden=!session;
+ form.hidden=!!session;panel.hidden=!session; $('onlineMap91').hidden=!profile;
  $('onlineCreateFields90').hidden=!!profile;
  $('onlineStats90').hidden=!profile;
  if(profile){$('onlineName90').value=profile.agent_name;$('onlineFaction90').textContent=['NEXUS','INFERNO','VENOM','ECLIPSE'][profile.faction];$('onlineTi90').textContent=profile.titanium+' Ti';$('onlineXP90').textContent=profile.xp+' XP · LV '+profile.level;}
 }
-async function load(){const t=await token();const user=await request('/auth/v1/user','GET',undefined,t);const rows=await request('/rest/v1/profiles?id=eq.'+encodeURIComponent(user.id)+'&select=id,agent_name,faction,titanium,xp,level','GET',undefined,t);profile=rows?.[0]||null;render();message(profile?'Profilo online sincronizzato. Le conquiste restano locali in questa versione.':'Account attivo. Crea il tuo profilo online.');return user}
+async function load(){const t=await token();const user=await request('/auth/v1/user','GET',undefined,t);const rows=await request('/rest/v1/profiles?id=eq.'+encodeURIComponent(user.id)+'&select=id,agent_name,faction,titanium,xp,level','GET',undefined,t);profile=rows?.[0]||null;render();message(profile?'Profilo online sincronizzato. Puoi aprire la mappa multiplayer.':'Account attivo. Crea il tuo profilo online.');return user}
 async function action(fn){if(busy)return;busy=true;for(const b of document.querySelectorAll('#online90 button'))b.disabled=true;try{await fn()}catch(e){message(e.message||'Operazione non riuscita')}finally{password.value='';busy=false;for(const b of document.querySelectorAll('#online90 button'))b.disabled=false;render()}}
 function credentials(){const e=email.value.trim(),p=password.value;if(!e||!email.checkValidity()||p.length<8)throw Error('Inserisci email valida e password di almeno 8 caratteri.');return {email:e,password:p}}
 $('onlineLogin90').onclick=()=>action(async()=>{accept(await request('/auth/v1/token?grant_type=password','POST',credentials()));await load()});
@@ -34,5 +34,15 @@ $('onlineRefresh90').onclick=()=>action(load);
 $('onlineLogout90').onclick=()=>action(async()=>{try{if(session)await request('/auth/v1/logout?scope=local','POST',undefined,await token())}finally{save(null);profile=null;render();message('Disconnesso. I progressi locali sono invariati.')}});
 form.addEventListener('submit',e=>{e.preventDefault();$('onlineLogin90').click()});
 if(location.hash.includes('access_token=')||location.hash.includes('error_description=')){history.replaceState(null,'',location.pathname+location.search);message('Conferma email: accedi con le tue credenziali.')}
+window.ucOnline91={
+ profile:()=>profile?{...profile}:null,
+ nearby:async(lat,lon)=>{
+  const dy=0.018,dx=Math.min(0.25,dy/Math.max(0.08,Math.cos(lat*Math.PI/180)));
+  const query='/rest/v1/territories?select=id,latitude,longitude,faction,tower_level&latitude=gte.'+(lat-dy)+'&latitude=lte.'+(lat+dy)+'&longitude=gte.'+(lon-dx)+'&longitude=lte.'+(lon+dx)+'&limit=1000';
+  return await request(query,'GET',undefined,await token());
+ },
+ capture:async(fix)=>{const result=await request('/rest/v1/rpc/capture_neutral','POST',{p_lat:fix.xy[1],p_lon:fix.xy[0],p_accuracy:fix.acc,p_fix_time:new Date(fix.t).toISOString(),p_speed:fix.speed??null},await token());if(profile){Object.assign(profile,{titanium:result.titanium,xp:result.xp,level:result.level});render()}return result}
+};
+$('onlineMap91').onclick=()=>window.openOnline91();
 render();if(session)action(load);
 })();
