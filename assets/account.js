@@ -10,7 +10,7 @@ async function request(path,method='GET',body,token){
  const headers={apikey:key,'Content-Type':'application/json'};
  if(token)headers.Authorization='Bearer '+token;
  if(path.startsWith('/rest/'))headers.Prefer='return=representation';
- const response=await fetch(base+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(15000)});
+ const response=await fetch(base+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(15000):undefined});
  const raw=await response.text();let data=null;try{data=JSON.parse(raw)}catch{}
  if(!response.ok){const e=new Error(data?.msg||data?.message||data?.error_description||'Errore di connessione');e.status=response.status;throw e}
  return data;
@@ -19,7 +19,7 @@ function accept(data){if(!data?.access_token||!data?.refresh_token)throw Error('
 async function token(){if(!session)throw Error('Accedi prima');if(session.expires_at<Date.now()/1000+60){try{accept(await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:session.refresh_token}))}catch(e){if(e.status===400||e.status===401){save(null);profile=null;render()}throw e}}return session.access_token}
 function render(){
  form.hidden=!!session;panel.hidden=!session;
- $('onlineCreate90').hidden=!!profile;
+ $('onlineCreateFields90').hidden=!!profile;
  $('onlineStats90').hidden=!profile;
  if(profile){$('onlineName90').value=profile.agent_name;$('onlineFaction90').textContent=['NEXUS','INFERNO','VENOM','ECLIPSE'][profile.faction];$('onlineTi90').textContent=profile.titanium+' Ti';$('onlineXP90').textContent=profile.xp+' XP · LV '+profile.level;}
 }
