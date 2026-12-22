@@ -109,6 +109,7 @@ function fresh7(){return !!fix7&&Date.now()-fix7.t<20000&&fix7.acc>0&&fix7.acc<=
 function allowed7(){return fresh7()&&goal7&&!goal7.inspect&&(dist7(fix7.xy,goal7.xy)<=40||goal7.sector===key8(fix7.xy))}
 function read7(){
  W7('follow83').dataset.follow=track7&&watch7!==null?'yes':'no';
+ W7('mode7').style.color=fix7?(fix7.acc<=15?'#49fa94':fix7.acc<=25?'#a3e635':fix7.acc<=50?'#facc15':'#ff614f'):'';
  W7('mode7').textContent=fix7?'GPS ±'+Math.ceil(fix7.acc)+' m'+(fresh7()?'':' · attesa'):watch7!==null?'Ricerca GPS':'Esplorazione'
  W7('range7').textContent=goal7&&fix7?Math.round(dist7(fix7.xy,goal7.xy)).toLocaleString('it')+' m':''
  let b=W7('pick7');b.hidden=!goal7||goal7.inspect||!!fight7
@@ -150,6 +151,7 @@ function stop7(){
 function leave7(){stop7();live7=false;W7('world').hidden=true;P6.hidden=false;stats6();change6(0);window.dispatchEvent(new Event('resize'))}
 function end7(msg){if(fight7)active81(0);fight7=null;cancelAnimationFrame(raf7);W7('gpsgame').hidden=true;W7('scan7').style.display='flex';info7(msg);read7()}
 function play7(){
+ if(window.onlineMode91){window.captureOnline91();return;}
  if(!allowed7()||fight7)return
  let tower=state8.cells[goal7.sector]
  if(tower&&tower.owner===faction)return strong8()
@@ -180,7 +182,7 @@ try{let stored=JSON.parse(localStorage.getItem('uc.territory8'));if(stored&&stor
 const paint8=n=>n<0?'#e1e9f4':colors[n]
 const label8=n=>n<0?'Neutrale':teams[n]
 function flash8(msg){clearTimeout(toast8);W7('noti8').hidden=false;W7('noti8').textContent=msg;toast8=setTimeout(()=>W7('noti8').hidden=true,3400)}
-function store8(){try{localStorage.setItem('uc.territory8',JSON.stringify(state8))}catch{flash8('Spazio insufficiente per salvare i territori')}}
+function store8(){if(window.onlineMode91)return;try{localStorage.setItem('uc.territory8',JSON.stringify(state8))}catch{flash8('Spazio insufficiente per salvare i territori')}}
 const side8=61,earth8=6378137
 function axial8(xy){
  const x=xy[0]*rad7*earth8/side8,z=Math.asinh(Math.tan(xy[1]*rad7))*earth8/side8
@@ -192,6 +194,7 @@ function axial8(xy){
 }
 const key8=xy=>axial8(xy).join(':')
 function owner8(k){
+ if(window.onlineMode91)return window.onlineCells91[k]?.owner??-1;
  if(state8.cells[k])return state8.cells[k].owner
  let [q,r]=k.split(':').map(Number),v=(Math.imul(q,73856093)^Math.imul(r,19349663))>>>0
  return v%7<3?-1:(v>>>6)%4
@@ -285,6 +288,7 @@ function setup8(){
  grid8();rebuild8()
 }
 function collect8(){
+ if(window.onlineMode91)return flash8('Raccolta online non ancora disponibile');
  if(!allowed7()||!goal7.sector||fight7)return
  let now=day8(),k=goal7.sector
  if(state8.day!==now){state8.day=now;state8.collected={}}
@@ -316,6 +320,7 @@ function list8(){
 }
 function relation81(id){return id<0?'Neutrale':id===faction?'Alleato':'Nemico'}
 function read8(){
+ if(window.onlineMode91){window.readOnline91();return;}
  let b=W7('pick7'),earn=W7('earn8'),count=Object.values(state8.cells).filter(c=>c.owner===faction).length
  W7('balance8').textContent=d.ti+' Ti';W7('total8').textContent=teams[faction]+' · '+count+(count===1?' torre':' torri')
  W7('total8').style.color=colors[faction]
@@ -424,6 +429,7 @@ function active81(i){
  page81=i;Array.from(dock81.children).forEach((el,j)=>{if(j===i)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')})
 }
 function go81(i){
+ if(window.onlineMode91&&i>1)window.closeOnline91();
  if(!locked81())return
  if(fight7&&i>1&&!confirm('Uscire dalla battaglia in corso?'))return
  if(i===1&&fight7){active81(1);return}
@@ -460,7 +466,7 @@ function daily83(){if(!state8.missions83||state8.missions83.day!==day8())state8.
 function record83(type,key){let m=daily83();if(!m[type].includes(key))m[type].push(key)}
 function claim83(type){let m=daily83(),t=tasks83.find(x=>x[0]===type);if(!t||m[type].length<t[2]||m.claimed.includes(type))return;m.claimed.push(type);d.ti+=t[3];save();store8();renderDaily83();read7()}
 function renderDaily83(){let m=daily83(),root=W7('dailyList83');root.replaceChildren();for(let [id,label,goal,reward] of tasks83){let a=document.createElement('article'),title=document.createElement('strong'),p=document.createElement('progress'),b=document.createElement('button');title.textContent=label+' · '+Math.min(m[id].length,goal)+'/'+goal;p.max=goal;p.value=Math.min(m[id].length,goal);b.textContent=m.claimed.includes(id)?'Riscattata':'Riscatta '+reward+' Ti';b.disabled=m.claimed.includes(id)||m[id].length<goal;b.onclick=()=>claim83(id);a.append(title,p,b);root.append(a)}}
-function missions83(){if(fight7)return;renderDaily83();W7('daily83').showModal()}
+function missions83(){if(window.onlineMode91)return flash8('Missioni online in arrivo');if(fight7)return;renderDaily83();W7('daily83').showModal()}
 function nearby83(){if(!ready7||!fix7||fight7||!fresh7())return;let k=key8(fix7.xy),p=targets8(fix7.xy).find(x=>x.sector===k);if(p){target7(p);manual83=false}}
 const unity81=location.hash.match(/^#world([0-3])$/)
 if(!locked81()&&unity81){lockId81=Number(unity81[1]);try{localStorage.setItem('uc.lock81',String(lockId81))}catch{};style6(lockId81)}
@@ -474,3 +480,49 @@ else{
 
 
 window.gpsActive7=()=>live7&&!!fix7
+window.onlineMode91=false;window.onlineCells91={};
+let backup91=null,onlineBusy91=false,onlineReady91=false,onlineTimer91=null,onlineEpoch91=0,onlineSync91=false;
+window.openOnline91=function(){
+ const p=window.ucOnline91?.profile();if(!p||window.onlineMode91||fight7)return;
+ backup91={state:state8,faction:faction};window.onlineMode91=true;window.onlineCells91={};
+ state8={cells:window.onlineCells91,collected:{},day:day8(),grid:82};
+ faction=p.faction;signature8='';gridState8='';onlineReady91=false;goal7=null;onlineEpoch91++;
+ W7('faction81').textContent=teams[faction]+' · ONLINE';W7('faction81').style.color=colors[faction];
+ go81(0);if(ready7){grid8();rebuild8()}read7();
+ refreshOnline91();onlineTimer91=setInterval(refreshOnline91,15000);
+};
+window.closeOnline91=function(){
+ if(!window.onlineMode91)return;
+ onlineEpoch91++;clearInterval(onlineTimer91);window.onlineMode91=false;onlineReady91=false;
+ state8=backup91.state;faction=backup91.faction;backup91=null;window.onlineCells91={};goal7=null;signature8='';gridState8='';
+ W7('faction81').textContent=teams[faction];W7('faction81').style.color=colors[faction];
+ if(ready7){grid8();rebuild8()}read7();
+};
+async function refreshOnline91(){
+ if(!window.onlineMode91||!live7||!atlas7||onlineSync91)return;
+ const epoch=onlineEpoch91;onlineSync91=true;
+ try{
+  const c=atlas7.getCenter(),rows=await window.ucOnline91.nearby(c.lat,c.lng);
+  if(!window.onlineMode91||epoch!==onlineEpoch91)return;
+  if(!Array.isArray(rows))throw Error('Dati non disponibili');
+  const cells={};for(const t of rows){if(typeof t.id==='string'&&/^-?\d+:-?\d+$/.test(t.id))cells[t.id]={xy:[t.longitude,t.latitude],owner:t.faction,level:t.tower_level,name:'Settore '+t.id}}
+  window.onlineCells91=cells;state8.cells=cells;onlineReady91=true;signature8='';gridState8='';grid8();rebuild8();read7();
+  if(!W7('radar8').hidden)list8();
+ }catch(e){if(epoch===onlineEpoch91){onlineReady91=false;info7('Sincronizzazione online non disponibile. Riprovo automaticamente.');read7()}}
+ finally{onlineSync91=false}
+}
+window.readOnline91=function(){
+ const p=window.ucOnline91?.profile(),b=W7('pick7'),earn=W7('earn8');
+ earn.hidden=true;W7('balance8').textContent=(p?.titanium??0)+' Ti online';
+ W7('total8').textContent='ONLINE · '+(p?teams[p.faction]:'Account richiesto');W7('total8').style.color=colors[faction];
+ b.hidden=false;const k=fix7?key8(fix7.xy):null;
+ b.disabled=!p||!onlineReady91||onlineBusy91||!fresh7()||!k||!!state8.cells[k]||goal7?.sector!==k;
+ b.textContent=onlineBusy91?'Conquista in corso…':!onlineReady91?'Sincronizzazione online…':!fresh7()?'GPS preciso richiesto · ≤25 m':goal7?.sector!==k?'Seleziona il settore GPS attuale':state8.cells[k]?'Settore già occupato':'Conquista online · +80 Ti';
+};
+window.captureOnline91=async function(){
+ if(!window.onlineMode91||onlineBusy91||!onlineReady91||!fresh7()||!goal7||goal7.sector!==key8(fix7.xy)||state8.cells[goal7.sector])return;
+ const epoch=onlineEpoch91,fix={...fix7,xy:[...fix7.xy]};onlineBusy91=true;read7();
+ try{await window.ucOnline91.capture(fix);if(epoch===onlineEpoch91){info7('Conquista online registrata · +80 Ti · +100 XP');onlineReady91=false;await refreshOnline91()}}
+ catch(e){if(epoch===onlineEpoch91){info7('Conquista non riuscita: '+e.message);await refreshOnline91()}}
+ finally{onlineBusy91=false;if(epoch===onlineEpoch91)read7()}
+};
