@@ -23,18 +23,21 @@ function render(){
  $('onlineStats90').hidden=!profile;
  if(profile){$('onlineName90').value=profile.agent_name;$('onlineFaction90').textContent=['NEXUS','INFERNO','VENOM','ECLIPSE'][profile.faction];$('onlineTi90').textContent=profile.titanium+' Ti';$('onlineXP90').textContent=profile.xp+' XP · LV '+profile.level;}
 }
-async function load(){const t=await token();const user=await request('/auth/v1/user','GET',undefined,t);const rows=await request('/rest/v1/profiles?id=eq.'+encodeURIComponent(user.id)+'&select=id,agent_name,faction,titanium,xp,level','GET',undefined,t);profile=rows?.[0]||null;render();message(profile?'Profilo online sincronizzato. Puoi aprire la mappa multiplayer.':'Account attivo. Crea il tuo profilo online.');return user}
-async function action(fn){if(busy)return;busy=true;for(const b of document.querySelectorAll('#online90 button'))b.disabled=true;try{await fn()}catch(e){message(e.message||'Operazione non riuscita')}finally{password.value='';busy=false;for(const b of document.querySelectorAll('#online90 button'))b.disabled=false;render()}}
+let entering=false;
+async function load(){const t=await token();const user=await request('/auth/v1/user','GET',undefined,t);const rows=await request('/rest/v1/profiles?id=eq.'+encodeURIComponent(user.id)+'&select=id,agent_name,faction,titanium,xp,level','GET',undefined,t);profile=rows?.[0]||null;render();message(profile?'Profilo online sincronizzato. Puoi aprire la mappa multiplayer.':'Account attivo. Crea il tuo profilo online.');if(entering&&profile)enterOnline92();return user}
+async function action(fn){if(busy)return;busy=true;for(const b of document.querySelectorAll('#online90 button'))b.disabled=true;try{await fn()}catch(e){if(e.status===401){save(null);profile=null;message('Sessione scaduta. Accedi di nuovo.')}else message(e.message||'Operazione non riuscita')}finally{password.value='';busy=false;for(const b of document.querySelectorAll('#online90 button'))b.disabled=false;render()}}
 function credentials(){const e=email.value.trim(),p=password.value;if(!e||!email.checkValidity()||p.length<8)throw Error('Inserisci email valida e password di almeno 8 caratteri.');return {email:e,password:p}}
 $('onlineLogin90').onclick=()=>action(async()=>{accept(await request('/auth/v1/token?grant_type=password','POST',credentials()));await load()});
 $('onlineSignup90').onclick=()=>action(async()=>{const result=await request('/auth/v1/signup?redirect_to='+encodeURIComponent(site),'POST',credentials());if(result?.access_token){accept(result);await load()}else message('Controlla la tua email, conferma l’indirizzo e torna qui per accedere. Se il servizio email non è disponibile, contatta l’amministratore.')});
 $('onlineCreate90').onclick=()=>action(async()=>{const name=$('onlineName90').value.trim(),f=Number($('onlineSelect90').value);if(!name||name.length>18||!Number.isInteger(f)||f<0||f>3)throw Error('Controlla nome e fazione.');if(!confirm('Confermi la fazione online? Non potrai cambiarla.'))return;const user=await load();if(profile)return;await request('/rest/v1/profiles','POST',{id:user.id,agent_name:name,faction:f},await token());await load()});
 $('onlineRename90').onclick=()=>action(async()=>{if(!profile)return;const name=$('onlineName90').value.trim();if(!name||name.length>18)throw Error('Nome agente non valido.');await request('/rest/v1/profiles?id=eq.'+encodeURIComponent(profile.id),'PATCH',{agent_name:name},await token());await load()});
 $('onlineRefresh90').onclick=()=>action(load);
-$('onlineLogout90').onclick=()=>action(async()=>{try{if(session)await request('/auth/v1/logout?scope=local','POST',undefined,await token())}finally{save(null);profile=null;render();message('Disconnesso. I progressi locali sono invariati.')}});
+$('onlineLogout90').onclick=()=>action(async()=>{if(onlineBusy91)throw Error('Conquista in corso');try{if(session)await request('/auth/v1/logout?scope=local','POST',undefined,await token())}finally{save(null);profile=null;if(window.onlineMode91)main92();render();message('Disconnesso. I progressi locali sono invariati.')}});
 form.addEventListener('submit',e=>{e.preventDefault();$('onlineLogin90').click()});
 if(location.hash.includes('access_token=')||location.hash.includes('error_description=')){history.replaceState(null,'',location.pathname+location.search);message('Conferma email: accedi con le tue credenziali.')}
 window.ucOnline91={
+ resume(){entering=true;if(session){message('Accesso in corso…');action(load)}else message('Accedi o crea un account per giocare online.')},
+ cancel(){entering=false},
  profile:()=>profile?{...profile}:null,
  nearby:async(lat,lon)=>{
   const dy=0.018,dx=Math.min(0.25,dy/Math.max(0.08,Math.cos(lat*Math.PI/180)));
@@ -43,6 +46,6 @@ window.ucOnline91={
  },
  capture:async(fix)=>{const result=await request('/rest/v1/rpc/capture_neutral','POST',{p_lat:fix.xy[1],p_lon:fix.xy[0],p_accuracy:fix.acc,p_fix_time:new Date(fix.t).toISOString(),p_speed:fix.speed??null},await token());if(profile){Object.assign(profile,{titanium:result.titanium,xp:result.xp,level:result.level});render()}return result}
 };
-$('onlineMap91').onclick=()=>window.openOnline91();
-render();if(session)action(load);
+$('onlineMap91').onclick=()=>enterOnline92();
+render();
 })();

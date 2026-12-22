@@ -429,8 +429,8 @@ function active81(i){
  page81=i;Array.from(dock81.children).forEach((el,j)=>{if(j===i)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')})
 }
 function go81(i){
- if(window.onlineMode91&&i>1)window.closeOnline91();
- if(!locked81())return
+ if(window.onlineMode91&&i>1)return onlinePanel92(i)
+ if(!window.onlineMode91&&!locked81())return
  if(fight7&&i>1&&!confirm('Uscire dalla battaglia in corso?'))return
  if(i===1&&fight7){active81(1);return}
  
@@ -449,12 +449,15 @@ function go81(i){
  else{stats6();change6(0);redraw6()}
 }
 function routeBack81(){
+ if($('panel92').open){$('panel92').close();return true}
+ if($('daily83').open){$('daily83').close();return true}
+ if(!$('launch92').hidden)return false
  if($('lock81').open){$('lock81').close();return true}
- if(!locked81())return false
+ if(!$('join81').hidden){main92();return true}
  if(fight7){if(confirm('Abbandonare la battaglia?')){end7('Battaglia interrotta.');go81(0)}return true}
  if(playing){home();return true}
  if(page81!==0||!$('radar8').hidden){go81(0);return true}
- return false
+ main92();return true
 }
 function remember81(){
  const on=watch7!==null;resume81=on
@@ -470,13 +473,14 @@ function missions83(){if(window.onlineMode91)return flash8('Missioni online in a
 function nearby83(){if(!ready7||!fix7||fight7||!fresh7())return;let k=key8(fix7.xy),p=targets8(fix7.xy).find(x=>x.sector===k);if(p){target7(p);manual83=false}}
 const unity81=location.hash.match(/^#world([0-3])$/)
 if(!locked81()&&unity81){lockId81=Number(unity81[1]);try{localStorage.setItem('uc.lock81',String(lockId81))}catch{};style6(lockId81)}
+function offline92(){
 if(locked81())start81()
 else{
  P6.hidden=true;old6.hidden=true;$('join81').hidden=false
  $('name81').value=profile6.alias
  if(d.w||Object.keys(state8.cells).length||profile6.alias!=='Agente')$('intro81').textContent='I progressi della v0.8 sono conservati. Conferma la fazione proposta o scegline un’altra prima del blocco.'
  teamCards81()
-}
+}}
 
 
 window.gpsActive7=()=>live7&&!!fix7
@@ -486,15 +490,15 @@ window.openOnline91=function(){
  const p=window.ucOnline91?.profile();if(!p||window.onlineMode91||fight7)return;
  backup91={state:state8,faction:faction};window.onlineMode91=true;window.onlineCells91={};
  state8={cells:window.onlineCells91,collected:{},day:day8(),grid:82};
- faction=p.faction;signature8='';gridState8='';onlineReady91=false;goal7=null;onlineEpoch91++;
+ faction=p.faction;refresh6();signature8='';gridState8='';onlineReady91=false;goal7=null;onlineEpoch91++;
  W7('faction81').textContent=teams[faction]+' · ONLINE';W7('faction81').style.color=colors[faction];
- go81(0);if(ready7){grid8();rebuild8()}read7();
+ dock81.hidden=false;go81(0);if(ready7){grid8();rebuild8()}read7();
  refreshOnline91();onlineTimer91=setInterval(refreshOnline91,15000);
 };
 window.closeOnline91=function(){
  if(!window.onlineMode91)return;
  onlineEpoch91++;clearInterval(onlineTimer91);window.onlineMode91=false;onlineReady91=false;
- state8=backup91.state;faction=backup91.faction;backup91=null;window.onlineCells91={};goal7=null;signature8='';gridState8='';
+ state8=backup91.state;faction=backup91.faction;refresh6();backup91=null;window.onlineCells91={};goal7=null;signature8='';gridState8='';
  W7('faction81').textContent=teams[faction];W7('faction81').style.color=colors[faction];
  if(ready7){grid8();rebuild8()}read7();
 };
