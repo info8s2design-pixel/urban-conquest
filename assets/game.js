@@ -7,27 +7,28 @@ function source7(name,features){if(atlas7&&atlas7.getSource(name))atlas7.getSour
 function feat7(type,coordinates,properties={}){return {type:'Feature',geometry:{type,coordinates},properties}}
 function ring7(c,r,n){let arr=[];for(let i=0;i<n;i++){let a=Math.PI*2*i/n;arr.push([c[0]+r*Math.sin(a)/111195/Math.cos(c[1]*rad7),c[1]+r*Math.cos(a)/111195])}arr.push(arr[0]);return arr}
 function style7(){
- const layers=[{id:'sky',type:'background',paint:{'background-color':'#0a1a2a'}}]
+ const layers=[{id:'sky',type:'background',paint:{'background-color':'#061526'}}]
  function lay(id,type,source,paint,extra={}){layers.push({id,type,source:'planet','source-layer':source,paint,...extra})}
  const line=(id,source,c,w,extra={})=>lay(id,'line',source,{'line-color':c,'line-width':w},extra)
- lay('land','fill','landcover',{'fill-color':'#113831','fill-opacity':.78})
- lay('park','fill','park',{'fill-color':'#114039','fill-opacity':.7})
- lay('water','fill','water',{'fill-color':'#075278'})
+ lay('land','fill','landcover',{'fill-color':'#103137','fill-opacity':.78})
+ lay('park','fill','park',{'fill-color':'#103d40','fill-opacity':.7})
+ lay('water','fill','water',{'fill-color':'#075075'})
  line('streams','waterway','#147592',2)
  const major=['match',['get','class'],['motorway','primary','trunk','secondary'],1.55,['service','path','track'],.36,1]
  const width=n=>['interpolate',['exponential',1.8],['zoom'],12,['*',.65*n,major],16,['*',5*n,major],19,['*',28*n,major]]
  const roadFilter=['all',['==',['geometry-type'],'LineString'],['!=',['get','class'],'rail'],['!=',['get','brunnel'],'tunnel']]
- line('outer','transportation','#2b6898',width(1.38),{filter:roadFilter})
- line('roads','transportation',['match',['get','class'],['primary','secondary','trunk','motorway'],'#a6d9fc',['path','service','track'],'#4e758d','#78a8c9'],width(1),{filter:roadFilter})
+ lay('roadGlow95','line','transportation',{'line-color':'#17baff','line-width':width(2.4),'line-opacity':.26,'line-blur':5},{minzoom:14,filter:roadFilter})
+ line('outer','transportation','#1584b7',width(1.38),{filter:roadFilter})
+ line('roads','transportation',['match',['get','class'],['primary','secondary','trunk','motorway'],'#89eaff',['path','service','track'],'#4e758d','#59b8da'],width(1),{filter:roadFilter})
  line('rail','transportation','#a98563',1.5,{filter:['==',['get','class'],'rail']})
  lay('tunnels','line','transportation',{'line-color':'#608197','line-width':1.4,'line-dasharray':[2,3]},{filter:['==',['get','brunnel'],'tunnel']})
  lay('plots','fill','building',{'fill-color':'#2d4b68'}, {minzoom:13})
  line('footprints','building','#70bbd1',.72,{minzoom:14})
  const height=['max',0,['to-number',['get','render_height'],7]]
- lay('blocks','fill-extrusion','building',{'fill-extrusion-color':['interpolate',['linear'],height,0,'#1f3651',11,'#345581',25,'#537089',43,'#ffb354',75,'#4786a3'],'fill-extrusion-height':height,'fill-extrusion-base':['max',0,['to-number',['get','render_min_height'],0]],'fill-extrusion-opacity':.88,'fill-extrusion-vertical-gradient':true},{minzoom:14,filter:['!=',['get','hide_3d'],true]})
+ lay('blocks','fill-extrusion','building',{'fill-extrusion-color':['interpolate',['linear'],height,0,'#1f3651',11,'#204264',25,'#2a587b',43,'#3d7498',75,'#4786a3'],'fill-extrusion-height':height,'fill-extrusion-base':['max',0,['to-number',['get','render_min_height'],0]],'fill-extrusion-opacity':.88,'fill-extrusion-vertical-gradient':true},{minzoom:14,filter:['!=',['get','hide_3d'],true]})
  lay('names','symbol','transportation_name',{'text-color':'#edfbff','text-halo-color':'#081831','text-halo-width':1.6},{minzoom:14,layout:{'symbol-placement':'line','text-field':['coalesce',['get','name:it'],['get','name'],''],'text-font':['Noto Sans Regular'],'text-size':12,'text-pitch-alignment':'viewport','symbol-spacing':320}})
  lay('places','symbol','place',{'text-color':'#def9ff','text-halo-color':'#071626','text-halo-width':2},{maxzoom:15,layout:{'text-field':['coalesce',['get','name:it'],['get','name'],''],'text-font':['Noto Sans Regular'],'text-size':14}})
- return {version:8,light:{anchor:'viewport',color:'#f9edda',intensity:.58,position:[1.2,225,38]},glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{planet:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers}
+ return {version:8,light:{anchor:'viewport',color:'#dcf6ff',intensity:.58,position:[1.2,225,38]},glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{planet:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers}
 }
 function grid7(){grid8()}
 function flip7(){gridOn7=!gridOn7;grid7();W7('grid7').style.color=gridOn7?'cyan':'white'}
@@ -37,12 +38,13 @@ function setup7(){
  for(let id of ['sectors','range','player','target'])atlas7.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}})
  const layer=(id,type,source,paint,before)=>atlas7.addLayer({id,type,source,paint},before)
  layer('control','fill','sectors',{'fill-color':['get','t'],'fill-opacity':['get','alpha']},'blocks')
- layer('borders','line','sectors',{'line-color':['get','t'],'line-width':1.65,'line-opacity':.87},'blocks')
+ layer('borders','line','sectors',{'line-color':['get','t'],'line-width':1.15,'line-opacity':.75},'blocks')
  layer('aura','fill','range',{'fill-color':'#00e7f8','fill-opacity':.08})
+ layer('edge95','line','range',{'line-color':'#00edff','line-width':9,'line-blur':7,'line-opacity':.55})
  layer('radius','line','range',{'line-color':'#27ebff','line-width':2})
  layer('track','circle','player',{'circle-color':'#00eaff','circle-radius':6,'circle-stroke-width':2,'circle-stroke-color':'white'})
- layer('pulse','circle','target',{'circle-radius':23,'circle-color':'#d783ff','circle-opacity':.28,'circle-blur':.43})
- layer('point','circle','target',{'circle-radius':9,'circle-color':'#9a31ee','circle-stroke-color':'#fff','circle-stroke-width':2})
+ layer('pulse','circle','target',{'circle-radius':23,'circle-color':'#17fcff','circle-opacity':.28,'circle-blur':.43})
+ layer('point','circle','target',{'circle-radius':9,'circle-color':'#10d7e9','circle-stroke-color':'#fff','circle-stroke-width':2})
  setup8();if(fix7&&!goal7)nearby83();pin7();atlas7.on('moveend',grid7)
 }
 function check7(){
@@ -62,7 +64,7 @@ function pin7(){
  locate7()
 }
 function enter7(){
- change6(0);live7=true;P6.hidden=true;W7('world').hidden=false
+ theme95();change6(0);live7=true;P6.hidden=true;W7('world').hidden=false
  read7();if(atlas7){atlas7.resize();rebuild8();return}
  try{
  atlas7=new maplibregl.Map({container:'atlas',style:style7(),center:cities7.Roma,zoom:16.5,minZoom:2,maxZoom:20,pitch:52,bearing:-18,attributionControl:false,renderWorldCopies:true,fadeDuration:0})
@@ -134,11 +136,27 @@ function pause82(){
 function center7(){clearTimeout(timer82);track7=true;manual83=false;if(!fix7){info7('Attiva il GPS per centrare la mappa sulla tua posizione.');return}track7=true;atlas7.easeTo({center:fix7.xy,zoom:17.3});if(!fight7)nearby83()}
 function fresh7(){return !!fix7&&Date.now()-fix7.t<20000&&fix7.acc>0&&fix7.acc<=25&&(fix7.speed==null||fix7.speed<2.8)}
 function allowed7(){return fresh7()&&goal7&&!goal7.inspect&&(dist7(fix7.xy,goal7.xy)<=40||goal7.sector===key8(fix7.xy))}
+function theme95(){
+ const root=document.documentElement.style
+ root.setProperty('--team',colors[faction])
+ root.setProperty('--face',[7.4,36,64.6,94][faction]+'%')
+}
+function header95(){
+ const online=window.onlineMode91,p=online?window.ucOnline91?.profile():null
+ const xp=online?(p?.xp??0):d.w*100
+ const level=online?(p?.level??1):Math.floor(xp/300)+1
+ W7('faction81').textContent=teams[faction]
+ const bar=W7('level95')
+ bar.firstChild.textContent='LV '+level
+ bar.querySelector('b').style.width=(xp%300)/3+'%'
+ bar.title=xp+' XP'
+}
 function read7(){
+ header95()
  sectorDetail94()
  W7('follow83').dataset.follow=track7&&watch7!==null?'yes':'no';
  W7('mode7').style.color=fix7?(fix7.acc<=15?'#49fa94':fix7.acc<=25?'#a3e635':fix7.acc<=50?'#facc15':'#ff614f'):'';
- W7('mode7').textContent=fix7?'GPS ±'+Math.ceil(fix7.acc)+' m'+(fresh7()?'':' · attesa'):watch7!==null?'Ricerca GPS':'Esplorazione'
+ W7('mode7').textContent=fix7?'±'+Math.ceil(fix7.acc)+' m':watch7!==null?'Ricerca…':''
  W7('range7').textContent=goal7&&fix7?Math.round(dist7(fix7.xy,goal7.xy)).toLocaleString('it')+' m':''
  let b=W7('pick7');b.hidden=!goal7||goal7.inspect||!!fight7
  if(!b.hidden){b.disabled=!allowed7();b.textContent=!fresh7()?'Serve GPS recente e preciso (≤25 m)':!allowed7()?'Fuori raggio · 40 m':won7[goal7.key]?'Obiettivo conquistato':'Conquista';if(won7[goal7.key])b.disabled=true}
@@ -148,7 +166,7 @@ function read7(){
 function gps7(){
  if(watch7!==null){stop7();return}
  if(!navigator.geolocation||!isSecureContext){info7('Per il GPS usa l’APK o apri il gioco via HTTPS.');return}
- let token=++serial7;track7=true;manual83=false;W7('gps7').textContent='Ferma GPS';info7('Consenti la posizione precisa. Muovere la mappa non sposta il giocatore.')
+ let token=++serial7;track7=true;manual83=false;W7('gpsText95').textContent='Ferma GPS';info7('Consenti la posizione precisa. Muovere la mappa non sposta il giocatore.')
  let accept=p=>{
   if(token!==serial7||!live7)return
   if(fix7&&p.timestamp<fix7.t)return
@@ -175,7 +193,7 @@ function stop7(){
  W7('radar8').hidden=true;if(auto8)north8();
  clearTimeout(timer82);clearInterval(window.refreshGPS7);serial7++;if(watch7!==null)navigator.geolocation.clearWatch(watch7);watch7=null;fix7=null;goal7=null;manual83=false;end7('GPS disattivato.');W7('mission7').textContent='Esplora la mappa'
  let v=W7('avatar7').querySelector('canvas');if(v)V.append(v);if(window.rigMode7)window.rigMode7(false);W7('avatar7').hidden=true
- W7('gps7').textContent='Attiva GPS';pin7();read7()
+ W7('gpsText95').textContent='Attiva GPS';pin7();read7()
 }
 function leave7(){stop7();live7=false;W7('world').hidden=true;P6.hidden=false;stats6();change6(0);window.dispatchEvent(new Event('resize'))}
 function end7(msg){if(fight7)active81(0);fight7=null;cancelAnimationFrame(raf7);W7('gpsgame').hidden=true;W7('scan7').style.display='flex';info7(msg);read7()}
@@ -276,7 +294,7 @@ function grid8(){
    let r=b+j,q=a+i-Math.round(j/2),x=side8*Math.sqrt(3)*(q+r*.5),y=1.5*side8*r,points=[],k=q+':'+r,own=owner8(k),tower=state8.cells[k]
    for(let h=0;h<6;h++)points.push(proj(x+side8*Math.sin(h*Math.PI/3),y+side8*Math.cos(h*Math.PI/3)))
    points.push(points[0])
-   data.push(feat7('Polygon',[points],{t:paint8(own),alpha:tower?.26:own<0?.035:.105}))
+   data.push(feat7('Polygon',[points],{t:own<0?'#62d9f6':paint8(own),alpha:tower?.26:own<0?.02:.105}))
    if(tower)for(let [dx,dy] of [[1,0],[0,1],[1,-1]]){
     const second=state8.cells[(q+dx)+':'+(r+dy)]
     if(second&&second.owner===own)paths.push(feat7('LineString',[tower.xy,second.xy],{t:paint8(own)}))
@@ -354,7 +372,7 @@ function relation81(id){return id<0?'Neutrale':id===faction?'Alleato':'Nemico'}
 function read8(){
  if(window.onlineMode91){window.readOnline91();return;}
  let b=W7('pick7'),earn=W7('earn8'),count=Object.values(state8.cells).filter(c=>c.owner===faction).length
- W7('balance8').textContent=d.ti+' Ti';W7('total8').textContent=teams[faction]+' · '+count+(count===1?' torre':' torri')
+ W7('balance8').textContent=d.ti+' Ti';W7('total8').textContent='OFFLINE · '+count+(count===1?' torre':' torri')
  W7('total8').style.color=colors[faction]
  earn.hidden=true
  if(fight7||!goal7?.sector)return
@@ -408,9 +426,9 @@ function north8(){
 const dock81=$('dock81'),names81=['Mappa','Battaglia','Nucleo','Clan','Profilo'],paths81=[
 '<path d="M3 8l5-2 8 3 5-2v13l-5 2-8-3-5 2zM8 11v8m8-7v10"/><path d="M16 5c0 3-4 7-4 7S8 8 8 5a4 4 0 1 1 8 0Z" fill="currentColor"/><circle cx="12" cy="5" r="1.5" fill="#05172a" stroke="none"/>',
 '<path d="M4 3l4 1 11 12-3 3L4 7zM14 20l6-6m-2 4 4 4M14 8l4-4 3-1-1 4-4 4M9 15l-6 7m1-8 6 6"/>',
-'<path d="M10 2 3 6v12l7 4zm4 0 7 4v12l-7 4z" fill="currentColor"/>',
-'<circle cx="12" cy="7" r="3.3"/><path d="M6 20v-2a6 6 0 0 1 12 0v2ZM6 6a3 3 0 1 0 0 6M18 6a3 3 0 1 1 0 6M2 19v-2q0-3 4-3m16 5v-2q0-3-4-3"/>',
-'<circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/>']
+'<path d="M12 2 7 10l5 12 5-12zM7 10h10M6 13l-4-2 4 9 6 2 6-2 4-9-4 2"/>',
+'<path d="M12 2 3 5v6q0 7 9 11 9-4 9-11V5Z"/>',
+'<path d="M3 16Q5 2 12 2t9 14l-2 5H5zM4 14q8-11 16 0M6 12q6 15 12 0"/>']
 dock81.innerHTML=names81.map((n,i)=>'<button onclick="go81('+i+')"><svg aria-hidden="true" viewBox="0 0 24 24">'+paths81[i]+'</svg>'+n+'</button>').join('')
 let page81=-1,choice81=faction,resume81=false,clan81=''
 const locked81=()=>lockId81>=0
@@ -422,7 +440,7 @@ function teamCards81(){
 }
 function select81(i){
  if(locked81())return
- choice81=i;document.documentElement.style.setProperty('--a',colors[i])
+ choice81=i;document.documentElement.style.setProperty('--team',colors[i]);document.documentElement.style.setProperty('--a',colors[i])
  Array.from($('cards81').children).forEach((el,j)=>el.setAttribute('aria-pressed',j===i))
  $('review81').textContent='Continua con '+teams[i]
 }
@@ -531,7 +549,7 @@ window.openOnline91=function(){
 window.closeOnline91=function(){
  if(!window.onlineMode91)return;
  window.ucOnline91.active(false);onlineEpoch91++;clearInterval(onlineTimer91);window.onlineMode91=false;onlineReady91=false;
- state8=backup91.state;faction=backup91.faction;refresh6();backup91=null;window.onlineCells91={};goal7=null;signature8='';gridState8='';
+ state8=backup91.state;faction=backup91.faction;theme95();refresh6();backup91=null;window.onlineCells91={};goal7=null;signature8='';gridState8='';
  W7('faction81').textContent=teams[faction];W7('faction81').style.color=colors[faction];
  if(ready7){grid8();rebuild8()}read7();
 };
@@ -552,7 +570,7 @@ async function refreshOnline91(){
 }
 window.readOnline91=function(){
  const p=window.ucOnline91?.profile(),b=W7('pick7'),earn=W7('earn8');
- earn.hidden=true;W7('balance8').textContent=(p?.titanium??0)+' Ti online';
+ earn.hidden=true;W7('balance8').textContent=(p?.titanium??0)+' Ti';
  W7('total8').textContent='ONLINE · '+(p?teams[p.faction]:'Account richiesto');W7('total8').style.color=colors[faction];
  b.hidden=false;const k=fix7?key8(fix7.xy):null;
  b.disabled=!p||!onlineReady91||onlineBusy91||!fresh7()||!k||!!state8.cells[k]||goal7?.sector!==k;
