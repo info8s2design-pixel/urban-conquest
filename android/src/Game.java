@@ -79,7 +79,7 @@ public class Game extends Activity implements SensorEventListener {
       try{return new WebResourceResponse(p.endsWith(".js")?"application/javascript":"image/png",p.endsWith(".js")?"UTF-8":null,getAssets().open(p.substring(1)));}catch(Exception e){}
      }
     }
-    if(u.startsWith("https://tiles.openfreemap.org/"))return null;
+    if(u.startsWith("https://tiles.openfreemap.org/")||u.startsWith("https://eslkeiphcymclrhmhwxh.supabase.co/"))return null;
     return new WebResourceResponse("text/plain","UTF-8",null);
    }
   });
