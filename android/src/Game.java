@@ -23,11 +23,70 @@ public class Game extends Activity implements SensorEventListener {
  WebView w;
  static final String RELEASES="https://github.com/info8s2design-pixel/urban-conquest/releases";
  boolean updateChecked=false, checking=false;
- void openReleases(){
-  try{startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(RELEASES+"/latest")));}catch(Exception e){}
+ boolean downloading=false;
+ void downloadUpdate(String version){
+  if(downloading||!version.matches("[0-9]+\\.[0-9]+\\.[0-9]+"))return;
+  if(!getPackageManager().canRequestPackageInstalls()){
+   new android.app.AlertDialog.Builder(this).setTitle("Autorizzazione Android").setMessage("Consenti a Urban Conquest di installare aggiornamenti, poi torna al gioco e premi Controlla aggiornamenti.").setPositiveButton("Impostazioni",(d,i)->{
+    try{startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,android.net.Uri.parse("package:"+getPackageName())));}catch(Exception e){}
+   }).setNegativeButton("Annulla",null).show();return;
+  }
+  downloading=true;
+  android.app.ProgressDialog progress=new android.app.ProgressDialog(this);
+  progress.setTitle("Scaricamento aggiornamento");progress.setProgressStyle(android.app.ProgressDialog.STYLE_HORIZONTAL);progress.setMax(100);progress.setCancelable(false);progress.show();
+  new Thread(()->{
+   java.io.File file=new java.io.File(getCacheDir(),"update.apk");int sid=-1;
+   android.content.pm.PackageInstaller installer=getPackageManager().getPackageInstaller();
+   try{
+    java.net.URL url=new java.net.URL(RELEASES+"/download/v"+version+"/UrbanConquest-GPS-"+version+".apk");
+    java.net.HttpURLConnection c=null;
+    for(int redirects=0;redirects<6;redirects++){
+     String host=url.getHost();
+     if(!"https".equals(url.getProtocol())||!(host.equals("github.com")||host.equals("release-assets.githubusercontent.com")||host.equals("objects.githubusercontent.com")))throw new java.io.IOException("Origine non autorizzata");
+     c=(java.net.HttpURLConnection)url.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(15000);c.setReadTimeout(30000);
+     int code=c.getResponseCode();if(code>=300&&code<400){String loc=c.getHeaderField("Location");c.disconnect();url=new java.net.URL(url,loc);c=null;continue;}if(code!=200)throw new java.io.IOException("HTTP "+code);break;
+    }
+    if(c==null)throw new java.io.IOException("Troppi reindirizzamenti");
+    long length=c.getContentLengthLong(),total=0;if(length>100000000)throw new java.io.IOException("APK troppo grande");
+    try(java.io.InputStream in=c.getInputStream();java.io.FileOutputStream out=new java.io.FileOutputStream(file)){
+     byte[] buffer=new byte[32768];int n,last=-1;while((n=in.read(buffer))!=-1){total+=n;if(total>100000000)throw new java.io.IOException("APK troppo grande");out.write(buffer,0,n);if(length>0){int pct=(int)Math.min(100,total*100/length);if(pct!=last){last=pct;runOnUiThread(()->progress.setProgress(pct));}}}
+    }finally{c.disconnect();}
+    if(length>0&&total!=length)throw new java.io.IOException("Download incompleto");
+    android.content.pm.PackageManager pm=getPackageManager();
+    int flags=android.os.Build.VERSION.SDK_INT>=28?android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES:android.content.pm.PackageManager.GET_SIGNATURES;
+    android.content.pm.PackageInfo apk=pm.getPackageArchiveInfo(file.getAbsolutePath(),flags),installed=pm.getPackageInfo(getPackageName(),flags);
+    if(apk==null||!getPackageName().equals(apk.packageName)||!version.equals(apk.versionName)||apk.versionCode<=installed.versionCode)throw new java.io.IOException("Pacchetto o versione non validi");
+    android.content.pm.Signature[] sig=android.os.Build.VERSION.SDK_INT>=28?apk.signingInfo.getApkContentsSigners():apk.signatures;
+    if(sig==null||sig.length!=1)throw new java.io.IOException("Firma non valida");
+    byte[] digest=java.security.MessageDigest.getInstance("SHA-256").digest(sig[0].toByteArray());StringBuilder hex=new StringBuilder();for(byte b:digest)hex.append(String.format(java.util.Locale.US,"%02x",b&255));
+    if(!hex.toString().equals("4cbf2c12c2fca7c59f257520bfb3d420cad6c9aff00e729392f48eefbef29998"))throw new java.io.IOException("Certificato non autorizzato");
+    android.content.pm.PackageInstaller.SessionParams params=new android.content.pm.PackageInstaller.SessionParams(android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+    params.setAppPackageName(getPackageName());params.setSize(file.length());
+    if(android.os.Build.VERSION.SDK_INT>=31)params.setRequireUserAction(android.content.pm.PackageInstaller.SessionParams.USER_ACTION_REQUIRED);
+    sid=installer.createSession(params);
+    try(android.content.pm.PackageInstaller.Session ps=installer.openSession(sid);java.io.InputStream in=new java.io.FileInputStream(file);java.io.OutputStream out=ps.openWrite("base.apk",0,file.length())){
+     byte[] b=new byte[32768];int n;while((n=in.read(b))!=-1)out.write(b,0,n);ps.fsync(out);
+    }
+    android.content.Intent callback=new android.content.Intent(this,UpdateReceiver.class);
+    android.app.PendingIntent pi=android.app.PendingIntent.getBroadcast(this,sid,callback,android.app.PendingIntent.FLAG_UPDATE_CURRENT|(android.os.Build.VERSION.SDK_INT>=31?android.app.PendingIntent.FLAG_MUTABLE:0));
+    try(android.content.pm.PackageInstaller.Session ps=installer.openSession(sid)){ps.commit(pi.getIntentSender());}
+    sid=-1;
+    runOnUiThread(()->{progress.dismiss();downloading=false;});
+   }catch(Exception e){if(sid!=-1)try{installer.abandonSession(sid);}catch(Exception ignored){};runOnUiThread(()->{progress.dismiss();downloading=false;new android.app.AlertDialog.Builder(this).setTitle("Aggiornamento non riuscito").setMessage("Download o verifica non riusciti. Riprova dal profilo.").setPositiveButton("OK",null).show();});}
+   finally{file.delete();}
+  }).start();
+ }
+ public static class UpdateReceiver extends android.content.BroadcastReceiver{
+  public void onReceive(android.content.Context ctx,android.content.Intent intent){
+   int status=intent.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS,android.content.pm.PackageInstaller.STATUS_FAILURE);
+   if(status==android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION){
+    android.content.Intent confirm=intent.getParcelableExtra(android.content.Intent.EXTRA_INTENT);
+    if(confirm!=null){confirm.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);try{ctx.startActivity(confirm);}catch(Exception e){android.widget.Toast.makeText(ctx,"Apri nuovamente il gioco per riprovare.",android.widget.Toast.LENGTH_LONG).show();}}
+   }else if(status!=android.content.pm.PackageInstaller.STATUS_SUCCESS){android.widget.Toast.makeText(ctx,"Installazione non completata.",android.widget.Toast.LENGTH_LONG).show();}
+  }
  }
  void checkUpdates(boolean manual){
-  if(checking)return;
+  if(checking||downloading)return;
   checking=true;
   new Thread(()->{
    String latest=null, current=null;
@@ -44,9 +103,9 @@ public class Game extends Activity implements SensorEventListener {
    runOnUiThread(()->{
     checking=false;if(isFinishing()||isDestroyed())return;
     if(a!=null&&z!=null&&newer(z,a)){
-     new android.app.AlertDialog.Builder(this).setTitle("Aggiornamento disponibile").setMessage("Urban Conquest "+z+" è disponibile. Scarica l’APK ufficiale e installalo senza disinstallare l’app.").setPositiveButton("Scarica APK",(d,i)->openReleases()).setNegativeButton("Più tardi",null).show();
+     new android.app.AlertDialog.Builder(this).setTitle("Aggiornamento disponibile").setMessage("Urban Conquest "+z+" è disponibile. Scarica l’APK ufficiale e installalo senza disinstallare l’app.").setPositiveButton("Aggiorna ora",(d,i)->downloadUpdate(z)).setNegativeButton("Più tardi",null).show();
     }else if(manual){
-     new android.app.AlertDialog.Builder(this).setTitle("Aggiornamenti").setMessage(z==null?"Controllo non disponibile. Puoi consultare le release ufficiali.":"Versione installata: "+a+" · Ultima release: "+z).setPositiveButton("Release",(d,i)->openReleases()).setNegativeButton("Chiudi",null).show();
+     new android.app.AlertDialog.Builder(this).setTitle("Aggiornamenti").setMessage(z==null?"Controllo non disponibile. Riprova più tardi.":"Versione installata: "+a+" · Ultima release: "+z).setPositiveButton("Chiudi",null).show();
     }
    });
   }).start();
