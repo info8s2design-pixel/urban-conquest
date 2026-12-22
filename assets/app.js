@@ -7,5 +7,5 @@ if(!standalone){install.hidden=false;install.onclick=async()=>{if(pending){await
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pending=e;install.hidden=false;});
 window.addEventListener('appinstalled',()=>{install.hidden=true;status.textContent='Applicazione installata';});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
-update.onclick=async()=>{status.textContent='Controllo versione web…';try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.update();location.reload();}catch(e){status.textContent='Riprova con una connessione Internet.';}};
+update.onclick=async()=>{status.textContent='Controllo versione web…';try{const reg=await navigator.serviceWorker?.getRegistration();if(!navigator.onLine)throw Error();if(reg){await reg.update();if(!reg.installing&&!reg.waiting){status.textContent='Nessun aggiornamento web disponibile.';return}navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});status.textContent='Aggiornamento web in corso…';return}location.reload();}catch(e){status.textContent='Riprova con una connessione Internet.';}};
 })();
