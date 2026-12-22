@@ -44,10 +44,17 @@ for name, match in zip(names, scripts):
     if name == "avatar.js":
         match_models = re.search(r'^const models6=(\[.*\])$', body, re.M)
         assert match_models
-        models = match_models[1]
-        assert isinstance(json.loads(models), list)
-        write("avatar-models.js", "const UC_AVATAR_MODELS = " + models + ";\n")
-        body = body[:match_models.start(1)] + "UC_AVATAR_MODELS" + body[match_models.end(1):]
+        declaration = match_models[1]
+        decoder = json.JSONDecoder()
+        models, end = decoder.raw_decode(declaration)
+        assert isinstance(models, list)
+        rest = declaration[end:]
+        assert rest.startswith(",scouts6=")
+        scouts, end2 = decoder.raw_decode(rest[len(",scouts6="):])
+        assert isinstance(scouts, list)
+        assert end2 == len(rest[len(",scouts6="):])
+        write("avatar-models.js", match_models[0] + ";\n")
+        body = body[:match_models.start()] + body[match_models.end():]
         prefix = '<script src="./assets/avatar-models.js"></script>\n'
     write(name, body)
     html = html.replace(match[0], prefix + '<script src="./assets/' + name + '"></script>', 1)
