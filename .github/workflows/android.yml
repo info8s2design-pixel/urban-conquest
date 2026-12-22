@@ -2,7 +2,7 @@ name: Build signed Android APK
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'android/**', '.github/workflows/android.yml']
+    paths: ['index.html', 'assets/**', 'android/**', 'manifest.webmanifest', 'sw.js', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,6 +18,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Migrate original 0.8.4 assets (one time)
+        run: |
+          if grep -Fq '<title>Urban Conquest • Avatar 0.8.4</title>' index.html; then
+            python3 scripts/migrate_085.py
+          fi
       - name: Install Android SDK
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -34,6 +39,7 @@ jobs:
           CODE=$((1000 + GITHUB_RUN_NUMBER))
           mkdir -p build/classes build/dex build/assets
           cp index.html build/assets/
+          if [ -d assets ]; then cp -R assets build/assets/; fi
           sed -E "s/versionCode=\"[0-9]+\"/versionCode=\"$CODE\"/; s/versionName=\"[^\"]+\"/versionName=\"$VERSION\"/" android/src/AndroidManifest.xml > build/AndroidManifest.xml
           javac --release 8 -classpath "$SDK" -d build/classes android/src/Game.java
           "$BT/d8" --lib "$SDK" --min-api 26 --output build/dex $(find build/classes -name '*.class')
@@ -60,6 +66,17 @@ jobs:
         with:
           name: UrbanConquest-GPS-${{ env.VERSION }}
           path: build/UrbanConquest-GPS-*.apk
+      - name: Save validated asset migration
+        run: |
+          set -euo pipefail
+          if ! git diff --quiet -- index.html; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add index.html assets android/src/Game.java manifest.webmanifest sw.js .nojekyll icon-180.png icon-192.png icon-512.png icon-maskable-512.png
+            git commit -m "Release 0.8.5: separate game assets and enable PWA"
+            git push origin HEAD:main
+          fi
+          echo "RELEASE_TARGET=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -69,5 +86,5 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber
           else
-            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "Urban Conquest $VERSION" --notes "Android APK signed with 8S2 Design. First migration from 0.8.2 requires reinstall due to changed certificate."
+            gh release create "$TAG" "$APK" --target "$RELEASE_TARGET" --title "Urban Conquest $VERSION" --notes "Android APK signed with 8S2 Design. Install over 0.8.4 signed with the same certificate."
           fi
