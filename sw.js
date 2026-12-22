@@ -1,4 +1,4 @@
-const CACHE='urban-conquest-0.9.0';
+const CACHE='urban-conquest-0.9.1';
 const RESOURCES=["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./assets/app.js", "./assets/account.js", "./assets/avatar-models.js", "./assets/avatar.js", "./assets/faction-poster.png", "./assets/fort-models.js", "./assets/fort.js", "./assets/game.js", "./assets/maplibre.js", "./assets/three.js"];
 const ALLOWED=new Set(RESOURCES.map(p=>new URL(p,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(RESOURCES))));
