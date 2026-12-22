@@ -73,6 +73,12 @@ public class Game extends Activity implements SensorEventListener {
    public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
     String u=r.getUrl().toString();
     if(u.equals(SITE+"/")||u.startsWith(SITE+"/#world"))try{return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(Exception e){}
+    if(u.startsWith(SITE+"/assets/")){
+     String p=r.getUrl().getPath();
+     if(p!=null&&p.matches("/assets/[A-Za-z0-9_-]+[.](js|png)")){
+      try{return new WebResourceResponse(p.endsWith(".js")?"application/javascript":"image/png",p.endsWith(".js")?"UTF-8":null,getAssets().open(p.substring(1)));}catch(Exception e){}
+     }
+    }
     if(u.startsWith("https://tiles.openfreemap.org/"))return null;
     return new WebResourceResponse("text/plain","UTF-8",null);
    }

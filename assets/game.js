@@ -1,0 +1,476 @@
+const W7=id=>document.getElementById(id),cities7={Roma:[12.49223,41.89021],Milano:[9.19,45.4642],'New York':[-73.9857,40.7484],Tokyo:[139.7671,35.6812],Sydney:[151.21,-33.87]}
+let atlas7=null,watch7=null,fix7=null,track7=true,goal7=null,turn7=0,gridOn7=true,live7=false,ready7=false,armed7=false,fight7=null,stamp7=0,raf7=0,serial7=0,won7={}
+try{won7=JSON.parse(localStorage.getItem('uc.win7'))||{}}catch{}
+const rad7=Math.PI/180,dist7=(a,b)=>6371008.8*2*Math.asin(Math.min(1,Math.sqrt(Math.sin((b[1]-a[1])*rad7/2)**2+Math.cos(a[1]*rad7)*Math.cos(b[1]*rad7)*Math.sin((b[0]-a[0])*rad7/2)**2)))
+function info7(t){W7('notice7').textContent=t}
+function source7(name,features){if(atlas7&&atlas7.getSource(name))atlas7.getSource(name).setData({type:'FeatureCollection',features})}
+function feat7(type,coordinates,properties={}){return {type:'Feature',geometry:{type,coordinates},properties}}
+function ring7(c,r,n){let arr=[];for(let i=0;i<n;i++){let a=Math.PI*2*i/n;arr.push([c[0]+r*Math.sin(a)/111195/Math.cos(c[1]*rad7),c[1]+r*Math.cos(a)/111195])}arr.push(arr[0]);return arr}
+function style7(){
+ const layers=[{id:'sky',type:'background',paint:{'background-color':'#0a1a2a'}}]
+ function lay(id,type,source,paint,extra={}){layers.push({id,type,source:'planet','source-layer':source,paint,...extra})}
+ const line=(id,source,c,w,extra={})=>lay(id,'line',source,{'line-color':c,'line-width':w},extra)
+ lay('land','fill','landcover',{'fill-color':'#113831','fill-opacity':.78})
+ lay('park','fill','park',{'fill-color':'#114039','fill-opacity':.7})
+ lay('water','fill','water',{'fill-color':'#075278'})
+ line('streams','waterway','#147592',2)
+ const major=['match',['get','class'],['motorway','primary','trunk','secondary'],1.55,['service','path','track'],.36,1]
+ const width=n=>['interpolate',['exponential',1.8],['zoom'],12,['*',.65*n,major],16,['*',5*n,major],19,['*',28*n,major]]
+ const roadFilter=['all',['==',['geometry-type'],'LineString'],['!=',['get','class'],'rail'],['!=',['get','brunnel'],'tunnel']]
+ line('outer','transportation','#2b6898',width(1.38),{filter:roadFilter})
+ line('roads','transportation',['match',['get','class'],['primary','secondary','trunk','motorway'],'#a6d9fc',['path','service','track'],'#4e758d','#78a8c9'],width(1),{filter:roadFilter})
+ line('rail','transportation','#a98563',1.5,{filter:['==',['get','class'],'rail']})
+ lay('tunnels','line','transportation',{'line-color':'#608197','line-width':1.4,'line-dasharray':[2,3]},{filter:['==',['get','brunnel'],'tunnel']})
+ lay('plots','fill','building',{'fill-color':'#2d4b68'}, {minzoom:13})
+ line('footprints','building','#70bbd1',.72,{minzoom:14})
+ const height=['max',0,['to-number',['get','render_height'],7]]
+ lay('blocks','fill-extrusion','building',{'fill-extrusion-color':['interpolate',['linear'],height,0,'#1f3651',11,'#345581',25,'#537089',43,'#ffb354',75,'#4786a3'],'fill-extrusion-height':height,'fill-extrusion-base':['max',0,['to-number',['get','render_min_height'],0]],'fill-extrusion-opacity':.88,'fill-extrusion-vertical-gradient':true},{minzoom:14,filter:['!=',['get','hide_3d'],true]})
+ lay('names','symbol','transportation_name',{'text-color':'#edfbff','text-halo-color':'#081831','text-halo-width':1.6},{minzoom:14,layout:{'symbol-placement':'line','text-field':['coalesce',['get','name:it'],['get','name'],''],'text-font':['Noto Sans Regular'],'text-size':12,'text-pitch-alignment':'viewport','symbol-spacing':320}})
+ lay('places','symbol','place',{'text-color':'#def9ff','text-halo-color':'#071626','text-halo-width':2},{maxzoom:15,layout:{'text-field':['coalesce',['get','name:it'],['get','name'],''],'text-font':['Noto Sans Regular'],'text-size':14}})
+ return {version:8,light:{anchor:'viewport',color:'#f9edda',intensity:.58,position:[1.2,225,38]},glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{planet:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers}
+}
+function grid7(){grid8()}
+function flip7(){gridOn7=!gridOn7;grid7();W7('grid7').style.color=gridOn7?'cyan':'white'}
+function pitch7(){let flat=atlas7.getPitch()>15;if(ready7)atlas7.setLayoutProperty('spires8','visibility',flat?'none':'visible');atlas7.easeTo({pitch:flat?0:52});W7('tilt7').textContent=flat?'3D':'2D';if(ready7)atlas7.setLayoutProperty('blocks','visibility',flat?'none':'visible')}
+function setup7(){
+ ready7=true
+ for(let id of ['sectors','range','player','target'])atlas7.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}})
+ const layer=(id,type,source,paint,before)=>atlas7.addLayer({id,type,source,paint},before)
+ layer('control','fill','sectors',{'fill-color':['get','t'],'fill-opacity':['get','alpha']},'blocks')
+ layer('borders','line','sectors',{'line-color':['get','t'],'line-width':1.65,'line-opacity':.87},'blocks')
+ layer('aura','fill','range',{'fill-color':'#00e7f8','fill-opacity':.08})
+ layer('radius','line','range',{'line-color':'#27ebff','line-width':2})
+ layer('track','circle','player',{'circle-color':'#00eaff','circle-radius':6,'circle-stroke-width':2,'circle-stroke-color':'white'})
+ layer('pulse','circle','target',{'circle-radius':23,'circle-color':'#d783ff','circle-opacity':.28,'circle-blur':.43})
+ layer('point','circle','target',{'circle-radius':9,'circle-color':'#9a31ee','circle-stroke-color':'#fff','circle-stroke-width':2})
+ setup8();if(fix7&&!goal7)nearby83();pin7();atlas7.on('moveend',grid7)
+}
+function check7(){
+ if(!ready7||!atlas7.isSourceLoaded('planet'))return
+ let hits=atlas7.queryRenderedFeatures({layers:['roads','plots','streams','water']})
+ W7('flag7').textContent=hits.length?'OSM  •  '+(hits.some(h=>h.layer.id==='plots')?'Sagome mappate':'Sagome non visibili'):'Dati limitati in questa vista'
+}
+function locate7(){
+ if(!live7||!fix7||!atlas7)return
+ const pt=atlas7.project(fix7.xy);W7('avatar7').style.transform='translate('+pt.x+'px,'+pt.y+'px)'
+}
+function pin7(){
+ if(!ready7)return
+ source7('range',fix7?[feat7('Polygon',[ring7(fix7.xy,40,64)])]:[])
+ source7('player',fix7?[feat7('Point',fix7.xy)]:[])
+ source7('target',goal7?[feat7('Point',goal7.xy)]:[])
+ locate7()
+}
+function enter7(){
+ change6(0);live7=true;P6.hidden=true;W7('world').hidden=false
+ read7();if(atlas7){atlas7.resize();rebuild8();return}
+ try{
+ atlas7=new maplibregl.Map({container:'atlas',style:style7(),center:cities7.Roma,zoom:16.5,minZoom:2,maxZoom:20,pitch:52,bearing:-18,attributionControl:false,renderWorldCopies:true,fadeDuration:0})
+ atlas7.on('load',setup7);atlas7.on('idle',check7);atlas7.on('move',locate7)
+ atlas7.on('dragstart',()=>{clearTimeout(timer82);track7=false})
+ atlas7.on('dragend',pause82)
+ atlas7.on('click',e=>{if(fight7)return
+   const poi=all8().map(p=>({...p,d:atlas7.project(p.xy).dist(e.point)})).sort((a,b)=>a.d-b.d)[0]
+   if(poi&&poi.d<25)target7(poi);else target7({name:'Punto osservato',xy:e.lngLat.toArray(),inspect:true})
+ })
+ atlas7.on('error',e=>{console.warn(e.error);W7('flag7').textContent='Dati parziali · Controlla la rete'})
+ }catch(e){info7('La mappa richiede WebGL. Aggiorna il browser o Android System WebView.');console.error(e)}
+}
+function poi7(){
+ if(!ready7)return []
+ let list=[],seen=new Set()
+ for(let f of atlas7.querySourceFeatures('planet',{sourceLayer:'poi'})){
+  let p=f.properties,n=p['name:it']||p.name
+  if(!n||f.geometry.type!=='Point'||!['artwork','monument','memorial','fountain','statue','museum','library','viewpoint','attraction'].includes(p.subclass||p.class))continue
+  let xy=f.geometry.coordinates,key=xy.map(v=>v.toFixed(5)).join(',')
+  if(seen.has(key))continue;seen.add(key);list.push({name:n,xy,key})
+ }
+ return list
+}
+function near7(){
+ let center=atlas7.getCenter().toArray(),list=poi7().map(p=>({...p,dist:dist7(center,p.xy)})).filter(p=>p.dist<1200).sort((a,b)=>a.dist-b.dist).slice(0,12)
+ if(!list.length){info7('Nessun obiettivo mappato vicino al centro. Prova lo zoom o attiva il GPS.');return}
+ let t=list[turn7++%list.length];target7(t);pause82();atlas7.easeTo({center:t.xy})
+}
+function target7(t){
+ goal7=t;manual83=true;pin7();W7('mission7').textContent=t.name
+ info7(t.inspect?'Solo ispezione. La posizione del giocatore non cambia.':!fix7?'Attiva il GPS per verificare la distanza.':'Raggio 40 m · Gioca solo da fermo in aree pubbliche sicure.');if(t.sector)info7(relation81(owner8(t.sector))+' · '+label8(owner8(t.sector))+' · '+(state8.cells[t.sector]?'Torre LV '+state8.cells[t.sector].level:'Nucleo')+' · Nel settore o entro 40 m');read7()
+}
+let timer82
+function pause82(){
+ clearTimeout(timer82);track7=false
+ timer82=setTimeout(()=>{
+  track7=true
+  if(live7&&fix7)atlas7.easeTo({center:fix7.xy,duration:550})
+ },3500)
+}
+function center7(){clearTimeout(timer82);track7=true;manual83=false;if(!fix7){info7('Attiva il GPS per centrare la mappa sulla tua posizione.');return}track7=true;atlas7.easeTo({center:fix7.xy,zoom:17.3});if(!fight7)nearby83()}
+function fresh7(){return !!fix7&&Date.now()-fix7.t<20000&&fix7.acc>0&&fix7.acc<=25&&(fix7.speed==null||fix7.speed<2.8)}
+function allowed7(){return fresh7()&&goal7&&!goal7.inspect&&(dist7(fix7.xy,goal7.xy)<=40||goal7.sector===key8(fix7.xy))}
+function read7(){
+ W7('follow83').dataset.follow=track7&&watch7!==null?'yes':'no';
+ W7('mode7').textContent=fix7?'GPS ±'+Math.ceil(fix7.acc)+' m'+(fresh7()?'':' · attesa'):watch7!==null?'Ricerca GPS':'Esplorazione'
+ W7('range7').textContent=goal7&&fix7?Math.round(dist7(fix7.xy,goal7.xy)).toLocaleString('it')+' m':''
+ let b=W7('pick7');b.hidden=!goal7||goal7.inspect||!!fight7
+ if(!b.hidden){b.disabled=!allowed7();b.textContent=!fresh7()?'Serve GPS recente e preciso (≤25 m)':!allowed7()?'Fuori raggio · 40 m':won7[goal7.key]?'Obiettivo conquistato':'Conquista';if(won7[goal7.key])b.disabled=true}
+ read8()
+}
+
+function gps7(){
+ if(watch7!==null){stop7();return}
+ if(!navigator.geolocation||!isSecureContext){info7('Per il GPS usa l’APK o apri il gioco via HTTPS.');return}
+ let token=++serial7;track7=true;manual83=false;W7('gps7').textContent='Ferma GPS';info7('Consenti la posizione precisa. Muovere la mappa non sposta il giocatore.')
+ let accept=p=>{
+  if(token!==serial7||!live7)return
+  if(fix7&&p.timestamp<fix7.t)return
+  let c=p.coords
+  if(Math.abs(c.latitude)>85.05){stop7();info7('Latitudine fuori dalla copertura della mappa.');return}
+  let first=!fix7;window.lastMotion7=fix7&&dist7(fix7.xy,[c.longitude,c.latitude])>Math.max(1.7,c.accuracy*.33)?performance.now():0
+  if(fix7&&window.lastMotion7){let dy=c.latitude-fix7.xy[1],dx=(c.longitude-fix7.xy[0])*Math.cos(c.latitude*rad7);window.walkAngle8=Math.atan2(dx,-dy)+atlas7.getBearing()*rad7}
+  fix7={xy:[c.longitude,c.latitude],acc:c.accuracy,t:p.timestamp,speed:c.speed}
+  if(first){W7('avatar7').hidden=false;W7('avatar7').appendChild(V.querySelector('canvas')||document.createElement('span'));if(window.rigMode7)window.rigMode7(true);if(track7)atlas7.jumpTo({center:fix7.xy,zoom:17.25,bearing:0})
+   info7('Gioca nel tuo settore o entro 40 m dal nucleo. Apri il Radar.')}
+  else if(track7&&c.accuracy<=40&&dist7(atlas7.getCenter().toArray(),fix7.xy)>Math.max(3,Math.min(10,c.accuracy*.25)))atlas7.easeTo({center:fix7.xy,duration:380})
+  if(!fight7&&(!goal7||goal7.inspect||(!manual83&&goal7.sector!==key8(fix7.xy)))) nearby83();
+ pin7();read7()
+ }
+ const retry=e=>{if(token!==serial7)return;if(e.code!==1){info7('Segnale GPS debole. Riprovo automaticamente…');return}
+ stop7();remember81();info7(e.code===1?'Posizione negata. Consenti il GPS preciso nelle impostazioni.':'Posizione non disponibile. Riprova all’aperto.')}
+ const opts={enableHighAccuracy:true,maximumAge:0,timeout:18000}
+ watch7=navigator.geolocation.watchPosition(accept,retry,opts)
+ window.refreshGPS7=setInterval(()=>{if(!document.hidden&&(!fix7||Date.now()-fix7.t>9500))navigator.geolocation.getCurrentPosition(accept,retry,{...opts,timeout:9000})},11000)
+ read7()
+}
+function stop7(){
+ W7('radar8').hidden=true;if(auto8)north8();
+ clearTimeout(timer82);clearInterval(window.refreshGPS7);serial7++;if(watch7!==null)navigator.geolocation.clearWatch(watch7);watch7=null;fix7=null;goal7=null;manual83=false;end7('GPS disattivato.');W7('mission7').textContent='Esplora la mappa'
+ let v=W7('avatar7').querySelector('canvas');if(v)V.append(v);if(window.rigMode7)window.rigMode7(false);W7('avatar7').hidden=true
+ W7('gps7').textContent='Attiva GPS';pin7();read7()
+}
+function leave7(){stop7();live7=false;W7('world').hidden=true;P6.hidden=false;stats6();change6(0);window.dispatchEvent(new Event('resize'))}
+function end7(msg){if(fight7)active81(0);fight7=null;cancelAnimationFrame(raf7);W7('gpsgame').hidden=true;W7('scan7').style.display='flex';info7(msg);read7()}
+function play7(){
+ if(!allowed7()||fight7)return
+ let tower=state8.cells[goal7.sector]
+ if(tower&&tower.owner===faction)return strong8()
+ if(goal7.sector&&owner8(goal7.sector)===faction){state8.cells[goal7.sector]={xy:goal7.xy,name:goal7.name,owner:faction,level:1};record83('capture',goal7.sector);store8();signature8='';gridState8='';grid8();rebuild8();read7();info7('Presidio alleato · Torre LV 1 costruita');return}
+ let needed=2+(tower?.level||1)
+ let rail=W7('rail7').querySelector('i');rail.style.left=(50-radius())+'%';rail.style.width=(2*radius())+'%'
+ active81(1);fight7={n:ammo()+needed-3,h:0,x:0,needed};W7('gpsgame').hidden=false;W7('scan7').style.display='none';W7('hit7').textContent='Fuoco · '+fight7.n;info7('Colpisci '+needed+' volte quando la linea è nella fascia azzurra.');read7()
+ function tick(t){if(!fight7)return;fight7.x=50+48*Math.sin(t/410);W7('pin7').style.left=fight7.x+'%';raf7=requestAnimationFrame(tick)}
+ tick(performance.now())
+}
+function hit7(){
+ if(!fight7||Date.now()<stamp7)return
+ if(!allowed7())return end7('Sfida sospesa. Verifica distanza e precisione GPS.')
+ stamp7=Date.now()+400;let g=fight7;g.n--;if(Math.abs(g.x-50)<=radius())g.h++
+ W7('hit7').textContent=g.h+'/'+g.needed+' centri · '+g.n+' impulsi'
+ if(g.h===g.needed){
+ return win8()
+ }else if(!g.n)end7('Tentativi finiti. Riprova.')
+}
+function suspendGame(){if(live7&&watch7!==null){resume81=true;stop7();active81(0)}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live7&&resume81&&watch7===null)gps7()})
+function back(){if(!W7('radar8').hidden){W7('radar8').hidden=true;return}if(live7)leave7();else if(!old6.hidden)closeBase6();else change6(0)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&fix7)suspendGame()})
+setInterval(()=>{if(live7)read7()},1500)
+const day8=()=>{let x=new Date();return [x.getFullYear(),String(x.getMonth()+1).padStart(2,"0"),String(x.getDate()).padStart(2,"0")].join("-")}
+let state8={cells:{},collected:{},day:day8()},auto8=false,head8=null,last8=0,toast8,signature8='',radarList8=[],gridState8=''
+try{let stored=JSON.parse(localStorage.getItem('uc.territory8'));if(stored&&stored.cells)state8=stored}catch{}
+const paint8=n=>n<0?'#e1e9f4':colors[n]
+const label8=n=>n<0?'Neutrale':teams[n]
+function flash8(msg){clearTimeout(toast8);W7('noti8').hidden=false;W7('noti8').textContent=msg;toast8=setTimeout(()=>W7('noti8').hidden=true,3400)}
+function store8(){try{localStorage.setItem('uc.territory8',JSON.stringify(state8))}catch{flash8('Spazio insufficiente per salvare i territori')}}
+const side8=61,earth8=6378137
+function axial8(xy){
+ const x=xy[0]*rad7*earth8/side8,z=Math.asinh(Math.tan(xy[1]*rad7))*earth8/side8
+ let q0=Math.round(x/Math.sqrt(3)-z/3),r0=Math.round(z/1.5),dist=Infinity,cell
+ for(let q=q0-1;q<=q0+1;q++)for(let r=r0-1;r<=r0+1;r++){
+ let t=(x-(q+r/2)*Math.sqrt(3))**2+(z-r*1.5)**2
+ if(t<dist){dist=t;cell=[q,r]}}
+ return cell
+}
+const key8=xy=>axial8(xy).join(':')
+function owner8(k){
+ if(state8.cells[k])return state8.cells[k].owner
+ let [q,r]=k.split(':').map(Number),v=(Math.imul(q,73856093)^Math.imul(r,19349663))>>>0
+ return v%7<3?-1:(v>>>6)%4
+}
+if(state8.grid!==82){
+ const cells={},collected={}
+ for(const [k,v] of Object.entries(state8.cells)){
+  const id=key8(v.xy)
+  if(cells[id]){const [q,r]=k.split(':').map(Number);cells[(q*2)+':'+(r*2)]=v}
+  else cells[id]=v
+  if(state8.collected?.[k])collected[id]=state8.collected[k]
+ }
+ state8={...state8,cells,collected,grid:82}
+}
+for(let [k,n] of Object.entries(won7)){
+ let xy=k.split(',').map(Number)
+ if(xy.length===2&&xy.every(Number.isFinite)&&n>=1&&n<=4){
+ let cell=key8(xy);if(!state8.cells[cell])state8.cells[cell]={owner:n-1,xy,name:'Torre v0.7',level:1}
+ }}
+store8()
+function all8(center=atlas7.getCenter().toArray()){
+ let m=new Map()
+ for(let p of poi7()){
+  let key=key8(p.xy)
+  if(!state8.cells[key]&&(!m.has(key)||p.key<m.get(key).key))m.set(key,{...p,sector:key})
+ }
+ for(let [sector,o] of Object.entries(state8.cells))m.set(sector,{name:o.name,xy:o.xy,key:o.xy.map(n=>n.toFixed(5)).join(','),sector})
+ const [a,b]=axial8(center)
+ for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){
+  const q=a+i-Math.round(j/2),r=b+j,sector=q+':'+r
+  if(m.has(sector))continue
+  const xy=[side8*Math.sqrt(3)*(q+r/2)/earth8/rad7,Math.atan(Math.sinh(1.5*side8*r/earth8))/rad7]
+  if(Math.abs(xy[1])>85.05113)continue
+  m.set(sector,{sector,xy,key:xy.map(n=>n.toFixed(5)).join(','),name:'Settore '+q+' · '+r})
+ }
+ return Array.from(m.values())
+}
+function targets8(center){
+ return all8(center).map(p=>({...p,dist:dist7(center,p.xy)})).filter(p=>p.dist<1400).sort((a,b)=>a.dist-b.dist)
+}
+function grid8(){
+ if(!ready7)return
+ const c=atlas7.getCenter(),[a,b]=axial8(c.toArray()),data=[],paths=[]
+ const fingerprint=[a,b,gridOn7,atlas7.getZoom()>14.6,Object.keys(state8.cells).length,signature8].join('|')
+ if(fingerprint===gridState8)return
+ gridState8=fingerprint
+ if(gridOn7&&atlas7.getZoom()>14.6){
+  const proj=(x,y)=>[x/earth8/rad7,Math.atan(Math.sinh(y/earth8))/rad7]
+  for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){
+   let r=b+j,q=a+i-Math.round(j/2),x=side8*Math.sqrt(3)*(q+r*.5),y=1.5*side8*r,points=[],k=q+':'+r,own=owner8(k),tower=state8.cells[k]
+   for(let h=0;h<6;h++)points.push(proj(x+side8*Math.sin(h*Math.PI/3),y+side8*Math.cos(h*Math.PI/3)))
+   points.push(points[0])
+   data.push(feat7('Polygon',[points],{t:paint8(own),alpha:tower?.26:own<0?.035:.105}))
+   if(tower)for(let [dx,dy] of [[1,0],[0,1],[1,-1]]){
+    const second=state8.cells[(q+dx)+':'+(r+dy)]
+    if(second&&second.owner===own)paths.push(feat7('LineString',[tower.xy,second.xy],{t:paint8(own)}))
+   }
+  }
+ }
+ source7('sectors',data);source7('arcs8',paths)
+}
+function rebuild8(){
+ if(!ready7||!live7)return
+ const points=atlas7.getZoom()>=14.6?targets8(atlas7.getCenter().toArray()).slice(0,70):[]
+ const sig=points.map(p=>p.key+'~'+owner8(p.sector)+'~'+(state8.cells[p.sector]?.level||0)).sort().join(';')
+ if(sig===signature8)return
+ signature8=sig;const blocks=[],icons=[]
+ for(let p of points){
+  let base=state8.cells[p.sector],owner=owner8(p.sector),col=paint8(owner)
+  let height=0
+  for(let f of atlas7.queryRenderedFeatures(atlas7.project(p.xy),{layers:['plots']}))height=Math.max(height,Math.min(90,+f.properties.render_height||0))
+  function piece(radius,bottom,top,color,sides=8){blocks.push(feat7('Polygon',[ring7(p.xy,radius,sides)],{b:height+bottom,h:height+top,t:color}))}
+  let h=base?12+4*base.level:8
+  piece(5.2,0,2,'#192e48');piece(4.5,2,3,col)
+  if(base){piece(3.2,3,h,'#446078',6);piece(3.42,h-4,h-3,col);piece(4.45,h,h+2,col,6);piece(1.05,h+2,h+8,'#ffffff')}
+  else {piece(.65,3,6,col);for(let n=0;n<7;n++)piece(Math.sqrt(13-(n-3)**2),6+n,7+n,n===3?'#ffffff':col)}
+  icons.push(feat7('Point',p.xy,{t:col,k:p.sector}))
+ }
+ source7('build8',blocks);source7('icons8',icons);grid8()
+}
+function setup8(){
+ for(let id of ['arcs8','icons8','build8'])atlas7.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}})
+ const layer=(id,type,source,paint,extra={})=>atlas7.addLayer({id,type,source,paint,...extra},'aura')
+ layer('energy8','line','arcs8',{'line-color':['get','t'],'line-width':11,'line-opacity':.6,'line-blur':7})
+ layer('link8','line','arcs8',{'line-color':'#eeffff','line-width':1.9,'line-dasharray':[4,1]})
+ layer('halo8','circle','icons8',{'circle-color':['get','t'],'circle-radius':16,'circle-opacity':.6,'circle-blur':.85})
+ layer('node8','circle','icons8',{'circle-color':['get','t'],'circle-radius':5,'circle-stroke-width':1,'circle-stroke-color':'white'})
+ layer('spires8','fill-extrusion','build8',{'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-color':['get','t'],'fill-extrusion-opacity':1},{minzoom:15.5})
+ atlas7.on('idle',rebuild8);atlas7.on('moveend',rebuild8)
+ atlas7.on('rotatestart',e=>{if(e.originalEvent)auto8=false})
+ grid8();rebuild8()
+}
+function collect8(){
+ if(!allowed7()||!goal7.sector||fight7)return
+ let now=day8(),k=goal7.sector
+ if(state8.day!==now){state8.day=now;state8.collected={}}
+ if(state8.collected[k])return
+ state8.collected[k]=1;record83("resource",k);d.ti+=25;save();store8();read7();flash8('Raccolti 25 Ti · Un prelievo per settore al giorno')
+}
+function radar8(){
+ if(!ready7||fight7)return
+ W7('radar8').hidden=false
+ if(fix7&&dist7(fix7.xy,atlas7.getCenter().toArray())>380){
+ center7();W7('entries8').textContent='Caricamento vicino alla tua posizione…';atlas7.once('idle',()=>{if(!W7('radar8').hidden)list8()})
+ }else list8()
+}
+function list8(){
+ let list=W7('entries8');list.replaceChildren()
+ let center=fix7?fix7.xy:atlas7.getCenter().toArray()
+ W7('from8').textContent=fix7?'Distanze dalla tua posizione GPS':'Anteprima · Distanze dal centro della mappa'
+ const here82=fix7?key8(center):null,filter=W7('filter83').value;radarList8=targets8(center).filter(p=>{let o=owner8(p.sector);return filter==='all'||filter==='near'&&(p.dist<=40||p.sector===here82)||filter==='neutral'&&o<0||filter==='enemy'&&o>=0&&o!==faction||filter==='ally'&&o===faction||filter==='resource'&&(state8.day!==day8()||!state8.collected[p.sector])}).sort((a,b)=>Number(b.sector===here82)-Number(a.sector===here82)||a.dist-b.dist).slice(0,24)
+ if(!radarList8.length)list.textContent='Nessun nucleo visibile. Avvicina lo zoom o riprova dopo il caricamento.'
+ for(let p of radarList8){
+  let owner=owner8(p.sector),base=state8.cells[p.sector],btn=document.createElement('button')
+  let icon=document.createElement('b'),title=document.createElement('span'),sub=document.createElement('small'),distance=document.createElement('em')
+  icon.textContent=base?'▲':'◆';icon.style.color=paint8(owner)
+  title.textContent=p.sector===here82?'Qui · '+p.name:p.name;sub.textContent=relation81(owner)+' · '+label8(owner)+(base?' · Torre LV '+base.level:' · Nucleo')
+  title.append(sub);distance.textContent=Math.round(p.dist)+' m'+(fix7&&(p.dist<=40||p.sector===here82)?' · Vicino':'');btn.append(icon,title,distance)
+  btn.onclick=()=>{active81(0);W7('radar8').hidden=true;pause82();target7(p);atlas7.easeTo({center:p.xy,zoom:Math.max(16.7,atlas7.getZoom())})}
+  list.append(btn)
+ }
+}
+function relation81(id){return id<0?'Neutrale':id===faction?'Alleato':'Nemico'}
+function read8(){
+ let b=W7('pick7'),earn=W7('earn8'),count=Object.values(state8.cells).filter(c=>c.owner===faction).length
+ W7('balance8').textContent=d.ti+' Ti';W7('total8').textContent=teams[faction]+' · '+count+(count===1?' torre':' torri')
+ W7('total8').style.color=colors[faction]
+ earn.hidden=true
+ if(fight7||!goal7?.sector)return
+ let k=goal7.sector,c=state8.cells[k],o=owner8(k),friendly=c&&o===faction
+ let cost=friendly?60*c.level:0
+ b.hidden=false;b.disabled=!allowed7()||!!(friendly&&(c.level>=3||cost>d.ti))
+ b.textContent=fix7?.speed>=2.8?'Fermati per giocare':!fresh7()?'GPS preciso richiesto · ≤25 m':!allowed7()?'Fuori raggio · 40 m':friendly?c.level>=3?'Difesa massima · LV 3':'Rinforza · '+cost+' Ti':o===-1?'Conquista settore':o===faction?'Costruisci torre':'Attacca · '+label8(o)
+ W7('mission7').title=goal7.name
+ earn.hidden=!allowed7()||!!(state8.day===day8()&&state8.collected[k])
+}
+function win8(){
+ let p=goal7,k=p.sector,c=state8.cells[k]
+ if(!allowed7()||!k)return end7('Verifica posizione non riuscita')
+ if(c&&c.owner===faction)return end7('Torre già alleata')
+ const first=!c&&!won7[p.key]
+ state8.cells[k]={xy:p.xy,name:p.name,owner:faction,level:1}
+ record83("capture",k);won7[p.key]=faction+1
+ if(first){d.w++;d.ti+=gain();save()}
+ store8();try{localStorage.setItem('uc.win7',JSON.stringify(won7))}catch{}
+ signature8='';gridState8='';grid8();rebuild8()
+ end7('Settore conquistato · Torre LV 1'+(first?' · +100 XP · +'+gain()+' Ti':''))
+}
+function strong8(){
+ let c=state8.cells[goal7.sector],cost=60*c.level
+ if(!allowed7()||c.owner!==faction||c.level>=3||cost>d.ti)return
+ d.ti-=cost;c.level++;record83("upgrade",goal7.sector+":"+c.level);save();store8();rebuild8();read7();info7('Difesa LV '+c.level+' · Per espugnarla servono '+(2+c.level)+' centri')
+}
+window.heading8=value=>{
+ if(!Number.isFinite(value)||!live7)return
+ last8=Date.now();head8=(value+360)%360
+ if(!auto8||!atlas7)return
+ let delta=(head8-atlas7.getBearing()+540)%360-180
+ if(Math.abs(delta)>3&&!atlas7.isMoving())atlas7.setBearing(atlas7.getBearing()+.55*delta)
+ W7('compass8').textContent=Math.round(head8)+'°'
+}
+function orient8(e){if(e.webkitCompassHeading!=null)window.heading8(e.webkitCompassHeading);else if(e.absolute&&e.alpha!=null)window.heading8(360-e.alpha)}
+async function compass8(){
+ if(auto8){north8();return}
+ try{
+  if(window.DeviceOrientationEvent?.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')return flash8('Permesso bussola negato')
+ }catch{return flash8('Bussola non disponibile')}
+ auto8=true;W7('compass8').classList.add('lit8')
+ window.addEventListener('deviceorientationabsolute',orient8);window.addEventListener('deviceorientation',orient8)
+ flash8('Bussola attiva · Tieni il telefono in piano')
+ setTimeout(()=>{if(auto8&&Date.now()-last8>2600){north8();flash8('Sensore non disponibile · Nord in alto')}},3000)
+}
+function north8(){
+ auto8=false;window.removeEventListener('deviceorientationabsolute',orient8);window.removeEventListener('deviceorientation',orient8)
+ W7('compass8').textContent='◈';W7('compass8').classList.remove('lit8');if(atlas7)atlas7.resetNorth()
+}
+
+const dock81=$('dock81'),names81=['Mappa','Battaglia','Nucleo','Clan','Profilo'],paths81=[
+'<path d="M3 8l5-2 8 3 5-2v13l-5 2-8-3-5 2zM8 11v8m8-7v10"/><path d="M16 5c0 3-4 7-4 7S8 8 8 5a4 4 0 1 1 8 0Z" fill="currentColor"/><circle cx="12" cy="5" r="1.5" fill="#05172a" stroke="none"/>',
+'<path d="M4 3l4 1 11 12-3 3L4 7zM14 20l6-6m-2 4 4 4M14 8l4-4 3-1-1 4-4 4M9 15l-6 7m1-8 6 6"/>',
+'<path d="M10 2 3 6v12l7 4zm4 0 7 4v12l-7 4z" fill="currentColor"/>',
+'<circle cx="12" cy="7" r="3.3"/><path d="M6 20v-2a6 6 0 0 1 12 0v2ZM6 6a3 3 0 1 0 0 6M18 6a3 3 0 1 1 0 6M2 19v-2q0-3 4-3m16 5v-2q0-3-4-3"/>',
+'<circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/>']
+dock81.innerHTML=names81.map((n,i)=>'<button onclick="go81('+i+')"><svg aria-hidden="true" viewBox="0 0 24 24">'+paths81[i]+'</svg>'+n+'</button>').join('')
+let page81=-1,choice81=faction,resume81=false,clan81=''
+const locked81=()=>lockId81>=0
+function teamCards81(){
+ $('cards81').innerHTML=teams.map((n,i)=>'<button aria-pressed="'+(choice81===i)+'" style="--tone:'+colors[i]+'" onclick="select81('+i+')"><i style="background-position-x:'+i*100/3+'%"></i><span><strong>'+n+'</strong>'+['Difesa e tecnologia','Potenza e assalto','Risorse e crescita','Infiltrazione e controllo'][i]+'</span></button>').join('')
+ let img=getComputedStyle(document.querySelector('#teams span')).backgroundImage
+ for(const el of $('cards81').querySelectorAll('i'))el.style.backgroundImage=img
+ select81(choice81)
+}
+function select81(i){
+ if(locked81())return
+ choice81=i;document.documentElement.style.setProperty('--a',colors[i])
+ Array.from($('cards81').children).forEach((el,j)=>el.setAttribute('aria-pressed',j===i))
+ $('review81').textContent='Continua con '+teams[i]
+}
+function review81(){
+ if(locked81())return
+ if(!$('name81').value.trim()){$('name81').focus();$('error81').textContent='Inserisci un nome agente.';return}
+ $('lockName81').textContent=teams[choice81];$('lockName81').style.color=colors[choice81];$('lock81').showModal()
+}
+function commit81(){
+ if(locked81())return
+ $('lock81').close()
+ try{localStorage.setItem('uc.lock81',String(choice81))}
+ catch{$('error81').textContent='Attiva il salvataggio locale per confermare la fazione.';return}
+ lockId81=choice81;profile6.alias=$('name81').value.trim();$('alias6').value=profile6.alias
+ style6(lockId81);start81()
+}
+function start81(){
+ $('join81').hidden=true;dock81.hidden=false
+ $('faction81').textContent=teams[lockId81];$('faction81').style.color=colors[lockId81]
+ try{clan81=localStorage.getItem('uc.clan81')||'';resume81=localStorage.getItem('uc.gps81')==='yes'}catch{}
+ go81(0)
+}
+function clanView81(){
+ $('clanTitle81').textContent=clan81||'Il tuo clan';$('clanInput81').value=clan81
+ $('teamName81').textContent=teams[faction]+' · '+profile6.alias
+ $('clanNote81').textContent='Il nome del clan è visibile solo su questo dispositivo.'
+ $('counts81').innerHTML='<span><b>'+Object.values(state8.cells).filter(c=>c.owner===faction).length+'</b>Torri alleate</span><span><b>'+d.w+'</b>Vittorie</span><span><b>'+d.w*100+'</b>XP</span>'
+}
+function saveClan81(){
+ const n=$('clanInput81').value.trim()
+ if(!n){$('clanNote81').textContent='Scrivi un nome per il clan.';return}
+ try{localStorage.setItem('uc.clan81',n);clan81=n;clanView81();$('clanNote81').textContent='Nome salvato sul dispositivo.'}catch{$('clanNote81').textContent='Salvataggio non disponibile.'}
+}
+function active81(i){
+ page81=i;Array.from(dock81.children).forEach((el,j)=>{if(j===i)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')})
+}
+function go81(i){
+ if(!locked81())return
+ if(fight7&&i>1&&!confirm('Uscire dalla battaglia in corso?'))return
+ if(i===1&&fight7){active81(1);return}
+ 
+ const fromMap=live7
+ if(fromMap&&i>1){resume81=watch7!==null;leave7()}
+ P6.hidden=i!==4;old6.hidden=i!==2;$('clan81').hidden=i!==3;$('radar8').hidden=true
+ active81(i);window.scrollTo(0,0)
+ if(i<2){
+  if(!fromMap){enter7();if(resume81&&watch7===null)gps7()}
+  if(i===1){
+   if(ready7)radar8()
+   else if(atlas7)atlas7.once('load',()=>{if(page81===1)radar8()})
+  }
+ }else if(i===2){draw();choose(faction,2);window.dispatchEvent(new Event('resize'))}
+ else if(i===3)clanView81()
+ else{stats6();change6(0);redraw6()}
+}
+function routeBack81(){
+ if($('lock81').open){$('lock81').close();return true}
+ if(!locked81())return false
+ if(fight7){if(confirm('Abbandonare la battaglia?')){end7('Battaglia interrotta.');go81(0)}return true}
+ if(playing){home();return true}
+ if(page81!==0||!$('radar8').hidden){go81(0);return true}
+ return false
+}
+function remember81(){
+ const on=watch7!==null;resume81=on
+ try{localStorage.setItem('uc.gps81',on?'yes':'no')}catch{}
+}
+let manual83=false;
+const tasks83=[['capture','Conquista o costruisci 3 torri',3,100],['resource','Raccogli titanio in 4 settori',4,75],['upgrade','Rinforza 2 volte una torre',2,80]];
+function daily83(){if(!state8.missions83||state8.missions83.day!==day8())state8.missions83={day:day8(),capture:[],resource:[],upgrade:[],claimed:[]};return state8.missions83}
+function record83(type,key){let m=daily83();if(!m[type].includes(key))m[type].push(key)}
+function claim83(type){let m=daily83(),t=tasks83.find(x=>x[0]===type);if(!t||m[type].length<t[2]||m.claimed.includes(type))return;m.claimed.push(type);d.ti+=t[3];save();store8();renderDaily83();read7()}
+function renderDaily83(){let m=daily83(),root=W7('dailyList83');root.replaceChildren();for(let [id,label,goal,reward] of tasks83){let a=document.createElement('article'),title=document.createElement('strong'),p=document.createElement('progress'),b=document.createElement('button');title.textContent=label+' · '+Math.min(m[id].length,goal)+'/'+goal;p.max=goal;p.value=Math.min(m[id].length,goal);b.textContent=m.claimed.includes(id)?'Riscattata':'Riscatta '+reward+' Ti';b.disabled=m.claimed.includes(id)||m[id].length<goal;b.onclick=()=>claim83(id);a.append(title,p,b);root.append(a)}}
+function missions83(){if(fight7)return;renderDaily83();W7('daily83').showModal()}
+function nearby83(){if(!ready7||!fix7||fight7||!fresh7())return;let k=key8(fix7.xy),p=targets8(fix7.xy).find(x=>x.sector===k);if(p){target7(p);manual83=false}}
+const unity81=location.hash.match(/^#world([0-3])$/)
+if(!locked81()&&unity81){lockId81=Number(unity81[1]);try{localStorage.setItem('uc.lock81',String(lockId81))}catch{};style6(lockId81)}
+if(locked81())start81()
+else{
+ P6.hidden=true;old6.hidden=true;$('join81').hidden=false
+ $('name81').value=profile6.alias
+ if(d.w||Object.keys(state8.cells).length||profile6.alias!=='Agente')$('intro81').textContent='I progressi della v0.8 sono conservati. Conferma la fazione proposta o scegline un’altra prima del blocco.'
+ teamCards81()
+}
+
+
+window.gpsActive7=()=>live7&&!!fix7

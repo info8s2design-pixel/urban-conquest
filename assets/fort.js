@@ -1,0 +1,58 @@
+
+const $=id=>document.getElementById(id),key='uc.fort07',fresh=()=>({ti:240,l:[1,1,1],w:0})
+let d=fresh(),spin=true,raf,tries,hits,playing=false,x,start,valid=0
+try{d=JSON.parse(localStorage.getItem(key))||d}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(d))}catch{$('storage').textContent='Solo questa sessione'}}
+const cost=i=>[0,120,200,320,0][d.l[i]],gain=()=>60+20*d.l[0],ammo=()=>5+d.l[1],radius=()=>10+1.5*d.l[2]
+function draw(){
+ $('wallet').textContent=d.ti+' Ti'
+ $('list').innerHTML=['Estrattore','Scudo','Radar'].map((n,i)=>'<article><i>'+['◈','⬡','◎'][i]+'</i><div><strong>'+n+'</strong>　<b>LV '+d.l[i]+'</b><small>'+[gain()+' Ti per vittoria',ammo()+' impulsi per sfida',radius().toLocaleString('it')+'% di raggio di aggancio'][i]+'</small></div><button aria-label="Potenzia '+n+'" onclick="buy('+i+')" '+(!cost(i)||d.ti<cost(i)?'disabled':'')+'>'+(cost(i)?'↑ '+cost(i)+' Ti':'MAX')+'</button></article>').join('')
+ $('storage').textContent='Vittorie '+d.w+' · Locale 0.8.5';save()
+}
+function buy(i){let c=cost(i);if(playing||!c||d.ti<c)return;d.ti-=c;d.l[i]++;draw();$('note').textContent=['Estrattore','Scudo','Radar'][i]+' al livello '+d.l[i]+'  ·  −'+c+' Ti'}
+function home(msg='Pronto per una nuova battaglia'){
+ playing=false;cancelAnimationFrame(raf);$('base').hidden=false;$('battle').hidden=true;$('note').textContent=msg;draw()
+}
+function resetGame(){if(confirm('Azzerare base, vittorie e territori locali?')){state8={cells:{},collected:{},day:day8()};won7={};store8();try{localStorage.removeItem('uc.win7')}catch{};signature8=gridState8='';d=fresh();home('Base ripristinata')}}
+draw()
+let faction=0,part=0,showMesh=null,lockId81=-1
+try{let stored=localStorage.getItem('uc.lock81');if(stored!==null&&/^[0-3]$/.test(stored))lockId81=Number(stored)}catch{}
+const teams=['NEXUS','INFERNO','VENOM','ECLIPSE'],colors=['#32e7ff','#ff614f','#49fa94','#c387ff'],types=['Fort','Scout','Core','Armor','Crest']
+try{faction=Number(localStorage.uc07team)||0}catch{}
+if(lockId81>=0)faction=lockId81
+function choose(f,i){
+ if(lockId81>=0&&f!==lockId81)return
+ faction=f;part=i;try{localStorage.uc07team=f}catch{}
+ document.documentElement.style.setProperty('--a',colors[f]);$('fac').textContent=teams[f];$('role').textContent=['Tecnologia e difesa','Potenza e assalto','Risorse e rigenerazione','Infiltrazione e controllo'][f]
+ $('teams').innerHTML=teams.map((n,k)=>'<button class="'+(k===f?'on':'')+'" disabled><span style="background-position-x:'+k*100/3+'%"></span><strong>'+n+'</strong></button>').join('')
+ $('tabs').innerHTML=['Base','Drone','Nucleo','Armatura','Stemma'].map((n,k)=>'<button class="'+(i===k?'on':'')+'" onclick="choose(faction,'+k+')">'+n+'</button>').join('')
+ if(showMesh)showMesh()
+}
+choose(faction,0)
+try{
+ const stage=$('stage'),ren=new THREE.WebGLRenderer({alpha:true,antialias:true}),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,1,.1,50),fort=new THREE.Group(),geo=UC_FORT_MODELS
+ stage.appendChild(ren.domElement);scene.add(fort);cam.position.set(0,2.1,3.8);cam.lookAt(0,.47,0)
+ const catalog=geo
+ showMesh=()=>{
+ while(fort.children.length){const o=fort.children[0];o.geometry.dispose();o.material.dispose();fort.remove(o)}
+ const data=catalog[teams[faction]+types[part]]
+ fort.rotation.set(0,0,0);fort.scale.setScalar(1)
+ for(let name in data){let mesh=new THREE.BufferGeometry();mesh.setAttribute('position',new THREE.Float32BufferAttribute(data[name],3));mesh.computeVertexNormals()
+ let mat=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,color:name==='Signal'?colors[faction]:name==='Graphite'?0x1b3754:0x8aaed0,metalness:.36,roughness:.36,emissive:name==='Signal'?colors[faction]:0x000000,emissiveIntensity:.72})
+ fort.add(new THREE.Mesh(mesh,mat))}
+ let box=new THREE.Box3().setFromObject(fort),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3())
+ for(const obj of fort.children)obj.position.sub(center)
+ fort.scale.setScalar(1.95/Math.max(size.x,size.y,size.z))
+ const a=[.47,.47,.12,.08,0][part];cam.position.set(0,4*Math.sin(a),4*Math.cos(a));cam.lookAt(0,0,0)
+ }
+ showMesh()
+ scene.add(new THREE.HemisphereLight(0xcfeeff,0x497ba2,1.8))
+ for(let a of [[4,7,3,0xdcfaff,2.5],[-4,3,-4,0x18aaff,5],[0,2,4,0x93cbff,1.3]]){let l=new THREE.DirectionalLight(a[3],a[4]);l.position.set(...a.slice(0,3));scene.add(l)}
+ function resize(){if(!stage.clientWidth)return;cam.aspect=stage.clientWidth/stage.clientHeight;cam.updateProjectionMatrix();ren.setPixelRatio(Math.min(2,devicePixelRatio));ren.setSize(stage.clientWidth,stage.clientHeight)}
+ resize();window.addEventListener('resize',resize)
+ let last;stage.onpointerdown=e=>{last=e.clientX;spin=false;stage.setPointerCapture(e.pointerId)}
+ stage.onpointermove=e=>{if(!spin){fort.rotation.y+=(e.clientX-last)*.012;last=e.clientX}}
+ stage.onlostpointercapture=()=>spin=true
+ $('note').textContent='Trascina per ruotare · Seleziona un ritratto per cambiare fazione'
+ function animate(){if(document.querySelector("main").hidden){requestAnimationFrame(animate);return}if(spin&&part<3)fort.rotation.y+=.003;ren.render(scene,cam);requestAnimationFrame(animate)}animate()
+}catch(e){$('stage').innerHTML='<img alt="Roccaforte" src="'+getComputedStyle(document.querySelector("#teams span")).backgroundImage.slice(5,-2)+'">';$('note').textContent='WebGL non disponibile · Modello statico'}
