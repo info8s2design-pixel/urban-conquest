@@ -199,34 +199,46 @@ function openClan916(){
   function input(label,example,max){
    const el=add(add(f,'label',label),'input');el.maxLength=max;el.placeholder=example;el.required=true;el.autocomplete='off';return el
   }
-  const name=create?input('Nome del clan','Nebula',24):null,tag=input('Tag · 2–5 lettere o numeri','NBL',5);
+  const name=create?input('Nome del clan','Nebula',24):null,tag=input(create?'Tag · 2–5 lettere o numeri':'Tag o codice invito','NBL',create?5:32);
   tag.autocapitalize='characters';tag.style.textTransform='uppercase';
   add(f,'small',create?'Sarai il leader. Chi conosce il tag potrà entrare.':'Inserisci il tag condiviso dal leader.');
   add(f,'button',create?'Fonda il clan':'Entra nel clan','primary916').type='submit';
   f.onsubmit=e=>{e.preventDefault();const n=name?.value.trim()||'',t=tag.value.trim().toUpperCase();
    if(create&&!/^[\p{L}\p{N} _-]{3,24}$/u.test(n))return status.textContent='Usa da 3 a 24 caratteri, senza dati personali.';
-   if(!/^[A-Z0-9]{2,5}$/.test(t))return status.textContent='Usa 2–5 lettere A–Z o numeri.';
+   if(!create&&/^[A-F0-9]{32}$/.test(t))return run('accept','',t);
+   if(!/^[A-Z0-9]{2,5}$/.test(t))return status.textContent='Inserisci un tag valido o un codice invito.';
    run(create?'create':'join',n,t)};
  }
  function render(c){
   body.replaceChildren();status.textContent='';
   if(!c.tag)return form(true);
   add(body,'h2','['+c.tag+'] '+c.name);
-  add(body,'p',(c.leader?'Leader':'Membro')+' · '+c.members.length+' '+(c.members.length===1?'agente':'agenti'));
+  const role=r=>({leader:'Leader',deputy:'Vice leader',member:'Membro'}[r]||'Membro');
+  add(body,'p',role(c.role)+' · '+c.members.length+' agenti');
+  const stats=add(body,'div','','clanStats918');
+  for(const [label,value] of [['XP condivisi',c.xp],['Torri controllate',c.towers],['Membri',c.members.length]]){const item=add(stats,'div');add(item,'strong',Number(value||0).toLocaleString('it-IT'));add(item,'small',label)}
   for(const m of c.members){
    const row=add(body,'div','','member916');
    const who=add(row,'strong',safe916(m.name)+(m.me?' · Tu':''));who.style.color=colors[m.faction]||'white';
-   add(row,'small',m.leader?'Leader':'Membro');
+   add(row,'small',role(m.role)+' · LV '+m.level+' · '+m.xp+' XP · '+m.towers+' torri');
+   if(c.leader&&!m.me&&m.id){
+    const actions=add(row,'div','','clanActions918');
+    button(actions,m.role==='deputy'?'Rimuovi ruolo':'Promuovi vice',()=>run(m.role==='deputy'?'demote':'promote','','',m.id));
+    button(actions,'Espelli',()=>{if(confirm('Espellere questo agente?'))run('kick','','',m.id)});
+    button(actions,'Trasferisci guida',()=>{if(confirm('Trasferire definitivamente la guida del clan a questo agente?'))run('transfer','','',m.id)});
+   }
   }
-  add(body,'p','Condividi il tag '+c.tag+' per far entrare altri agenti.');
+  add(body,'p','Il tag '+c.tag+' resta valido per entrare nel clan.');
+  if(c.role==='leader'||c.role==='deputy')button(body,'Genera invito monouso · 24 ore',()=>run('invite'));
+  if(c.invite){const invite=add(body,'div','','invite918');add(invite,'small','Codice utilizzabile una sola volta entro 24 ore');const input=add(invite,'input');input.value=c.invite;input.readOnly=true;button(invite,'Copia codice',async()=>{try{await navigator.clipboard.writeText(c.invite);status.textContent='Codice copiato'}catch{input.select();status.textContent='Seleziona e copia il codice'}})}
   button(body,'Aggiorna membri',()=>run());
   if(!c.leader)button(body,'Lascia clan',()=>{if(confirm('Vuoi lasciare il clan?'))run('leave')});
  }
- async function run(action='read',name='',tag=''){
+ async function run(action='read',name='',tag='',target=null){
   status.textContent='Sincronizzazione…';body.querySelectorAll('button,input').forEach(el=>el.disabled=true);
-  try{const c=await window.ucOnline91.clan(action,name,tag);if(valid())render(c)}
+  try{const c=await window.ucOnline91.clan(action,name,tag,target);if(valid())render(c)}
   catch(e){if(!valid())return;
-   const messages={tag_taken:'Tag già in uso.',unknown_tag:'Nessun clan con questo tag.',invalid_name:'Nome non valido.',already_member:'Fai già parte di un clan. Aggiorna i dati.'};
+   const messages={invite_invalid:'Invito scaduto o già utilizzato.',invite_limit:'Troppi inviti attivi.',permission_denied:'Non hai i permessi necessari.',invalid_target:'Membro non disponibile.',tag_taken:'Tag già in uso.',unknown_tag:'Nessun clan con questo tag.',invalid_name:'Nome non valido.',already_member:'Fai già parte di un clan. Aggiorna i dati.'};
    status.textContent=e.status===404?'Servizio clan in attesa di attivazione. Le classifiche restano disponibili.':messages[e.message]||'Sincronizzazione non riuscita. Riprova.';
    body.querySelectorAll('button,input').forEach(el=>el.disabled=false);
    if(!body.querySelector('.retry916'))button(body,'Aggiorna dati',openClan916).className='retry916';
