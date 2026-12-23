@@ -400,6 +400,7 @@ function collect8(){
  state8.collected[k]=1;record83("resource",k);d.ti+=25;save();store8();read7();flash8('Raccolti 25 Ti · Un prelievo per settore al giorno')
 }
 function radar8(){
+ if(typeof alignPanels12==='function')alignPanels12();
  W7('filter83').querySelector('[value=near]').textContent=window.onlineMode91?'Settore attuale':'Nel raggio'
  if(!ready7||fight7)return
  W7('radar8').hidden=false

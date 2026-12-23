@@ -1,6 +1,14 @@
 'use strict';
 const launcher92=$('launch92'), panel92=$('panel92'), gps92=$('gps92');
 const panes92=['settings92','online90','appSettings85','detail92'];
+function alignPanels12(){
+ const header=document.querySelector('#world .top7'),world=$('world');
+ if(!header||world.hidden)return;
+ const r=header.getBoundingClientRect(),w=world.getBoundingClientRect();
+ if(r.height>0){document.documentElement.style.setProperty('--panelTop12',Math.ceil(r.bottom+10)+'px');world.style.setProperty('--radarTop12',Math.ceil(r.bottom-w.top+10)+'px')}
+}
+if(typeof ResizeObserver==='function'){const observer12=new ResizeObserver(alignPanels12);observer12.observe(document.querySelector('#world .top7'))}
+window.addEventListener('resize',alignPanels12);
 panel92.insertBefore($('online90'),$('dialogNav99'));
 $('settings92').append($('appSettings85'),$('settingsNav99'));
 function settingsGPS92(){
@@ -15,8 +23,8 @@ function show92(id){
  for(const name of panes92)$(name).hidden=name!==id&&name!=='appSettings85';
  $('settingsNav99').hidden=id!=='settings92';$('home92').hidden=page81===-1;$('resume99').hidden=page81===-1;$('prefs93').hidden=id==='settings92';
  $('back92').textContent='×';$('back92').setAttribute('aria-label','Chiudi pannello');
- const sheet=page81>=0&&live7;panel92.classList.toggle('sheet100',sheet);if(!panel92.open){if(sheet)panel92.show();else panel92.showModal();}
- panel92.scrollTop=0;
+ const sheet=page81>=0&&live7;alignPanels12();panel92.classList.toggle('sheet100',sheet);if(!panel92.open){if(sheet)panel92.show();else panel92.showModal();}
+ panel92.scrollTop=0;$('back92').focus({preventScroll:true});
 }
 function main92(){
  if(onlineBusy91){flash8('Attendi la conferma della conquista.');return}
