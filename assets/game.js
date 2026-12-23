@@ -55,7 +55,7 @@ function setup7(){
 function check7(){
  if(!ready7||!atlas7.isSourceLoaded('planet'))return
  let hits=atlas7.queryRenderedFeatures({layers:['roads','plots','streams','water']})
- W7('flag7').textContent=hits.length?'OSM  •  '+(hits.some(h=>h.layer.id==='plots')?'Sagome mappate':'Sagome non visibili'):'Dati limitati in questa vista'
+ W7('flag7').hidden=hits.length>0;W7('flag7').textContent=hits.length?'':'Cartografia non disponibile in questa vista'
 }
 function locate7(){
  if(!live7||!fix7||!atlas7)return
@@ -81,7 +81,7 @@ function enter7(){
    const poi=all8().map(p=>({...p,d:atlas7.project(p.xy).dist(e.point)})).sort((a,b)=>a.d-b.d)[0]
    if(poi&&poi.d<25)target7(poi);else target7({name:'Punto osservato',xy:e.lngLat.toArray(),inspect:true})
  })
- atlas7.on('error',e=>{console.warn(e.error);W7('flag7').textContent='Dati parziali · Controlla la rete'})
+ atlas7.on('error',e=>{console.warn(e.error);W7('flag7').hidden=false;W7('flag7').textContent='Dati parziali · Controlla la rete'})
  }catch(e){info7('La mappa richiede WebGL. Aggiorna il browser o Android System WebView.');console.error(e)}
 }
 function poi7(){

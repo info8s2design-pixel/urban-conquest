@@ -2,7 +2,7 @@
 const launcher92=$('launch92'), panel92=$('panel92'), gps92=$('gps92');
 const panes92=['settings92','online90','appSettings85','detail92'];
 panel92.insertBefore($('online90'),$('back92'));
-$('settings92').append($('appSettings85'));
+$('settings92').append($('appSettings85'),$('settingsNav99'));
 function settingsGPS92(){
  try{gps92.checked=localStorage.getItem('uc.gps81')==='yes'}catch{}
  resume81=gps92.checked;
@@ -13,8 +13,8 @@ gps92.onchange=()=>{
 };
 function show92(id){
  for(const name of panes92)$(name).hidden=name!==id&&name!=='appSettings85';
- $('home92').hidden=!launcher92.hidden||page81===-1;$('prefs93').hidden=id==='settings92';
- $('back92').textContent=launcher92.hidden?'Torna alla partita':'Menu principale';
+ $('settingsNav99').hidden=id!=='settings92';$('home92').hidden=page81===-1;$('resume99').hidden=page81===-1;$('prefs93').hidden=id==='settings92';
+ $('back92').textContent='×';$('back92').setAttribute('aria-label','Chiudi pannello');
  if(!panel92.open)panel92.showModal();
  panel92.scrollTop=0;
 }
@@ -50,7 +50,7 @@ $('account92').onclick=()=>show92('online90');
 $('solo92').onclick=()=>{launcher92.hidden=true;offline92()};
 $('options92').onclick=settings93;
 $('check92').onclick=()=>{$('options92').click();$('update85').click()};
-$('back92').onclick=()=>panel92.close();
+$('back92').onclick=$('resume99').onclick=()=>panel92.close();
 $('home92').onclick=main92;
 function rememberMode93(mode){
  try{if(mode)localStorage.setItem('uc.mode93',mode);else localStorage.removeItem('uc.mode93')}catch{}
@@ -95,7 +95,7 @@ async function launch93(){
  if(mode!=='online'){main92();return}
  if(!window.ucOnline91.saved()){main92();$('net92').click();return}
  panel92.classList.add('loading93');
- show92('online90');$('back92').textContent='Menu principale';
+ show92('online90');
  try{await window.ucOnline91.resume()}
  finally{
   panel92.classList.remove('loading93');
