@@ -23,6 +23,10 @@ jobs:
           if grep -Fq '<title>Urban Conquest • Avatar 0.8.4</title>' index.html; then
             python3 scripts/migrate_085.py
           fi
+      - name: Validate web source
+        run: |
+          for f in assets/game.js assets/menu.js assets/account.js assets/app.js assets/fort.js sw.js; do node --check "$f"; done
+          python3 scripts/check_web_925.py
       - name: Install Android SDK
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"

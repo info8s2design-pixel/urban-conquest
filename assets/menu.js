@@ -20,7 +20,7 @@ gps92.onchange=()=>{
  catch{gps92.checked=false;$('appStatus85').textContent='Preferenza non salvata.'}
 };
 function show92(id){
- if(id!=='detail92')++intelEpoch919;
+ if(id!=='detail92'){++intelEpoch919;++rankEpoch915;++progressEpoch98;++missionsEpoch920;++badgeEpoch923;}
  for(const name of panes92)$(name).hidden=name!==id&&name!=='appSettings85';
  $('settingsNav99').hidden=id!=='settings92';$('home92').hidden=page81===-1;$('resume99').hidden=page81===-1;$('prefs93').hidden=id==='settings92';
  $('back92').textContent='×';$('back92').setAttribute('aria-label','Chiudi pannello');
@@ -54,7 +54,7 @@ function enterOnline92(){
  if(!panel92.open||$('online90').hidden||!window.ucOnline91.profile())return;
  panel92.close();
  if(window.onlineMode91)return;
- settingsGPS92();launcher92.hidden=true;window.openOnline91();
+ settingsGPS92();launcher92.hidden=true;window.openOnline91();maybeTutorial925();
 }
 $('net92').onclick=()=>{show92('online90');window.ucOnline91.resume()};
 $('account92').onclick=()=>show92('online90');
@@ -175,7 +175,7 @@ function openRankings915(){
  if(r.updated_at){const d=new Date(r.updated_at);if(!isNaN(d.getTime()))content.append(el('small','Aggiornato: '+d.toLocaleString('it-IT')))}
  }).catch(e=>{if(valid())status.textContent='Classifiche non disponibili. Riprova.'});
 }
-launch93().catch(e=>{console.error(e);launcher92.hidden=false;if(panel92.open)panel92.close()});
+
 function emblem916(node,global=false){
  node.className='emblem916'+(global?' ranking917':'');
  node.setAttribute('role','img');
@@ -389,3 +389,30 @@ function openProfile923(){
 }
 
 $('sound924').onchange=()=>{try{localStorage.setItem('uc.effects924',$('sound924').checked?'yes':'no')}catch{}if($('sound924').checked)primeAudio924()};
+
+const tutorialSteps925=[
+ ['Benvenuto agente','Scegli una delle quattro fazioni. Online salvi il profilo e competi con altri agenti; offline giochi localmente. I progressi delle due modalità sono separati.'],
+ ['Esplora la mappa','Attiva il GPS preciso. Sposta la mappa per esplorare, usa il pulsante di centratura per tornare alla posizione reale. Per conquistare devi essere fisicamente nel settore.'],
+ ['Conquista e risorse','In modalità online, raggiungi un settore neutrale con GPS preciso e seleziona Conquista settore. Le torri alleate permettono di raccogliere 25 Ti una volta al giorno per settore; le tue torri possono essere rinforzate.'],
+ ['Combattimento','Raggiungi un settore nemico e avvia la battaglia. Premi Fuoco quando il cursore entra nella fascia azzurra. Il server determina i colpi online. La modalità AR Camera è opzionale e non usa ancoraggio spaziale.'],
+ ['Nucleo e missioni','Potenzia Estrattore, Scudo e Radar usando titanio. Le missioni giornaliere e settimanali si riscattano dal pannello Missioni. I progressi e i premi online sono verificati dal server.'],
+ ['Clan e classifiche','Crea o raggiungi un clan con tag o invito. Consulta le classifiche globali, nazionali e locali; le zone locali hanno raggio di 25 km dal centro della mappa.'],
+ ['Profilo e notifiche','Consulta i badge nel Profilo agente. I chilometri validati si accumulano durante il gioco online. La campanella mostra gli eventi personali registrati sul server.'],
+ ['Gioca in sicurezza','Gioca da fermo in luoghi pubblici accessibili. Non giocare guidando, attraversando strade o entrando in proprietà private. Non falsificare il GPS, automatizzare i colpi o condividere credenziali. La fotocamera non registra né invia immagini.']
+];
+function openTutorial925(first=false){
+ let step=0;
+ const box=$('detail92');if(fight7||onlineBusy91)return;
+ ++progressEpoch98;++rankEpoch915;++intelEpoch919;++missionsEpoch920;++badgeEpoch923;
+ const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
+ function finish(){try{localStorage.setItem('uc.tutorial925','yes')}catch{}if(panel92.open)panel92.close()}
+ function draw(){box.replaceChildren();box.append(el('h2','Guida agente'),el('p',(step+1)+' / '+tutorialSteps925.length,'rankStatus915'));const progress=el('progress');progress.max=tutorialSteps925.length;progress.value=step+1;box.append(progress);const card=el('article','','tutorialCard925');card.append(el('h3',tutorialSteps925[step][0]),el('p',tutorialSteps925[step][1]));box.append(card);const nav=el('div','','rankTabs915');const back=el('button',step?'Indietro':'Salta');back.onclick=()=>{if(step){step--;draw()}else finish()};const next=el('button',step===tutorialSteps925.length-1?'Inizia a giocare':'Avanti');next.onclick=()=>{if(step===tutorialSteps925.length-1)finish();else{step++;draw()}};nav.append(back,next);box.append(nav);const rules=el('button','Regolamento completo');rules.onclick=()=>{box.replaceChildren(el('h2','Regolamento'));for(const [title,detail] of tutorialSteps925){box.append(el('h3',title),el('p',detail))}const b=el('button','Torna alla guida');b.onclick=draw;box.append(b)};box.append(rules)}
+ draw();show92('detail92');
+}
+function maybeTutorial925(){
+ try{if(localStorage.getItem('uc.tutorial925')||localStorage.getItem('uc.tutorialSeen925'))return;localStorage.setItem('uc.tutorialSeen925','yes')}catch{return}
+ setTimeout(()=>{if(live7&&!fight7&&!panel92.open&&page81===0)openTutorial925(true)},750)
+}
+$('tutorial925').onclick=()=>openTutorial925();
+$('help925').onclick=()=>openTutorial925();
+launch93().catch(e=>{console.error(e);launcher92.hidden=false;if(panel92.open)panel92.close()});

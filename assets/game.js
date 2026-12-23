@@ -77,6 +77,7 @@ function enter7(){
  atlas7.on('load',setup7);atlas7.on('idle',check7);atlas7.on('move',locate7)
  atlas7.on('dragstart',()=>{clearTimeout(timer82);track7=false})
  atlas7.on('dragend',pause82)
+ atlas7.on('moveend',()=>{clearTimeout(window.geoSync925);if(window.onlineMode91)window.geoSync925=setTimeout(refreshOnline91,900)})
  atlas7.on('click',e=>{if(fight7)return
    const poi=all8().map(p=>({...p,d:atlas7.project(p.xy).dist(e.point)})).sort((a,b)=>a.d-b.d)[0]
    if(poi&&poi.d<25)target7(poi);else target7({name:'Punto osservato',xy:e.lngLat.toArray(),inspect:true})
@@ -140,7 +141,7 @@ function pause82(){
  },3500)
 }
 function center7(){clearTimeout(timer82);track7=true;manual83=false;if(!fix7){info7('Attiva il GPS per centrare la mappa sulla tua posizione.');return}track7=true;atlas7.easeTo({center:fix7.xy,zoom:17.3});if(!fight7)nearby83()}
-function fresh7(){return !!fix7&&Date.now()-fix7.t<20000&&fix7.acc>0&&fix7.acc<=25&&(fix7.speed==null||fix7.speed<2.8)}
+function fresh7(){return !!fix7&&Number.isFinite(fix7.t)&&Date.now()-fix7.t>=-5000&&Date.now()-fix7.t<20000&&fix7.acc>0&&fix7.acc<=25&&(fix7.speed==null||(fix7.speed>=0&&fix7.speed<2.8))}
 function allowed7(){return fresh7()&&goal7&&!goal7.inspect&&(dist7(fix7.xy,goal7.xy)<=40||goal7.sector===key8(fix7.xy))}
 function theme95(){
  const root=document.documentElement.style
@@ -179,6 +180,7 @@ function gps7(){
   if(token!==serial7||!live7||document.hidden)return
   if(fix7&&p.timestamp<=fix7.t)return
   let c=p.coords
+  if(![c.latitude,c.longitude,c.accuracy,p.timestamp].every(Number.isFinite)||c.accuracy<=0||c.longitude< -180||c.longitude>=180)return;
   if(Math.abs(c.latitude)>85.05){stop7();info7('Latitudine fuori dalla copertura della mappa.');return}
   let first=!fix7;window.lastMotion7=fix7&&dist7(fix7.xy,[c.longitude,c.latitude])>Math.max(1.7,c.accuracy*.33)?performance.now():0
   if(fix7&&window.lastMotion7){let dy=c.latitude-fix7.xy[1],dx=(c.longitude-fix7.xy[0])*Math.cos(c.latitude*rad7);window.walkAngle8=Math.atan2(dx,-dy)+atlas7.getBearing()*rad7}
@@ -223,7 +225,7 @@ function reward96(text){
  }
  rewardTimer96=setTimeout(()=>panel.hidden=true,2600)
 }
-function end7(msg){stopCamera914();stopTower924();W7('hit7').disabled=false;W7('arena96').hidden=true;W7('world').classList.remove('fight96');if(fight7)active81(0);fight7=null;cancelAnimationFrame(raf7);W7('gpsgame').hidden=true;W7('scan7').style.display='flex';info7(msg);read7()}
+function end7(msg){stopCamera914();W7('hit7').disabled=false;W7('arena96').hidden=true;W7('world').classList.remove('fight96');if(fight7)active81(0);fight7=null;cancelAnimationFrame(raf7);W7('gpsgame').hidden=true;W7('scan7').style.display='flex';info7(msg);read7()}
 function play7(){
  if(window.onlineMode91){onlineAction913();return;}
  if(!allowed7()||fight7)return
@@ -713,9 +715,9 @@ async function toggleCamera914(){
  const f=fight7,epoch=++cameraEpoch914;cameraPending914=true;W7('cameraToggle914').textContent='…';
  try{
   const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
-  if(epoch!==cameraEpoch914||fight7!==f||!live7||document.hidden){stream.getTracks().forEach(t=>t.stop());return}
+  if(epoch!==cameraEpoch914||fight7!==f||!live7||document.hidden){stream.getTracks().forEach(t=>t.stop());if(epoch===cameraEpoch914)stopCamera914();return}
   cameraStream914=stream;const video=W7('camera914');video.srcObject=stream;await video.play();
-  if(epoch!==cameraEpoch914||fight7!==f)return;
+  if(epoch!==cameraEpoch914||fight7!==f||document.hidden){if(epoch===cameraEpoch914)stopCamera914();return;}
   video.hidden=false;W7('ar914').hidden=false;W7('arena96').classList.add('camera914');W7('cameraToggle914').textContent='2D';
   W7('ar914').style.setProperty('--enemy914',paint8(owner8(goal7?.sector)));startTower924();
   stream.getVideoTracks().forEach(t=>t.addEventListener('ended',()=>{if(cameraStream914===stream)stopCamera914()}));
