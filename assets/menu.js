@@ -431,7 +431,7 @@ function existingPlayer926(){try{return !!localStorage.getItem('uc.mode93')||!!w
 function drawStory926(){
  const s=story926[storyIndex926],art=$('storyArt926');
  art.className='storyVisual926 sceneStory'+storyIndex926;
- art.replaceChildren();const image=document.createElement('div');image.className='storyIllustration927';image.style.setProperty('--storyImage',['var(--rankArt)','url(./assets/faction-poster.png)','var(--agentArt)','var(--battleArt)','var(--battleArt)','var(--coreArt)','var(--clanArt)','var(--rankArt)'][storyIndex926]);art.append(image);
+ renderStoryArt928(art,storyIndex926);
  $('storyChapter926').textContent=String(storyIndex926+1).padStart(2,'0')+' / 08 · '+s[0];
  $('storyTitle926').textContent=s[1];$('storyText926').textContent=s[2];
  $('storyPrev926').disabled=storyIndex926===0;$('storyNext926').textContent=storyIndex926===7?'INIZIA LA MISSIONE':'Avanti ›';
@@ -490,4 +490,29 @@ function medalGraphic927(b){
  };
  const tier=Math.max(0,Math.floor(Math.log10(Math.max(1,b.goal))));const uid='m'+String(b.id).replace(/[^a-z0-9]/gi,'');const frame=b.category==='walk'||b.category==='days'?' <circle r="48" fill="#14273d" stroke="url(#metal)" stroke-width="6"/>':'<path d="M0 -52L46 -27V27L0 52 -46 27V-27Z" fill="#14273d" stroke="url(#metal)" stroke-width="5"/>';
  return ('<svg viewBox="-66 -66 132 132" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".32" stop-color="'+color+'"/><stop offset=".6" stop-color="#344357"/><stop offset="1" stop-color="'+color+'"/></linearGradient><linearGradient id="gem" x2="1" y2="1"><stop stop-color="#d5faff"/><stop offset=".35" stop-color="#51dfff"/><stop offset=".75" stop-color="#7449cc"/><stop offset="1" stop-color="#182a52"/></linearGradient></defs>'+frame+'<circle r="39" fill="#07192c" stroke="'+color+'" stroke-opacity=".5"/>'+ (shapes[b.category]||shapes.level)+Array.from({length:Math.min(5,tier+1)},(_,i)=>'<path d="M'+(-20+i*10)+' 47l5 8 5 -8" fill="'+color+'"/>').join('')+'<path d="M-49 14Q-63 35 -25 52M49 14Q63 35 25 52" fill="none" stroke="url(#metal)" stroke-width="5"/></svg>').replaceAll('id="metal"','id="'+uid+'metal"').replaceAll('id="gem"','id="'+uid+'gem"').replaceAll('url(#metal)','url(#'+uid+'metal)').replaceAll('url(#gem)','url(#'+uid+'gem)');
+}
+
+function renderStoryArt928(host,index){
+ host.replaceChildren();
+ const specs=[['--rankArt',724,254,.262563],null,['--agentArt',852,666,.299],['--battleArt',852,750,.319],['--battleArt',852,750,.319],['--coreArt',852,670,.289],['--clanArt',740,302,.25],['--rankArt',724,254,.262563]];
+ const img=new Image();img.decoding='async';
+ const fail=()=>{if(host.dataset.scene928===token)host.innerHTML=storyGraphic926(index)};
+ const token=String(index)+'-'+String(performance.now());host.dataset.scene928=token;
+ img.onerror=fail;
+ img.onload=()=>{
+  if(host.dataset.scene928!==token)return;
+  try{
+   if(index===1){
+    const grid=document.createElement('div');grid.className='factionGrid928';
+    for(let i=0;i<4;i++){const tile=document.createElement('div');tile.className='factionTile928';const cv=document.createElement('canvas'),sw=img.naturalWidth/4;cv.width=Math.round(sw);cv.height=img.naturalHeight;cv.getContext('2d').drawImage(img,i*sw,0,sw,img.naturalHeight,0,0,cv.width,cv.height);const label=document.createElement('span');label.textContent=['NEXUS','INFERNO','VENOM','ECLIPSE'][i];label.style.color=['#32e7ff','#ff7951','#71ef86','#c387ff'][i];tile.append(cv,label);grid.append(tile)}
+    host.replaceChildren(grid);return;
+   }
+   const [,w,h,position]=specs[index],scale=img.naturalWidth/852,sw=w*scale,sh=h*scale,sx=(img.naturalWidth-sw)/2,sy=(img.naturalHeight-sh)*position;
+   const cv=document.createElement('canvas');cv.width=Math.round(sw);cv.height=Math.round(sh);cv.getContext('2d').drawImage(img,sx,sy,sw,sh,0,0,cv.width,cv.height);
+   const picture=document.createElement('img');picture.className='storyPicture928';picture.alt=story926[index][1];picture.src=cv.toDataURL('image/png');host.replaceChildren(picture);
+  }catch(e){fail()}
+ };
+ if(index===1){img.src='./assets/faction-poster.png';return}
+ const source=getComputedStyle(document.documentElement).getPropertyValue(specs[index][0]).trim();
+ const match=source.match(/^url\(["']?(.*?)["']?\)$/);if(match)img.src=match[1];else fail();
 }
