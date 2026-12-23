@@ -76,7 +76,7 @@ function progressionCall98(name,body){
  const job=async()=>{if(!uid||profile?.id!==uid)throw Error('Account non disponibile');
  const result=await request('/rest/v1/rpc/'+name,'POST',body,await token());
  if(profile?.id!==uid)throw Error('Account cambiato');
- if(!Array.isArray(result?.levels)||result.levels.length!==3||!result.levels.every(n=>Number.isInteger(n)&&n>=1&&n<=4))throw Error('Progressione non disponibile');
+ if(!Array.isArray(result?.levels)||result.levels.length!==3||!result.levels.every(n=>Number.isInteger(n)&&n>=1&&n<=20))throw Error('Progressione non disponibile');
  progression98={...result,uid};Object.assign(profile,{titanium:result.titanium,xp:result.xp,level:result.level});render();return result};
  const next=progressionQueue98.then(job,job);progressionQueue98=next.catch(()=>{});return next;
 }

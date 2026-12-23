@@ -3,11 +3,12 @@ const $=id=>document.getElementById(id),key='uc.fort07',fresh=()=>({ti:240,l:[1,
 let d=fresh(),spin=true,raf,tries,hits,playing=false,x,start,valid=0
 try{d=JSON.parse(localStorage.getItem(key))||d}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(d))}catch{$('storage').textContent='Solo questa sessione'}}
-const cost=i=>[0,120,200,320,0][d.l[i]],gain=()=>60+20*d.l[0],ammo=()=>5+d.l[1],radius=()=>10+1.5*d.l[2]
+const corePrices934=[0,120,200,320,450,600,800,1000,1250,1500,1800,2150,2500,3000,3500,4200,5000,6000,7500,10000,0],coreGain934=l=>60+20*Math.min(l,4)+5*Math.max(l-4,0),coreAmmo934=l=>5+Math.min(l,4)+Math.floor(Math.max(l-4,0)/4),coreRadar934=l=>10+1.5*Math.min(l,4)+.25*Math.max(l-4,0),coreTier934=l=>l===20?'Supremo':l>=15?'Leggendario':l>=10?'Elite':l>=5?'Avanzato':'Base';
+const cost=i=>corePrices934[d.l[i]],gain=()=>coreGain934(d.l[0]),ammo=()=>coreAmmo934(d.l[1]),radius=()=>coreRadar934(d.l[2])
 function draw(){
  $('wallet').textContent=d.ti+' Ti'
- $('list').innerHTML=['Estrattore','Scudo','Radar'].map((n,i)=>'<article><i>'+['◈','⬡','◎'][i]+'</i><div><strong>'+n+'</strong>　<b>LV '+d.l[i]+'</b><small>'+[gain()+' Ti per vittoria',ammo()+' impulsi per sfida',radius().toLocaleString('it')+'% di raggio di aggancio'][i]+'</small></div><button aria-label="Potenzia '+n+'" onclick="buy('+i+')" '+(!cost(i)||d.ti<cost(i)?'disabled':'')+'>'+(cost(i)?'↑ '+cost(i)+' Ti':'MAX')+'</button></article>').join('')
- $('storage').textContent='Vittorie '+d.w+' · Locale 0.9.33';save()
+ $('list').innerHTML=['Estrattore','Scudo','Radar'].map((n,i)=>'<article><i>'+['◈','⬡','◎'][i]+'</i><div><strong>'+n+'</strong>　<b>LV '+d.l[i]+'</b><small>'+[gain()+' Ti per vittoria',ammo()+' impulsi per sfida',radius().toLocaleString('it')+'% di raggio di aggancio'][i]+' · '+coreTier934(d.l[i])+'</small><progress max="20" value="'+d.l[i]+'"></progress></div><button aria-label="Potenzia '+n+'" onclick="buy('+i+')" '+(!cost(i)||d.ti<cost(i)?'disabled':'')+'>'+(cost(i)?'↑ '+cost(i)+' Ti':'MAX')+'</button></article>').join('')
+ $('storage').textContent='Vittorie '+d.w+' · Locale 0.9.34';save()
 }
 function buy(i){let c=cost(i);if(playing||!c||d.ti<c)return;d.ti-=c;d.l[i]++;draw();$('note').textContent=['Estrattore','Scudo','Radar'][i]+' al livello '+d.l[i]+'  ·  −'+c+' Ti'}
 function home(msg='Pronto per una nuova battaglia'){
