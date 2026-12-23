@@ -279,7 +279,7 @@ function openIntel919(){
  }catch(e){if(valid())status.textContent='Registro non disponibile: '+e.message}finally{busy=false;refresh.disabled=false;seen.disabled=last===null}}
  refresh.onclick=()=>load();seen.onclick=()=>load(true);show92('detail92');load();
 }
-setInterval(pollIntel919,15000);
+setInterval(pollIntel919,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollIntel919()});
 
 let missionsView920='daily',missionsEpoch920=0;

@@ -176,13 +176,13 @@ function gps7(){
  if(!navigator.geolocation||!isSecureContext){info7('Per il GPS usa l’APK o apri il gioco via HTTPS.');return}
  let token=++serial7;track7=true;manual83=false;W7('gpsText95').textContent='Ferma GPS';info7('Consenti la posizione precisa. Muovere la mappa non sposta il giocatore.')
  let accept=p=>{
-  if(token!==serial7||!live7)return
-  if(fix7&&p.timestamp<fix7.t)return
+  if(token!==serial7||!live7||document.hidden)return
+  if(fix7&&p.timestamp<=fix7.t)return
   let c=p.coords
   if(Math.abs(c.latitude)>85.05){stop7();info7('Latitudine fuori dalla copertura della mappa.');return}
   let first=!fix7;window.lastMotion7=fix7&&dist7(fix7.xy,[c.longitude,c.latitude])>Math.max(1.7,c.accuracy*.33)?performance.now():0
   if(fix7&&window.lastMotion7){let dy=c.latitude-fix7.xy[1],dx=(c.longitude-fix7.xy[0])*Math.cos(c.latitude*rad7);window.walkAngle8=Math.atan2(dx,-dy)+atlas7.getBearing()*rad7}
-  fix7={xy:[c.longitude,c.latitude],acc:c.accuracy,t:p.timestamp,speed:c.speed}
+  fix7={xy:[c.longitude,c.latitude],acc:c.accuracy,t:p.timestamp,speed:c.speed};trackWalk922(fix7)
   if(first){W7('avatar7').hidden=false;W7('avatar7').appendChild(V.querySelector('canvas')||document.createElement('span'));if(window.rigMode7)window.rigMode7(true);if(track7)atlas7.jumpTo({center:fix7.xy,zoom:17.25,bearing:0})
    info7(window.onlineMode91?'Entra in un settore neutrale per conquistarlo.':'Gioca nel tuo settore o entro 40 m dal nucleo.')}
   else if(track7&&c.accuracy<=40&&dist7(atlas7.getCenter().toArray(),fix7.xy)>Math.max(3,Math.min(10,c.accuracy*.25)))atlas7.easeTo({center:fix7.xy,duration:380})
@@ -606,7 +606,7 @@ window.openOnline91=function(){
  faction=p.faction;refresh6();signature8='';gridState8='';onlineReady91=false;goal7=null;onlineEpoch91++;
  W7('faction81').textContent=teams[faction]+' · ONLINE';W7('faction81').style.color=colors[faction];
  dock81.hidden=false;go81(0);if(ready7){grid8();rebuild8()}read7();
- window.ucOnline91.active(true);rememberMode93('online');resetRadar93(true);window.ucOnline91.progressionLoad().then(()=>{if(window.onlineMode91)read7()}).catch(()=>{});refreshOnline91();onlineTimer91=setInterval(refreshOnline91,15000);
+ window.ucOnline91.active(true);rememberMode93('online');resetRadar93(true);window.ucOnline91.progressionLoad().then(()=>{if(window.onlineMode91)read7()}).catch(()=>{});refreshOnline91();onlineTimer91=setInterval(refreshOnline91,25000);
 };
 window.closeOnline91=function(){
  if(!window.onlineMode91)return;
@@ -625,7 +625,7 @@ async function refreshOnline91(){
   if(!window.onlineMode91||epoch!==onlineEpoch91)return;
   if(!Array.isArray(rows))throw Error('Dati non disponibili');
   const cells={};for(const t of rows){if(typeof t.id==='string'&&/^-?\d+:-?\d+$/.test(t.id))cells[t.id]={xy:[t.longitude,t.latitude],owner:t.faction,ownerId:t.owner_id,level:t.tower_level,name:'Settore '+t.id}}
-  window.onlineCells91=cells;state8.cells=cells;onlineReady91=true;signature8='';gridState8='';grid8();rebuild8();read7();
+  const changed=Object.keys(cells).length!==Object.keys(state8.cells).length||Object.entries(cells).some(([k,v])=>{const old=state8.cells[k];return !old||old.owner!==v.owner||old.ownerId!==v.ownerId||old.level!==v.level});window.onlineCells91=cells;state8.cells=cells;onlineReady91=true;if(changed){signature8='';gridState8='';grid8();rebuild8()}read7();
   if(!W7('radar8').hidden)list8();
  }catch(e){if(epoch===onlineEpoch91){onlineReady91=false;info7('Sincronizzazione online non disponibile. Riprovo automaticamente.');read7()}}
  finally{onlineSync91=false;if(syncAgain93){syncAgain93=false;refreshOnline91()}}
@@ -723,3 +723,10 @@ async function toggleCamera914(){
 function startPreferredCamera914(){if(combatMode914()==='camera')toggleCamera914()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCamera914()});
 window.addEventListener('pagehide',stopCamera914);
+
+let walkSent922=0,walkBusy922=false;
+function trackWalk922(fix){
+ if(!window.onlineMode91||!live7||document.hidden||walkBusy922||!window.ucOnline91.profile()||!fix||fix.acc>20||fix.acc<=0||Date.now()-fix.t>15000||(fix.speed!=null&&(fix.speed<0||fix.speed>=2.8))||Date.now()-walkSent922<12000)return;
+ walkSent922=Date.now();walkBusy922=true;
+ window.ucOnline91.trackWalk(fix).catch(()=>{}).finally(()=>{walkBusy922=false});
+}
