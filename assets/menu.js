@@ -38,6 +38,7 @@ function main92(){
 }
 function onlinePanel92(i){
  if(i===2){openProgress98('core');return}
+ if(i===3){openRankings915();return}
  if(i===4){++progressEpoch98;show92('online90');return}
  const p=window.ucOnline91.profile();
  if(!p){main92();show92('online90');return}
@@ -141,5 +142,31 @@ function renderProgress98(p){
   const note=document.createElement('small');note.textContent='Rinnovo a mezzanotte UTC · '+p.day;box.append(note);
  }
  const other=document.createElement('button');other.textContent=view==='core'?'Missioni giornaliere':'Nucleo';other.onclick=()=>openProgress98(view==='core'?'missions':'core');box.append(other);
+}
+let rankView915='agents',rankSort915='xp',rankEpoch915=0;
+function openRankings915(){
+ if(!window.onlineMode91||!window.ucOnline91.profile())return;
+ ++progressEpoch98;active81(3);const epoch=++rankEpoch915,box=$('detail92');
+ box.replaceChildren();
+ const el=(tag,txt,cls)=>{const node=document.createElement(tag);if(txt!==undefined)node.textContent=txt;if(cls)node.className=cls;return node};
+ box.append(el('h2','Clan · Classifiche'));
+ const art=el('div',undefined,'scene96 clan96');box.append(art);
+ const tabs=el('div',undefined,'rankTabs915');
+ for(const [id,label] of [['agents','Agenti'],['factions','Fazioni']]){const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(rankView915===id));b.onclick=()=>{rankView915=id;openRankings915()};tabs.append(b)}
+ box.append(tabs);
+ if(rankView915==='agents'){const sort=el('div',undefined,'rankTabs915 rankSort915');for(const [id,label] of [['xp','Per XP'],['territories','Per torri']]){const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(rankSort915===id));b.onclick=()=>{rankSort915=id;openRankings915()};sort.append(b)}box.append(sort)}
+ const status=el('p','Sincronizzazione classifica mondiale…','rankStatus915');status.setAttribute('role','status');
+ const content=el('div',undefined,'rankList915');box.append(status,content);
+ const reload=el('button','Aggiorna classifiche','rankReload915');reload.type='button';reload.onclick=openRankings915;box.append(reload,el('small','Clan condivisi, inviti e ruoli sono in sviluppo.'));
+ const valid=()=>epoch===rankEpoch915&&window.onlineMode91&&panel92.open&&!box.hidden&&page81===3&&content.isConnected;
+ const fmt=n=>Number(n||0).toLocaleString('it-IT');
+ function agent(a){const row=el('article',undefined,'rankRow915'+(a.is_me?' rankMe915':''));row.style.setProperty('--rankColor',colors[a.faction]||'#b9d1df');const pos=el('strong','#'+fmt(a.position),'rankPos915');const who=el('div',undefined,'rankWho915');who.append(el('strong',String(a.agent_name)+(a.is_me?' · Tu':'')),el('small',(teams[a.faction]||'—')+' · LV '+fmt(a.level)));const score=el('div',undefined,'rankScore915');score.append(el('strong',fmt(rankSort915==='xp'?a.xp:a.towers)+(rankSort915==='xp'?' XP':' torri')),el('small',fmt(rankSort915==='xp'?a.towers:a.xp)+(rankSort915==='xp'?' torri':' XP')));row.append(pos,who,score);return row}
+ show92('detail92');
+ window.ucOnline91.rankings(rankSort915).then(r=>{
+ if(!valid())return;status.textContent=fmt(r.total_agents)+' agenti · '+fmt(r.total_territories)+' territori conquistati';
+ if(rankView915==='agents'){content.append(el('h3','La tua posizione'),agent(r.me),el('h3','Top 50 mondiale'));for(const a of r.agents)content.append(agent(a));if(!r.agents.length)content.append(el('p','Nessun agente in classifica.'))}
+ else {content.append(el('h3','Dominio delle fazioni'));r.factions.forEach((f,i)=>{const row=el('article',undefined,'rankFaction915');row.style.setProperty('--rankColor',colors[f.faction]||'#b9d1df');const top=el('div',undefined,'rankFactionHead915');top.append(el('strong',(i+1)+'. '+(teams[f.faction]||'—')),el('strong',fmt(f.share)+'%'));const bar=el('progress');bar.max=100;bar.value=Math.max(0,Math.min(100,Number(f.share)||0));row.append(top,bar,el('small',fmt(f.towers)+' torri · '+fmt(f.agents)+' agenti · '+fmt(f.xp)+' XP'));content.append(row)});content.append(el('small','Percentuali calcolate sui territori conquistati, non sulla superficie mondiale.'))}
+ if(r.updated_at){const d=new Date(r.updated_at);if(!isNaN(d.getTime()))content.append(el('small','Aggiornato: '+d.toLocaleString('it-IT')))}
+ }).catch(e=>{if(valid())status.textContent='Classifiche non disponibili: '+e.message});
 }
 launch93().catch(e=>{console.error(e);launcher92.hidden=false;if(panel92.open)panel92.close()});

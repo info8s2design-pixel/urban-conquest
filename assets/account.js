@@ -117,6 +117,7 @@ window.ucOnline91={
  beginCombat:(sector,fix)=>combatCall913('begin_combat_913',{p_sector:sector,...gpsArgs913(fix)}),
  fireCombat:(battle,fix)=>combatCall913('fire_combat_913',{p_battle:battle,...gpsArgs913(fix)}),
  towerAction:(action,sector,fix)=>progressionCall98('tower_action_913',{p_action:action,p_sector:sector,...gpsArgs913(fix)}),
+ rankings:async(sort)=>{const uid=profile?.id;if(!uid)throw Error('Profilo richiesto');const result=await request('/rest/v1/rpc/rankings_915','POST',{p_sort:sort,p_limit:50},await token());if(profile?.id!==uid)throw Error('Account cambiato');if(!Array.isArray(result?.agents)||!Array.isArray(result?.factions)||!result.me)throw Error('Classifiche non disponibili');return result},
  nearby:async(lat,lon)=>{
   const dy=0.018,dx=Math.min(0.25,dy/Math.max(0.08,Math.cos(lat*Math.PI/180)));
   const query='/rest/v1/territories?select=id,latitude,longitude,faction,tower_level,owner_id&latitude=gte.'+(lat-dy)+'&latitude=lte.'+(lat+dy)+'&longitude=gte.'+(lon-dx)+'&longitude=lte.'+(lon+dx)+'&limit=1000';
