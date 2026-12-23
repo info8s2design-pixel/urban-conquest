@@ -7,7 +7,7 @@ const cost=i=>[0,120,200,320,0][d.l[i]],gain=()=>60+20*d.l[0],ammo=()=>5+d.l[1],
 function draw(){
  $('wallet').textContent=d.ti+' Ti'
  $('list').innerHTML=['Estrattore','Scudo','Radar'].map((n,i)=>'<article><i>'+['◈','⬡','◎'][i]+'</i><div><strong>'+n+'</strong>　<b>LV '+d.l[i]+'</b><small>'+[gain()+' Ti per vittoria',ammo()+' impulsi per sfida',radius().toLocaleString('it')+'% di raggio di aggancio'][i]+'</small></div><button aria-label="Potenzia '+n+'" onclick="buy('+i+')" '+(!cost(i)||d.ti<cost(i)?'disabled':'')+'>'+(cost(i)?'↑ '+cost(i)+' Ti':'MAX')+'</button></article>').join('')
- $('storage').textContent='Vittorie '+d.w+' · Locale 0.9.30';save()
+ $('storage').textContent='Vittorie '+d.w+' · Locale 0.9.31';save()
 }
 function buy(i){let c=cost(i);if(playing||!c||d.ti<c)return;d.ti-=c;d.l[i]++;draw();$('note').textContent=['Estrattore','Scudo','Radar'][i]+' al livello '+d.l[i]+'  ·  −'+c+' Ti'}
 function home(msg='Pronto per una nuova battaglia'){

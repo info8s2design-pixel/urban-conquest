@@ -159,6 +159,7 @@ function header95(){
  bar.title=xp+' XP'
 }
 function read7(){
+ syncSectorPanel931();
  if(!goal7?.sector)W7('sectorCode97').textContent='';
  header95()
  sectorDetail94()
@@ -777,3 +778,22 @@ function startTower924(){
  towerFrame924=requestAnimationFrame(frame);
  }catch(e){if(scene)scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()});renderer?.dispose();host.classList.remove('webgl924');renderer?.domElement.remove();tower924=null}
 }
+
+function syncSectorPanel931(){
+ const panel=W7('sectorPanel931'),pick=W7('pick7'),earn=W7('earn8');
+ if(!panel||!pick||!earn)return;
+ const secondary=!pick.hidden&&pick.disabled&&!earn.hidden&&/^(Difesa massima|Torre alleata)/.test(pick.textContent);
+ panel.classList.toggle('secondary931',secondary);
+}
+(function(){
+ const panel=W7('sectorPanel931'),toggle=W7('sectorToggle931');
+ if(!panel||!toggle)return;
+ function expand(v){panel.dataset.expanded=String(v);toggle.setAttribute('aria-expanded',String(v));toggle.setAttribute('aria-label',v?'Comprimi dettagli settore':'Espandi dettagli settore');toggle.querySelector('b').textContent=v?'Comprimi':'Dettagli';if(!v)panel.scrollTop=0}
+ toggle.addEventListener('click',()=>expand(panel.dataset.expanded!=='true'));
+ let touch=null;
+ toggle.addEventListener('touchstart',e=>{touch=e.changedTouches[0].clientY},{passive:true});
+ toggle.addEventListener('touchend',e=>{if(touch===null)return;const delta=e.changedTouches[0].clientY-touch;touch=null;if(Math.abs(delta)>25){expand(delta<0);e.preventDefault()}},{passive:false});
+ toggle.addEventListener('touchcancel',()=>{touch=null},{passive:true});
+ new MutationObserver(syncSectorPanel931).observe(W7('pick7'),{attributes:true,childList:true,characterData:true,subtree:true,attributeFilter:['hidden','disabled']});
+ new MutationObserver(syncSectorPanel931).observe(W7('earn8'),{attributes:true,attributeFilter:['hidden','disabled']});
+})();
