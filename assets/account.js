@@ -70,6 +70,16 @@ function render(){
  $('onlineStats90').hidden=!profile;
  if(profile){if(document.activeElement!==$('onlineName90'))$('onlineName90').value=profile.agent_name;$('onlineFaction90').textContent=['NEXUS','INFERNO','VENOM','ECLIPSE'][profile.faction];$('onlineTi90').textContent=profile.titanium+' Ti';$('onlineXP90').textContent=profile.xp+' XP · LV '+profile.level;}
 }
+let progression98=null, progressionQueue98=Promise.resolve();
+function progressionCall98(name,body){
+ const uid=profile?.id;
+ const job=async()=>{if(!uid||profile?.id!==uid)throw Error('Account non disponibile');
+ const result=await request('/rest/v1/rpc/'+name,'POST',body,await token());
+ if(profile?.id!==uid)throw Error('Account cambiato');
+ if(!Array.isArray(result?.levels)||result.levels.length!==3||!result.levels.every(n=>Number.isInteger(n)&&n>=1&&n<=4))throw Error('Progressione non disponibile');
+ progression98={...result,uid};Object.assign(profile,{titanium:result.titanium,xp:result.xp,level:result.level});render();return result};
+ const next=progressionQueue98.then(job,job);progressionQueue98=next.catch(()=>{});return next;
+}
 let entering=false;
 async function load(){const t=await token();const user=await request('/auth/v1/user','GET',undefined,t);if(!user?.id)throw Error('Account non disponibile');
  if(session.uid!==user.id)save({...session,uid:user.id});
@@ -90,12 +100,16 @@ window.ucOnline91={
  resume(){entering=true;if(session){message('Accesso in corso…');return action(load)}else message('Accedi o crea un account per giocare online.')},
  cancel(){entering=false},
  profile:()=>profile?{...profile}:null,
+ progression:()=>progression98?.uid===profile?.id?progression98:null,
+ progressionLoad:()=>progressionCall98('progression_state',{}),
+ upgrade:kind=>progressionCall98('buy_core_upgrade',{p_kind:kind}),
+ claim:mission=>progressionCall98('claim_daily_mission',{p_mission:mission}),
  nearby:async(lat,lon)=>{
   const dy=0.018,dx=Math.min(0.25,dy/Math.max(0.08,Math.cos(lat*Math.PI/180)));
   const query='/rest/v1/territories?select=id,latitude,longitude,faction,tower_level&latitude=gte.'+(lat-dy)+'&latitude=lte.'+(lat+dy)+'&longitude=gte.'+(lon-dx)+'&longitude=lte.'+(lon+dx)+'&limit=1000';
   return await request(query,'GET',undefined,await token());
  },
- capture:async(fix)=>{const result=await request('/rest/v1/rpc/capture_neutral','POST',{p_lat:fix.xy[1],p_lon:fix.xy[0],p_accuracy:fix.acc,p_fix_time:new Date(fix.t).toISOString(),p_speed:fix.speed??null},await token());if(profile){Object.assign(profile,{titanium:result.titanium,xp:result.xp,level:result.level});render()}return result}
+ capture:async(fix)=>{const result=await request('/rest/v1/rpc/capture_neutral','POST',{p_lat:fix.xy[1],p_lon:fix.xy[0],p_accuracy:fix.acc,p_fix_time:new Date(fix.t).toISOString(),p_speed:fix.speed??null},await token());if(profile){Object.assign(profile,{titanium:result.titanium,xp:result.xp,level:result.level});render();progression98=null}return result}
 };
 $('onlineMap91').onclick=()=>enterOnline92();
 render();

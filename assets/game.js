@@ -577,7 +577,7 @@ function daily83(){if(!state8.missions83||state8.missions83.day!==day8())state8.
 function record83(type,key){let m=daily83();if(!m[type].includes(key))m[type].push(key)}
 function claim83(type){if(window.onlineMode91)return;let m=daily83(),t=tasks83.find(x=>x[0]===type);if(!t||m[type].length<t[2]||m.claimed.includes(type))return;m.claimed.push(type);d.ti+=t[3];save();store8();renderDaily83();read7()}
 function renderDaily83(){let m=daily83(),root=W7('dailyList83');root.replaceChildren();for(let [id,label,goal,reward] of tasks83){let a=document.createElement('article'),title=document.createElement('strong'),p=document.createElement('progress'),b=document.createElement('button');title.textContent=label+' · '+Math.min(m[id].length,goal)+'/'+goal;p.max=goal;p.value=Math.min(m[id].length,goal);b.textContent=m.claimed.includes(id)?'Riscattata':'Riscatta '+reward+' Ti';b.disabled=m.claimed.includes(id)||m[id].length<goal;b.onclick=()=>claim83(id);a.append(title,p,b);root.append(a)}}
-function missions83(){if(window.onlineMode91)return unavailable93('Missioni giornaliere');if(fight7)return;renderDaily83();W7('daily83').showModal()}
+function missions83(){if(window.onlineMode91)return openProgress98('missions');if(fight7)return;renderDaily83();W7('daily83').showModal()}
 function nearby83(){if(!ready7||!fix7||fight7||!fresh7())return;let k=key8(fix7.xy),p=targets8(fix7.xy).find(x=>x.sector===k);if(p){target7(p);manual83=false}}
 const unity81=location.hash.match(/^#world([0-3])$/)
 if(!locked81()&&unity81){lockId81=Number(unity81[1]);try{localStorage.setItem('uc.lock81',String(lockId81))}catch{};style6(lockId81)}
@@ -601,7 +601,7 @@ window.openOnline91=function(){
  faction=p.faction;refresh6();signature8='';gridState8='';onlineReady91=false;goal7=null;onlineEpoch91++;
  W7('faction81').textContent=teams[faction]+' · ONLINE';W7('faction81').style.color=colors[faction];
  dock81.hidden=false;go81(0);if(ready7){grid8();rebuild8()}read7();
- window.ucOnline91.active(true);rememberMode93('online');resetRadar93(true);refreshOnline91();onlineTimer91=setInterval(refreshOnline91,15000);
+ window.ucOnline91.active(true);rememberMode93('online');resetRadar93(true);window.ucOnline91.progressionLoad().then(()=>{if(window.onlineMode91)read7()}).catch(()=>{});refreshOnline91();onlineTimer91=setInterval(refreshOnline91,15000);
 };
 window.closeOnline91=function(){
  if(!window.onlineMode91)return;
@@ -635,12 +635,12 @@ window.readOnline91=function(){
  b.textContent=onlineBusy91?'Conquista in corso…':!p?'Accedi per giocare':!onlineReady91?'Sincronizzazione online…':
   !selected?(gpsBlock94()||'Seleziona un nucleo'):
   tower?(tower.owner===faction?'Settore della tua fazione':'Attacchi online non disponibili'):
-  gpsBlock94()||(selected!==k?'Entra nel settore per conquistarlo':'Conquista settore · +80 Ti')
+  gpsBlock94()||(selected!==k?'Entra nel settore per conquistarlo':'Conquista settore · +'+(window.ucOnline91.progression()?60+20*window.ucOnline91.progression().levels[0]:80)+' Ti')
 };
 window.captureOnline91=async function(){
  if(!window.onlineMode91||!window.ucOnline91.profile()||onlineBusy91||!onlineReady91||!fresh7()||!goal7||goal7.sector!==key8(fix7.xy)||state8.cells[goal7.sector])return;
  const epoch=onlineEpoch91,fix={...fix7,xy:[...fix7.xy]};onlineBusy91=true;read7();
- try{await window.ucOnline91.capture(fix);if(epoch===onlineEpoch91){wave97(fix.xy);reward96('+100 XP · +80 Ti');info7('Conquista online registrata · +80 Ti · +100 XP');onlineReady91=false;await refreshOnline91()}}
+ try{const result=await window.ucOnline91.capture(fix);if(epoch===onlineEpoch91){const reward=result.reward??80;wave97(fix.xy);reward96('+100 XP · +'+reward+' Ti');info7('Conquista online registrata · +'+reward+' Ti · +100 XP');onlineReady91=false;await refreshOnline91()}}
  catch(e){if(epoch===onlineEpoch91){info7('Conquista non riuscita: '+e.message);await refreshOnline91()}}
  finally{onlineBusy91=false;if(epoch===onlineEpoch91)read7();if(!window.ucOnline91.saved()&&window.onlineMode91){main92();$('net92').click()}}
 };

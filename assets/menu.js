@@ -28,6 +28,7 @@ function main92(){
  settingsGPS92();
 }
 function onlinePanel92(i){
+ if(i===2){openProgress98('core');return}
  if(i===4){show92('online90');return}
  const p=window.ucOnline91.profile();
  if(!p){main92();show92('online90');return}
@@ -100,5 +101,33 @@ async function launch93(){
   panel92.classList.remove('loading93');
   if(!window.onlineMode91&&page81===-1&&$('join81').hidden)launcher92.hidden=false;
  }
+}
+let progressBusy98=false,progressView98='',progressEpoch98=0;
+function openProgress98(view){
+ if(!window.onlineMode91||!window.ucOnline91.profile())return;
+ progressView98=view;const epoch=++progressEpoch98;
+ const box=$('detail92');box.replaceChildren();const title=document.createElement('h2');title.textContent=view==='core'?'Nucleo · Online':'Missioni giornaliere · Online';box.append(title);
+ const status=document.createElement('p');status.textContent='Sincronizzazione con il server…';box.append(status);show92('detail92');
+ window.ucOnline91.progressionLoad().then(p=>{if(epoch===progressEpoch98&&window.onlineMode91&&panel92.open&&!box.hidden)renderProgress98(p)}).catch(e=>{status.textContent='Progressione non disponibile: '+e.message;const retry=document.createElement('button');retry.textContent='Riprova';retry.onclick=()=>openProgress98(view);box.append(retry)});
+}
+function renderProgress98(p){
+ const box=$('detail92'),view=progressView98,epoch=progressEpoch98;
+ box.replaceChildren();const title=document.createElement('h2');title.textContent=view==='core'?'Nucleo · Online':'Missioni giornaliere · Online';box.append(title);
+ const art=document.createElement('div');art.className='scene96 '+(view==='core'?'core96':'battle96');box.append(art);
+ const balance=document.createElement('p');balance.className='balance98';balance.textContent=p.titanium+' Ti · '+p.xp+' XP · LV '+p.level;box.append(balance);
+ const status=document.createElement('p');status.setAttribute('role','status');
+ const list=document.createElement('div');list.className='progress98';box.append(list,status);
+ const create=(name,detail,level,label,disabled,fn)=>{
+  const row=document.createElement('article'),h=document.createElement('strong'),sub=document.createElement('small'),bar=document.createElement('progress'),btn=document.createElement('button');
+  h.textContent=name;sub.textContent=detail;bar.max=level[1];bar.value=level[0];btn.textContent=label;btn.disabled=disabled||progressBusy98;row.append(h,sub,bar,btn);list.append(row);
+  btn.onclick=async()=>{if(progressBusy98||onlineBusy91)return;progressBusy98=true;for(const b of list.querySelectorAll('button'))b.disabled=true;status.textContent='Operazione in corso…';try{const next=await fn();if(epoch===progressEpoch98&&window.onlineMode91&&panel92.open&&!box.hidden){progressBusy98=false;renderProgress98(next)}if(window.onlineMode91)read7()}catch(e){status.textContent=e.message;btn.disabled=false}finally{progressBusy98=false;if(epoch===progressEpoch98&&panel92.open&&!box.hidden&&status.isConnected){const retry=document.createElement('button');retry.textContent='Sincronizza';retry.onclick=()=>openProgress98(view);box.append(retry)}}};
+ };
+ if(view==='core'){
+  ['Estrattore','Scudo','Radar'].forEach((name,i)=>{const lv=p.levels[i],cost=[0,120,200,320,0][lv],effect=[(60+20*lv)+' Ti per conquista',(5+lv)+' impulsi per sfida',(10+1.5*lv).toLocaleString('it')+'% di aggancio'][i];create(name+' · LV '+lv,effect+(i?' · Utilizzabile nelle future battaglie online':''),[lv,4],lv===4?'MAX':'Potenzia · '+cost+' Ti',lv===4||p.titanium<cost,()=>window.ucOnline91.upgrade(['extractor','shield','radar'][i]))});
+ }else{
+  for(const [id,n,reward] of [['capture3',3,100],['capture5',5,200]]){const claimed=p.claims.includes(id);create('Conquista '+n+' settori',Math.min(p.captures,n)+' / '+n+' · '+reward+' Ti',[Math.min(p.captures,n),n],claimed?'Riscattata':'Riscatta '+reward+' Ti',claimed||p.captures<n,()=>window.ucOnline91.claim(id))}
+  const note=document.createElement('small');note.textContent='Rinnovo a mezzanotte UTC · '+p.day;box.append(note);
+ }
+ const other=document.createElement('button');other.textContent=view==='core'?'Missioni giornaliere':'Nucleo';other.onclick=()=>openProgress98(view==='core'?'missions':'core');box.append(other);
 }
 launch93();
