@@ -17,32 +17,37 @@ function style7(){
  const major=['match',['get','class'],['motorway','primary','trunk','secondary'],1.55,['service','path','track'],.36,1]
  const width=n=>['interpolate',['exponential',1.8],['zoom'],12,['*',.65*n,major],16,['*',5*n,major],19,['*',28*n,major]]
  const roadFilter=['all',['==',['geometry-type'],'LineString'],['!=',['get','class'],'rail'],['!=',['get','brunnel'],'tunnel']]
- lay('roadGlow95','line','transportation',{'line-color':'#17baff','line-width':width(2.4),'line-opacity':.26,'line-blur':5},{minzoom:14,filter:roadFilter})
+ lay('roadGlow95','line','transportation',{'line-color':'#17baff','line-width':width(2.4),'line-opacity':.19,'line-blur':3},{minzoom:14,filter:roadFilter})
  line('outer','transportation','#1584b7',width(1.38),{filter:roadFilter})
- line('roads','transportation',['match',['get','class'],['primary','secondary','trunk','motorway'],'#89eaff',['path','service','track'],'#4e758d','#59b8da'],width(1),{filter:roadFilter})
+ line('roads','transportation',['match',['get','class'],['primary','secondary','trunk','motorway'],'#b4e6f4',['path','service','track'],'#637b8a','#77adca'],width(1),{filter:roadFilter})
  line('rail','transportation','#a98563',1.5,{filter:['==',['get','class'],'rail']})
  lay('tunnels','line','transportation',{'line-color':'#608197','line-width':1.4,'line-dasharray':[2,3]},{filter:['==',['get','brunnel'],'tunnel']})
  lay('plots','fill','building',{'fill-color':'#2d4b68'}, {minzoom:13})
  line('footprints','building','#70bbd1',.72,{minzoom:14})
  const height=['max',0,['to-number',['get','render_height'],7]]
- lay('blocks','fill-extrusion','building',{'fill-extrusion-color':['interpolate',['linear'],height,0,'#1f3651',11,'#204264',25,'#2a587b',43,'#3d7498',75,'#4786a3'],'fill-extrusion-height':height,'fill-extrusion-base':['max',0,['to-number',['get','render_min_height'],0]],'fill-extrusion-opacity':.88,'fill-extrusion-vertical-gradient':true},{minzoom:14,filter:['!=',['get','hide_3d'],true]})
- lay('names','symbol','transportation_name',{'text-color':'#edfbff','text-halo-color':'#081831','text-halo-width':1.6},{minzoom:14,layout:{'symbol-placement':'line','text-field':['coalesce',['get','name:it'],['get','name'],''],'text-font':['Noto Sans Regular'],'text-size':12,'text-pitch-alignment':'viewport','symbol-spacing':320}})
+ lay('blocks','fill-extrusion','building',{'fill-extrusion-color':['interpolate',['linear'],height,0,'#1f3651',11,'#204264',25,'#2a587b',43,'#3d7498',75,'#4786a3'],'fill-extrusion-height':height,'fill-extrusion-base':['max',0,['to-number',['get','render_min_height'],0]],'fill-extrusion-opacity':.92,'fill-extrusion-vertical-gradient':true},{minzoom:14,filter:['!=',['get','hide_3d'],true]})
+ lay('names','symbol','transportation_name',{'text-color':'#edfbff','text-halo-color':'#081831','text-halo-width':1.6},{minzoom:14,layout:{'symbol-placement':'line','text-field':['coalesce',['get','name:it'],['get','name'],''],'text-font':['Noto Sans Regular'],'text-size':['interpolate',['linear'],['zoom'],14,11,17,13,19,15],'text-pitch-alignment':'viewport','symbol-spacing':320}})
  lay('places','symbol','place',{'text-color':'#def9ff','text-halo-color':'#071626','text-halo-width':2},{maxzoom:15,layout:{'text-field':['coalesce',['get','name:it'],['get','name'],''],'text-font':['Noto Sans Regular'],'text-size':14}})
  return {version:8,light:{anchor:'viewport',color:'#dcf6ff',intensity:.58,position:[1.2,225,38]},glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{planet:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers}
 }
 function grid7(){grid8()}
-function flip7(){gridOn7=!gridOn7;grid7();W7('grid7').style.color=gridOn7?'cyan':'white'}
+function flip7(){gridOn7=!gridOn7;grid7();pin7();W7('grid7').style.color=gridOn7?'cyan':'white'}
 function pitch7(){let flat=atlas7.getPitch()>15;if(ready7)atlas7.setLayoutProperty('spires8','visibility',flat?'none':'visible');atlas7.easeTo({pitch:flat?0:52});W7('tilt7').textContent=flat?'3D':'2D';if(ready7)atlas7.setLayoutProperty('blocks','visibility',flat?'none':'visible')}
 function setup7(){
  ready7=true
- for(let id of ['sectors','range','player','target'])atlas7.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}})
+ for(let id of ['sectors','range','player','target','selected97','capture97'])atlas7.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}})
  const layer=(id,type,source,paint,before)=>atlas7.addLayer({id,type,source,paint},before)
  layer('control','fill','sectors',{'fill-color':['get','t'],'fill-opacity':['get','alpha']},'blocks')
- layer('borders','line','sectors',{'line-color':['get','t'],'line-width':1.15,'line-opacity':.75},'blocks')
+ layer('sectorGlow97','line','sectors',{'line-color':['get','t'],'line-width':5,'line-opacity':['case',['get','claimed'],.35,0],'line-blur':3},'blocks')
+ layer('borders','line','sectors',{'line-color':['get','t'],'line-width':['case',['get','claimed'],2,0.8],'line-opacity':['case',['get','claimed'],.95,.38]},'blocks')
  layer('aura','fill','range',{'fill-color':'#00e7f8','fill-opacity':.08})
  layer('edge95','line','range',{'line-color':'#00edff','line-width':9,'line-blur':7,'line-opacity':.55})
  layer('radius','line','range',{'line-color':'#27ebff','line-width':2})
- layer('track','circle','player',{'circle-color':'#00eaff','circle-radius':6,'circle-stroke-width':2,'circle-stroke-color':'white'})
+ layer('playerHalo97','circle','player',{'circle-color':'#5affff','circle-radius':19,'circle-opacity':.23,'circle-blur':.6})
+ layer('track','circle','player',{'circle-color':'#00eaff','circle-radius':8,'circle-stroke-width':3,'circle-stroke-color':'white'})
+ layer('selectedFill97','fill','selected97',{'fill-color':'#edfbff','fill-opacity':.09})
+ layer('selectedEdge97','line','selected97',{'line-color':'#e9ffff','line-width':3,'line-opacity':.95})
+ layer('captureWave97','circle','capture97',{'circle-radius':20,'circle-color':'#fff','circle-opacity':0,'circle-stroke-width':3,'circle-stroke-color':['get','t'],'circle-stroke-opacity':.9})
  layer('pulse','circle','target',{'circle-radius':23,'circle-color':'#17fcff','circle-opacity':.28,'circle-blur':.43})
  layer('point','circle','target',{'circle-radius':9,'circle-color':'#10d7e9','circle-stroke-color':'#fff','circle-stroke-width':2})
  setup8();if(fix7&&!goal7)nearby83();pin7();atlas7.on('moveend',grid7)
@@ -61,6 +66,7 @@ function pin7(){
  source7('range',fix7?[feat7('Polygon',[ring7(fix7.xy,40,64)])]:[])
  source7('player',fix7?[feat7('Point',fix7.xy)]:[])
  source7('target',goal7?[feat7('Point',goal7.xy)]:[])
+ source7('selected97',goal7?.sector&&gridOn7?[feat7('Polygon',[hex97(goal7.sector)])]:[])
  locate7()
 }
 function enter7(){
@@ -114,11 +120,11 @@ function sectorDetail94(){
  const detail=online&&!onlineReady91?'Verifica del controllo in corso…':
   (o<0?'Nucleo libero':label8(o)+(c?' · Torre LV '+c.level:' · Nucleo'))+' · '+status
  const name=sectorName94(goal7)
- W7('mission7').textContent=name;W7('mission7').title=name
+ W7('mission7').textContent=name;W7('mission7').title=name;W7('sectorCode97').textContent='ID '+k+' · '+(online?'ONLINE':'OFFLINE')
  if(detail!==lastDetail94){lastDetail94=detail;info7(detail)}
 }
 function target7(t){
- goal7=t;manual83=true;pin7();lastDetail94=''
+ goal7=t;manual83=true;pin7();lastDetail94='';W7('sectorCode97').textContent=''
  if(!t.sector){
   W7('mission7').textContent=t.name;W7('mission7').title=t.name
   info7('Solo ispezione. Seleziona un nucleo sulla mappa.')
@@ -148,15 +154,17 @@ function header95(){
  W7('faction81').textContent=teams[faction]
  const bar=W7('level95')
  bar.firstChild.textContent='LV '+level
- bar.querySelector('b').style.width=(xp%300)/3+'%'
+ bar.querySelector('b').style.width=(online?(xp%1000)/10:(xp%300)/3)+'%'
  bar.title=xp+' XP'
 }
 function read7(){
+ if(!goal7?.sector)W7('sectorCode97').textContent='';
  header95()
  sectorDetail94()
  W7('follow83').dataset.follow=track7&&watch7!==null?'yes':'no';
  W7('mode7').style.color=fix7?(fix7.acc<=15?'#49fa94':fix7.acc<=25?'#a3e635':fix7.acc<=50?'#facc15':'#ff614f'):'';
- W7('mode7').textContent=fix7?'±'+Math.ceil(fix7.acc)+' m':watch7!==null?'Ricerca…':''
+ W7('mode7').textContent=fix7?'±'+Math.ceil(fix7.acc)+' m':watch7!==null?'Ricerca…':'';
+ W7('gps7').dataset.quality=fix7?(fresh7()?'good':'weak'):'none';W7('gps7').title=gpsBlock94()||'GPS pronto per giocare'
  W7('range7').textContent=goal7&&fix7?Math.round(dist7(fix7.xy,goal7.xy)).toLocaleString('it')+' m':''
  let b=W7('pick7');b.hidden=!goal7||goal7.inspect||!!fight7
  if(!b.hidden){b.disabled=!allowed7();b.textContent=!fresh7()?'Serve GPS recente e preciso (≤25 m)':!allowed7()?'Fuori raggio · 40 m':won7[goal7.key]?'Obiettivo conquistato':'Conquista';if(won7[goal7.key])b.disabled=true}
@@ -308,6 +316,23 @@ function all8(center=atlas7.getCenter().toArray()){
 function targets8(center){
  return all8(center).map(p=>({...p,dist:dist7(center,p.xy)})).filter(p=>p.dist<1400).sort((a,b)=>a.dist-b.dist)
 }
+function hex97(k){
+ const [q,r]=k.split(':').map(Number),x=side8*Math.sqrt(3)*(q+r*.5),y=1.5*side8*r,points=[];
+ for(let h=0;h<6;h++)points.push([(x+side8*Math.sin(h*Math.PI/3))/earth8/rad7,Math.atan(Math.sinh((y+side8*Math.cos(h*Math.PI/3))/earth8))/rad7]);
+ points.push(points[0]);return points;
+}
+let captureFrame97=0;
+function wave97(xy){
+ if(!ready7||!xy)return;
+ cancelAnimationFrame(captureFrame97);source7('capture97',[feat7('Point',xy,{t:colors[faction]})]);
+ const start=performance.now(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function tick(now){const t=Math.min(1,(now-start)/(reduced?150:950));
+ if(!live7||t>=1){source7('capture97',[]);return}
+ atlas7.setPaintProperty('captureWave97','circle-radius',12+48*t);
+ atlas7.setPaintProperty('captureWave97','circle-stroke-opacity',1-t);
+ captureFrame97=requestAnimationFrame(tick)}
+ captureFrame97=requestAnimationFrame(tick);
+}
 function grid8(){
  if(!ready7)return
  const c=atlas7.getCenter(),[a,b]=axial8(c.toArray()),data=[],paths=[]
@@ -320,7 +345,7 @@ function grid8(){
    let r=b+j,q=a+i-Math.round(j/2),x=side8*Math.sqrt(3)*(q+r*.5),y=1.5*side8*r,points=[],k=q+':'+r,own=owner8(k),tower=state8.cells[k]
    for(let h=0;h<6;h++)points.push(proj(x+side8*Math.sin(h*Math.PI/3),y+side8*Math.cos(h*Math.PI/3)))
    points.push(points[0])
-   data.push(feat7('Polygon',[points],{t:own<0?'#62d9f6':paint8(own),alpha:tower?.26:own<0?.02:.105}))
+   data.push(feat7('Polygon',[points],{t:own<0?'#62d9f6':paint8(own),alpha:tower?.34:own<0?.015:.075,claimed:!!tower}))
    if(tower)for(let [dx,dy] of [[1,0],[0,1],[1,-1]]){
     const second=state8.cells[(q+dx)+':'+(r+dy)]
     if(second&&second.owner===own)paths.push(feat7('LineString',[tower.xy,second.xy],{t:paint8(own)}))
@@ -349,7 +374,7 @@ function rebuild8(){
    for(let j=0;j<7;j++)piece(2.65-.57*Math.abs(j-3),h+3.4+j,h+4.4+j,j===3?'#efffff':col,5)
   }
   else {piece(.65,3,6,col);for(let n=0;n<7;n++)piece(Math.sqrt(13-(n-3)**2),6+n,7+n,n===3?'#ffffff':col)}
-  icons.push(feat7('Point',p.xy,{t:col,k:p.sector}))
+  icons.push(feat7('Point',p.xy,{t:col,k:p.sector,claimed:!!base,label:base?teams[owner]+' · LV '+base.level:sectorName94(p),priority:base?0:1}))
  }
  source7('build8',blocks);source7('icons8',icons);grid8()
 }
@@ -358,9 +383,10 @@ function setup8(){
  const layer=(id,type,source,paint,extra={})=>atlas7.addLayer({id,type,source,paint,...extra},'aura')
  layer('energy8','line','arcs8',{'line-color':['get','t'],'line-width':11,'line-opacity':.6,'line-blur':7})
  layer('link8','line','arcs8',{'line-color':'#eeffff','line-width':1.9,'line-dasharray':[4,1]})
- layer('halo8','circle','icons8',{'circle-color':['get','t'],'circle-radius':16,'circle-opacity':.6,'circle-blur':.85})
- layer('node8','circle','icons8',{'circle-color':['get','t'],'circle-radius':5,'circle-stroke-width':1,'circle-stroke-color':'white'})
+ layer('halo8','circle','icons8',{'circle-color':['get','t'],'circle-radius':['case',['get','claimed'],18,10],'circle-opacity':['case',['get','claimed'],.65,.28],'circle-blur':.75})
+ layer('node8','circle','icons8',{'circle-color':['get','t'],'circle-radius':['case',['get','claimed'],6,3],'circle-stroke-width':1.2,'circle-stroke-color':'white'})
  layer('spires8','fill-extrusion','build8',{'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-color':['get','t'],'fill-extrusion-opacity':1},{minzoom:15.5})
+ atlas7.addLayer({id:'sectorNames97',type:'symbol',source:'icons8',minzoom:17,layout:{'text-field':['get','label'],'text-font':['Noto Sans Regular'],'text-size':11,'text-offset':[0,1.3],'text-anchor':'top','text-max-width':10,'symbol-sort-key':['get','priority'],'text-pitch-alignment':'viewport'},paint:{'text-color':'#f0fbff','text-halo-color':'#071321','text-halo-width':2}});
  atlas7.on('idle',rebuild8);atlas7.on('moveend',rebuild8)
  atlas7.on('rotatestart',e=>{if(e.originalEvent)auto8=false})
  grid8();rebuild8()
@@ -423,7 +449,7 @@ function win8(){
  if(first){d.w++;d.ti+=gain();save()}
  store8();try{localStorage.setItem('uc.win7',JSON.stringify(won7))}catch{}
  signature8='';gridState8='';grid8();rebuild8()
- reward96(first?'+100 XP · +'+gain()+' Ti':'Torre LV 1');end7('Settore conquistato · Torre LV 1'+(first?' · +100 XP · +'+gain()+' Ti':''))
+ wave97(p.xy);reward96(first?'+100 XP · +'+gain()+' Ti':'Torre LV 1');end7('Settore conquistato · Torre LV 1'+(first?' · +100 XP · +'+gain()+' Ti':''))
 }
 function strong8(){
  let c=state8.cells[goal7.sector],cost=60*c.level
@@ -614,7 +640,7 @@ window.readOnline91=function(){
 window.captureOnline91=async function(){
  if(!window.onlineMode91||!window.ucOnline91.profile()||onlineBusy91||!onlineReady91||!fresh7()||!goal7||goal7.sector!==key8(fix7.xy)||state8.cells[goal7.sector])return;
  const epoch=onlineEpoch91,fix={...fix7,xy:[...fix7.xy]};onlineBusy91=true;read7();
- try{await window.ucOnline91.capture(fix);if(epoch===onlineEpoch91){reward96('+100 XP · +80 Ti');info7('Conquista online registrata · +80 Ti · +100 XP');onlineReady91=false;await refreshOnline91()}}
+ try{await window.ucOnline91.capture(fix);if(epoch===onlineEpoch91){wave97(fix.xy);reward96('+100 XP · +80 Ti');info7('Conquista online registrata · +80 Ti · +100 XP');onlineReady91=false;await refreshOnline91()}}
  catch(e){if(epoch===onlineEpoch91){info7('Conquista non riuscita: '+e.message);await refreshOnline91()}}
  finally{onlineBusy91=false;if(epoch===onlineEpoch91)read7();if(!window.ucOnline91.saved()&&window.onlineMode91){main92();$('net92').click()}}
 };
