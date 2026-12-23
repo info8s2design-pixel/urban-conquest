@@ -15,7 +15,7 @@ function show92(id){
  for(const name of panes92)$(name).hidden=name!==id&&name!=='appSettings85';
  $('settingsNav99').hidden=id!=='settings92';$('home92').hidden=page81===-1;$('resume99').hidden=page81===-1;$('prefs93').hidden=id==='settings92';
  $('back92').textContent='×';$('back92').setAttribute('aria-label','Chiudi pannello');
- panel92.classList.toggle('sheet100',page81>=0&&live7);if(!panel92.open)panel92.showModal();
+ const sheet=page81>=0&&live7;panel92.classList.toggle('sheet100',sheet);if(!panel92.open){if(sheet)panel92.show();else panel92.showModal();}
  panel92.scrollTop=0;
 }
 function main92(){
@@ -29,10 +29,10 @@ function main92(){
 }
 function onlinePanel92(i){
  if(i===2){openProgress98('core');return}
- if(i===4){show92('online90');return}
+ if(i===4){++progressEpoch98;show92('online90');return}
  const p=window.ucOnline91.profile();
  if(!p){main92();show92('online90');return}
- const box=$('detail92'), title=document.createElement('h2'), desc=document.createElement('p');
+ ++progressEpoch98;const box=$('detail92'), title=document.createElement('h2'), desc=document.createElement('p');
  title.textContent=names81[i]+' · Online';
  const towers=Object.values(state8.cells).filter(c=>c.owner===p.faction);
  desc.textContent=i===2?p.titanium+' Ti · '+p.xp+' XP · Livello '+p.level+'. I potenziamenti della base sono disponibili nella partita offline.':
@@ -84,6 +84,7 @@ panel92.addEventListener('close',()=>{
  if(panel92.open)return;
  $('onlinePassword90').value='';window.ucOnline91.cancel();
  if(page81===-1&&$('join81').hidden)launcher92.hidden=false;
+ else if(window.onlineMode91&&live7&&(page81>1||(page81===1&&$('radar8').hidden)))active81(0);
 });
 async function launch93(){
  settingsGPS92();
@@ -105,7 +106,7 @@ async function launch93(){
 let progressBusy98=false,progressView98='',progressEpoch98=0;
 function openProgress98(view){
  if(!window.onlineMode91||!window.ucOnline91.profile())return;
- progressView98=view;const epoch=++progressEpoch98;
+ active81(view==='core'?2:1);progressView98=view;const epoch=++progressEpoch98;
  const box=$('detail92');box.replaceChildren();const title=document.createElement('h2');title.textContent=view==='core'?'Nucleo · Online':'Missioni giornaliere · Online';box.append(title);
  const status=document.createElement('p');status.textContent='Sincronizzazione con il server…';box.append(status);show92('detail92');
  window.ucOnline91.progressionLoad().then(p=>{if(epoch===progressEpoch98&&window.onlineMode91&&panel92.open&&!box.hidden)renderProgress98(p)}).catch(e=>{status.textContent='Progressione non disponibile: '+e.message;const retry=document.createElement('button');retry.textContent='Riprova';retry.onclick=()=>openProgress98(view);box.append(retry)});
