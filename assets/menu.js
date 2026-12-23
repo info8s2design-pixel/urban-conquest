@@ -40,7 +40,7 @@ function main92(){
 function onlinePanel92(i){
  if(i===2){openProgress98('core');return}
  if(i===3){openClan916();return}
- if(i===4){++progressEpoch98;show92('online90');return}
+ if(i===4){++progressEpoch98;openProfile923();return}
  const p=window.ucOnline91.profile();
  if(!p){main92();show92('online90');return}
  ++progressEpoch98;const box=$('detail92'), title=document.createElement('h2'), desc=document.createElement('p');
@@ -336,4 +336,53 @@ function renderGeo921(box,epoch){
  if(!r.total_territories)list.append(el('p','Nessun territorio conquistato nella zona.'));
  list.append(el('small','Classifiche geografiche per torri attualmente controllate. Dati geografici: Natural Earth.'));
  }).catch(e=>{if(valid())status.textContent=/country_unavailable/.test(e.message)?'Nazione non identificata: sposta la mappa verso terraferma o scegli Zona 25 km.':'Classifiche geografiche non disponibili. Riprova.'});
+}
+
+let badgeEpoch923=0;
+function openProfile923(){
+ if(!window.onlineMode91||!window.ucOnline91.profile())return;
+ active81(4);++progressEpoch98;++rankEpoch915;++intelEpoch919;++missionsEpoch920;
+ const box=$('detail92'),epoch=++badgeEpoch923,p=window.ucOnline91.profile();
+ box.replaceChildren();
+ const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
+ const title=el('h2','Profilo agente'),name=el('h3',safe916(p.agent_name)),summary=el('p',teams[p.faction]+' · LV '+p.level+' · '+p.xp+' XP');
+ const account=el('button','Gestisci account');account.onclick=()=>show92('online90');
+ const status=el('p','Sincronizzazione medaglie…','rankStatus915'),body=el('div','','badges923');
+ box.append(title,name,summary,account,status,body);show92('detail92');
+ const valid=()=>epoch===badgeEpoch923&&window.onlineMode91&&panel92.open&&!box.hidden&&body.isConnected;
+ const labels={walk:'Esplorazione',capture:'Conquista',victory:'Combattimento',defense:'Difesa',resource:'Risorse',level:'Esperienza',days:'Fedeltà',founder:'Leadership',clan:'Collaborazione'};
+ const symbols={walk:'↟',capture:'⚑',victory:'⚔',defense:'⛨',resource:'◆',level:'★',days:'⌛',founder:'♛',clan:'✦'};
+ const rarity={bronze:'Bronzo',silver:'Argento',gold:'Oro',legendary:'Leggendario'};
+ let busy=false;
+ function medal(b,featured=false){
+  const node=el('article','','medal923 '+b.rarity+(b.unlocked_at?' unlocked923':' locked923'));
+  const icon=el('div',symbols[b.category]||'★','medalIcon923');
+  node.append(icon,el('strong',b.label),el('small',rarity[b.rarity]||b.rarity));
+  if(!featured){const bar=el('progress');bar.max=b.goal;bar.value=b.unlocked_at?b.goal:Math.min(b.progress,b.goal);node.append(bar,el('small',(b.unlocked_at?'Sbloccato · ':'')+Math.min(b.unlocked_at?b.goal:b.progress,b.goal)+' / '+b.goal+(b.category==='walk'?' km':b.category==='resource'?' Ti':'')))}
+  return node
+ }
+ async function load(showcase=null){
+  if(busy)return;busy=true;status.textContent='Sincronizzazione…';body.querySelectorAll('button,input').forEach(e=>e.disabled=true);
+  try{
+   const r=await window.ucOnline91.badges(showcase);if(!valid())return;
+   const unlocked=r.badges.filter(b=>b.unlocked_at),selected=new Set(r.showcase||[]);
+   status.textContent=unlocked.length+' / '+r.badges.length+' medaglie · '+(r.meters/1000).toLocaleString('it-IT',{maximumFractionDigits:2})+' km';
+   body.replaceChildren();
+   if(r.new?.length){const notice=el('div','Nuove medaglie sbloccate: '+r.new.length,'badgeNew923');body.append(notice)}
+   body.append(el('h3','Medaglie in evidenza'));
+   const display=el('div','','badgeGrid923');
+   for(const id of selected){const b=unlocked.find(x=>x.id===id);if(b)display.append(medal(b,true))}
+   if(!selected.size)display.append(el('p','Scegli fino a tre medaglie sbloccate.'));
+   body.append(display);
+   const save=el('button','Salva medaglie in evidenza');save.onclick=()=>load([...selected]);body.append(save);
+   for(const [category,label] of Object.entries(labels)){
+    body.append(el('h3',label));const grid=el('div','','badgeGrid923');
+    for(const b of r.badges.filter(x=>x.category===category)){
+     const node=medal(b);if(b.unlocked_at){const choose=el('button',selected.has(b.id)?'✓ In evidenza':'Mostra');choose.onclick=()=>{if(selected.has(b.id)){selected.delete(b.id);choose.textContent='Mostra'}else if(selected.size<3){selected.add(b.id);choose.textContent='✓ In evidenza'}else status.textContent='Puoi scegliere al massimo tre medaglie.'};node.append(choose)}grid.append(node)
+    }body.append(grid)
+   }
+  }catch(e){if(valid()){status.textContent='Medaglie non disponibili: '+e.message;body.querySelectorAll('button,input').forEach(e=>e.disabled=false)}}
+  finally{busy=false}
+ }
+ load()
 }
