@@ -494,6 +494,9 @@ function medalGraphic927(b){
 
 function renderStoryArt928(host,index){
  host.replaceChildren();
+ const src=window.ucStoryArt929?.[index];
+ if(src){const picture=document.createElement('img');picture.className='storyPicture928 cinematic929';picture.alt=story926[index][1];picture.decoding='async';picture.src=src;host.append(picture);return;}
+
  const specs=[['--rankArt',724,254,.262563],null,['--agentArt',852,666,.299],['--battleArt',852,750,.319],['--battleArt',852,750,.319],['--coreArt',852,670,.289],['--clanArt',740,302,.25],['--rankArt',724,254,.262563]];
  const img=new Image();img.decoding='async';
  const fail=()=>{if(host.dataset.scene928===token)host.innerHTML=storyGraphic926(index)};
