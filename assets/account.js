@@ -80,6 +80,16 @@ function progressionCall98(name,body){
  progression98={...result,uid};Object.assign(profile,{titanium:result.titanium,xp:result.xp,level:result.level});render();return result};
  const next=progressionQueue98.then(job,job);progressionQueue98=next.catch(()=>{});return next;
 }
+function gpsArgs913(fix){return {p_lat:fix.xy[1],p_lon:fix.xy[0],p_accuracy:fix.acc,p_fix_time:new Date(fix.t).toISOString(),p_speed:fix.speed??null}}
+function combatCall913(name,body){
+ const uid=profile?.id;
+ const job=async()=>{if(!uid||profile?.id!==uid)throw Error('Account non disponibile');
+ const result=await request('/rest/v1/rpc/'+name,'POST',body,await token(),false);
+ if(profile?.id!==uid)throw Error('Account cambiato');
+ if(Number.isFinite(result?.titanium)){Object.assign(profile,{titanium:result.titanium,xp:result.xp,level:result.level});progression98=null;render()}
+ return result};
+ const next=progressionQueue98.then(job,job);progressionQueue98=next.catch(()=>{});return next;
+}
 let entering=false;
 async function load(){const t=await token();const user=await request('/auth/v1/user','GET',undefined,t);if(!user?.id)throw Error('Account non disponibile');
  if(session.uid!==user.id)save({...session,uid:user.id});
@@ -104,9 +114,12 @@ window.ucOnline91={
  progressionLoad:()=>progressionCall98('progression_state',{}),
  upgrade:kind=>progressionCall98('buy_core_upgrade',{p_kind:kind}),
  claim:mission=>progressionCall98('claim_daily_mission',{p_mission:mission}),
+ beginCombat:(sector,fix)=>combatCall913('begin_combat_913',{p_sector:sector,...gpsArgs913(fix)}),
+ fireCombat:(battle,fix)=>combatCall913('fire_combat_913',{p_battle:battle,...gpsArgs913(fix)}),
+ towerAction:(action,sector,fix)=>progressionCall98('tower_action_913',{p_action:action,p_sector:sector,...gpsArgs913(fix)}),
  nearby:async(lat,lon)=>{
   const dy=0.018,dx=Math.min(0.25,dy/Math.max(0.08,Math.cos(lat*Math.PI/180)));
-  const query='/rest/v1/territories?select=id,latitude,longitude,faction,tower_level&latitude=gte.'+(lat-dy)+'&latitude=lte.'+(lat+dy)+'&longitude=gte.'+(lon-dx)+'&longitude=lte.'+(lon+dx)+'&limit=1000';
+  const query='/rest/v1/territories?select=id,latitude,longitude,faction,tower_level,owner_id&latitude=gte.'+(lat-dy)+'&latitude=lte.'+(lat+dy)+'&longitude=gte.'+(lon-dx)+'&longitude=lte.'+(lon+dx)+'&limit=1000';
   return await request(query,'GET',undefined,await token());
  },
  capture:async(fix)=>{const result=await request('/rest/v1/rpc/capture_neutral','POST',{p_lat:fix.xy[1],p_lon:fix.xy[0],p_accuracy:fix.acc,p_fix_time:new Date(fix.t).toISOString(),p_speed:fix.speed??null},await token());if(profile){Object.assign(profile,{titanium:result.titanium,xp:result.xp,level:result.level});render();progression98=null}return result}

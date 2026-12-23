@@ -28,6 +28,7 @@ function show92(id){
 }
 function main92(){
  if(onlineBusy91){flash8('Attendi la conferma della conquista.');return}
+ if(fight7){if(!confirm('Abbandonare la battaglia?'))return;end7('Battaglia interrotta.')}
  if(panel92.open)panel92.close();window.ucOnline91.cancel();
  if(live7)leave7();
  if(window.onlineMode91)window.closeOnline91();
@@ -65,7 +66,7 @@ function rememberMode93(mode){
 }
 function resetRadar93(online){
  const filter=$('filter83');
- filter.value='all';filter.querySelector('[value=resource]').disabled=online;
+ filter.value='all';filter.querySelector('[value=resource]').disabled=false;
  $('entries8').replaceChildren();radarList8=[];
 }
 function unavailable93(feature){
@@ -82,6 +83,7 @@ function settings93(){
  show92('settings92');
 }
 function switch93(net){
+ if(fight7){if(!confirm('Abbandonare la battaglia?'))return;end7('Battaglia interrotta.')}
  if(onlineBusy91){$('appStatus85').textContent='Attendi la conferma della conquista.';return}
  main92();$(net?'net92':'solo92').click();
 }
@@ -132,7 +134,7 @@ function renderProgress98(p){
   btn.onclick=async()=>{if(progressBusy98||onlineBusy91)return;progressBusy98=true;for(const b of list.querySelectorAll('button'))b.disabled=true;status.textContent='Operazione in corso…';try{const next=await fn();if(epoch===progressEpoch98&&window.onlineMode91&&panel92.open&&!box.hidden){progressBusy98=false;renderProgress98(next)}if(window.onlineMode91)read7()}catch(e){status.textContent=e.message;btn.disabled=false}finally{progressBusy98=false;if(epoch===progressEpoch98&&panel92.open&&!box.hidden&&status.isConnected){const retry=document.createElement('button');retry.textContent='Sincronizza';retry.onclick=()=>openProgress98(view);box.append(retry)}}};
  };
  if(view==='core'){
-  ['Estrattore','Scudo','Radar'].forEach((name,i)=>{const lv=p.levels[i],cost=[0,120,200,320,0][lv],effect=[(60+20*lv)+' Ti per conquista',(5+lv)+' impulsi per sfida',(10+1.5*lv).toLocaleString('it')+'% di aggancio'][i];create(name+' · LV '+lv,effect+(i?' · Utilizzabile nelle future battaglie online':''),[lv,4],lv===4?'MAX':'Potenzia · '+cost+' Ti',lv===4||p.titanium<cost,()=>window.ucOnline91.upgrade(['extractor','shield','radar'][i]))});
+  ['Estrattore','Scudo','Radar'].forEach((name,i)=>{const lv=p.levels[i],cost=[0,120,200,320,0][lv],effect=[(60+20*lv)+' Ti per conquista',(5+lv)+' impulsi per sfida',(10+1.5*lv).toLocaleString('it')+'% di aggancio'][i];create(name+' · LV '+lv,effect+(i?' · Bonus attivo in battaglia':''),[lv,4],lv===4?'MAX':'Potenzia · '+cost+' Ti',lv===4||p.titanium<cost,()=>window.ucOnline91.upgrade(['extractor','shield','radar'][i]))});
  }else{
   for(const [id,n,reward] of [['capture3',3,100],['capture5',5,200]]){const claimed=p.claims.includes(id);create('Conquista '+n+' settori',Math.min(p.captures,n)+' / '+n+' · '+reward+' Ti',[Math.min(p.captures,n),n],claimed?'Riscattata':'Riscatta '+reward+' Ti',claimed||p.captures<n,()=>window.ucOnline91.claim(id))}
   const note=document.createElement('small');note.textContent='Rinnovo a mezzanotte UTC · '+p.day;box.append(note);
