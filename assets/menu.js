@@ -54,7 +54,7 @@ function enterOnline92(){
  if(!panel92.open||$('online90').hidden||!window.ucOnline91.profile())return;
  panel92.close();
  if(window.onlineMode91)return;
- settingsGPS92();launcher92.hidden=true;window.openOnline91();maybeTutorial925();
+ settingsGPS92();launcher92.hidden=true;window.openOnline91();
 }
 $('net92').onclick=()=>{show92('online90');window.ucOnline91.resume()};
 $('account92').onclick=()=>show92('online90');
@@ -415,4 +415,62 @@ function maybeTutorial925(){
 }
 $('tutorial925').onclick=()=>openTutorial925();
 $('help925').onclick=()=>openTutorial925();
-launch93().catch(e=>{console.error(e);launcher92.hidden=false;if(panel92.open)panel92.close()});
+const story926=[
+ ['2089 · IL MONDO','Il mondo è cambiato','Una rete di energia invisibile attraversa le città. Il controllo dei suoi settori determina il futuro della civiltà. Le strade che conosci sono diventate una frontiera digitale.'],
+ ['LE FAZIONI','Quattro fazioni. Un destino.','Nexus, Inferno, Venom ed Eclipse si contendono il controllo della rete urbana. Quattro identità, quattro visioni del futuro. Scegli la tua alleanza.'],
+ ['LA CHIAMATA','Ogni conquista inizia da te','Sei un agente. Esplora il mondo reale con il GPS, individua i settori e scopri nuove opportunità. La tua posizione è la chiave della missione.'],
+ ['IL TERRITORIO','Raggiungi. Conquista. Difendi.','Occupa i settori neutrali, innalza torri e raccogli titanio dai territori alleati. Rinforza le tue difese e proteggi ciò che hai conquistato.'],
+ ['LA BATTAGLIA','Il futuro si decide sul campo','Le torri nemiche ostacolano la tua avanzata. Usa tempismo e potenziamenti per abbatterne la resistenza, in modalità classica o con fotocamera AR.'],
+ ['IL NUCLEO','Il potere cresce con te','Il titanio alimenta Estrattore, Scudo e Radar. Completa missioni, accumula esperienza e sblocca medaglie mentre la tua reputazione cresce.'],
+ ['L’ALLEANZA','Da solo conquisti. Insieme domini.','Nella rete online, fonda un Clan o unisciti ad altri agenti. Collabora alle missioni, conquista territori e scala le classifiche.'],
+ ['IL TUO DESTINO','La città ti aspetta, agente','Ogni settore è una nuova possibilità. Gioca solo da fermo e in luoghi accessibili. Il futuro della rete urbana comincia con la tua prossima missione.']
+];
+let storyIndex926=0,storyFirst926=false,storyFromSettings926=false,storyTouch926=null;
+function storySeen926(){try{return localStorage.getItem('uc.story926')==='yes'}catch{return false}}
+function existingPlayer926(){try{return !!localStorage.getItem('uc.mode93')||!!window.ucOnline91.saved()||!!locked81()}catch{return false}}
+function drawStory926(){
+ const s=story926[storyIndex926],art=$('storyArt926');
+ art.className='storyVisual926 sceneStory'+storyIndex926;
+ art.innerHTML=storyGraphic926(storyIndex926);
+ $('storyChapter926').textContent=String(storyIndex926+1).padStart(2,'0')+' / 08 · '+s[0];
+ $('storyTitle926').textContent=s[1];$('storyText926').textContent=s[2];
+ $('storyPrev926').disabled=storyIndex926===0;$('storyNext926').textContent=storyIndex926===7?'INIZIA LA MISSIONE':'Avanti ›';
+ const dots=$('storyDots926');dots.replaceChildren();story926.forEach((_,i)=>{const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label','Capitolo '+(i+1));dot.setAttribute('aria-current',i===storyIndex926?'step':'false');dot.onclick=()=>{storyIndex926=i;drawStory926()};dots.append(dot)});
+}
+function openStory926(first=false,fromSettings=false){
+ if(fight7||onlineBusy91)return;
+ storyFirst926=first;storyFromSettings926=fromSettings;storyIndex926=0;
+ if(panel92.open)panel92.close();drawStory926();$('story926').showModal();$('storyNext926').focus();
+}
+function closeStory926(){
+ if(storyFirst926){try{localStorage.setItem('uc.story926','yes')}catch{}}
+ $('story926').close();
+ if(storyFirst926){launcher92.hidden=false;launcher92.scrollTop=0; $('net92').focus()}
+ else if(storyFromSettings926)settings93();
+ storyFirst926=false;storyFromSettings926=false;
+}
+function stepStory926(delta){if(delta>0&&storyIndex926===7)return closeStory926();storyIndex926=Math.max(0,Math.min(7,storyIndex926+delta));drawStory926()}
+$('storySkip926').onclick=closeStory926;$('storyPrev926').onclick=()=>stepStory926(-1);$('storyNext926').onclick=()=>stepStory926(1);
+$('story926').addEventListener('cancel',e=>{e.preventDefault();closeStory926()});
+$('story926').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stepStory926(e.key==='ArrowRight'?1:-1)}});
+$('storyArt926').addEventListener('touchstart',e=>{storyTouch926=e.changedTouches[0].clientX},{passive:true});
+$('storyArt926').addEventListener('touchend',e=>{if(storyTouch926===null)return;const dx=e.changedTouches[0].clientX-storyTouch926;storyTouch926=null;if(Math.abs(dx)>55)stepStory926(dx<0?1:-1)},{passive:true});
+$('replay926').onclick=()=>openStory926();$('storySettings926').onclick=()=>openStory926(false,true);
+function storyGraphic926(i){
+ const colors=['#32e7ff','#ff7951','#71ef86','#c387ff'];
+ const c=['#5cc9ff','#a3ccff','#32e7ff','#71ef86','#ff7951','#32e7ff','#c387ff','#e1baff'][i];
+ const hex=(x,y,r,fill='none',stroke=c)=>'<polygon points="'+Array.from({length:6},(_,j)=>{const a=(j*60-30)*Math.PI/180;return (x+r*Math.cos(a)).toFixed(1)+','+(y+r*Math.sin(a)).toFixed(1)}).join(' ')+'" fill="'+fill+'" stroke="'+stroke+'"/>';
+ const city=Array.from({length:23},(_,j)=>{const x=j*44-20,w=28+(j*13%27),h=65+(j*47%210),y=590-h;return '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#0b1c31" stroke="#28425a"/>'+Array.from({length:Math.floor(h/24)},(_,k)=>'<path d="M'+(x+6)+' '+(y+12+k*24)+'h'+(w-12)+'" stroke="'+c+'" opacity="'+(.15+(k%3)*.13)+'"/>').join('')+'</g>'}).join('');
+ const tower=(x,y,s,col)=>'<g transform="translate('+x+' '+y+') scale('+s+')" stroke="'+col+'"><ellipse cy="80" rx="72" ry="18" fill="#16293a"/><path d="M-58 76L-30 -55 0 -70 30 -55 58 76 0 96Z" fill="url(#metal926)" stroke-width="2"/><path d="M0 -70V96M-30 -55L-17 82M30 -55L17 82" fill="none" stroke-width="4"/><path d="M0 -180L43 -126 0 -72 -43 -126Z" fill="'+col+'" fill-opacity=".72" stroke="#e8ffff" stroke-width="2"/><ellipse cy="-100" rx="64" ry="16" fill="none" stroke-width="3"/></g>';
+ let foreground='';
+ if(i===0||i===7){foreground='<circle cx="500" cy="250" r="172" fill="url(#globe926)" stroke="'+c+'" stroke-width="2"/>'+[45,95,140].map(r=>'<ellipse cx="500" cy="250" rx="'+r+'" ry="172" fill="none" stroke="'+c+'" opacity=".35"/><ellipse cx="500" cy="250" rx="172" ry="'+r+'" fill="none" stroke="'+c+'" opacity=".25"/>').join('')+'<path d="M360 200Q490 90 635 270M345 300Q500 125 660 200M390 365Q535 420 635 185" stroke="'+c+'" fill="none" stroke-dasharray="6 8" stroke-width="2"/>'+city}
+ else if(i===1){foreground=colors.map((col,j)=>{const x=185+j*210;return '<g transform="translate('+x+' 315)">'+hex(0,0,85,'#102437',col)+'<path d="M0 -55L40 -15 26 48 0 64 -26 48 -40 -15Z" fill="'+col+'" fill-opacity=".2" stroke="'+col+'" stroke-width="3"/><path d="M0 -42L22 4 0 40 -22 4Z" fill="'+col+'"/><text y="120" text-anchor="middle" fill="'+col+'" font-size="24" font-weight="bold">'+['NEXUS','INFERNO','VENOM','ECLIPSE'][j]+'</text></g>'}).join('')}
+ else if(i===2){foreground=city+'<g transform="translate(500 310)" stroke="'+c+'" stroke-width="3"><path d="M-65 -22Q-65 -110 0 -112Q65 -110 65 -22L45 22H-45Z" fill="url(#metal926)"/><path d="M-49 -43H49L34 -10H-34Z" fill="'+c+'" fill-opacity=".6"/><path d="M-45 30L-108 63 -135 225H135L108 63 45 30Z" fill="url(#metal926)"/><path d="M0 49L28 100 0 145 -28 100Z" fill="'+c+'"/></g>'}
+ else if(i===3){foreground=Array.from({length:9},(_,j)=>Array.from({length:6},(_,k)=>hex(130+j*93+(k%2)*46,100+k*79,52,(j+k)%4===0?'#71ef8628':'#0d2136',(j+k)%4===0?'#71ef86':'#335e76')).join('')).join('')+tower(500,350,1.15,c)+tower(270,330,.52,'#32e7ff')+tower(730,400,.65,'#71ef86')}
+ else if(i===4){foreground=city+tower(500,390,1.65,c)+'<circle cx="500" cy="285" r="130" stroke="#fff" fill="none" stroke-dasharray="18 10"/><path d="M320 285H405M595 285H680M500 105V190M500 380V465" stroke="#fff" stroke-width="3"/><path d="M120 570L470 310 505 340Z" fill="'+c+'" opacity=".65"/>'}
+ else if(i===5){foreground=[170,125,85].map((r,j)=>'<ellipse cx="500" cy="305" rx="'+(r*1.6)+'" ry="'+r+'" transform="rotate('+(j*60)+' 500 305)" fill="none" stroke="'+c+'" stroke-width="3" opacity=".65"/>').join('')+hex(500,305,104,'#0e3048',c)+'<path d="M500 190L578 305 500 420 422 305Z" fill="'+c+'" fill-opacity=".7" stroke="#fff" stroke-width="2"/>'}
+ else {foreground='<path d="M500 110L645 170V350Q620 450 500 505Q380 450 355 350V170Z" stroke="'+c+'" stroke-width="5" fill="url(#metal926)"/><path d="M500 150L610 195V345Q580 420 500 460Q420 420 390 345V195Z" stroke="'+c+'" fill="none"/>'+hex(500,290,70,'#c387ff33',c)+[170,830].map(x=>'<path d="M500 290L'+x+' 180V420L500 290" stroke="'+c+'" stroke-dasharray="8 8" fill="none"/>'+hex(x,180,35,'#13283d',c)+hex(x,420,35,'#13283d',c)).join('')}
+ return '<svg viewBox="0 0 1000 650" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="sky926"><stop stop-color="#213c58"/><stop offset="1" stop-color="#030a17"/></radialGradient><radialGradient id="globe926"><stop stop-color="#25456b"/><stop offset="1" stop-color="#071829"/></radialGradient><linearGradient id="metal926"><stop stop-color="#435b71"/><stop offset=".5" stop-color="#152a40"/><stop offset="1" stop-color="#081222"/></linearGradient></defs><rect width="1000" height="650" fill="url(#sky926)"/>'+Array.from({length:35},(_,j)=>'<circle cx="'+((j*137+59)%1000)+'" cy="'+((j*79+19)%540)+'" r="'+(1+j%2)+'" fill="'+c+'" opacity=".4"/>').join('')+foreground+'<path d="M0 610H1000M0 635H1000" stroke="'+c+'" opacity=".18"/></svg>';
+}
+if(!storySeen926()&&!existingPlayer926()&&!window.authReturn93){openStory926(true)}
+else launch93().catch(e=>{console.error(e);launcher92.hidden=false;if(panel92.open)panel92.close()});
