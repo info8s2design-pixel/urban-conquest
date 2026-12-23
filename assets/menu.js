@@ -357,7 +357,7 @@ function openProfile923(){
  let busy=false;
  function medal(b,featured=false){
   const node=el('article','','medal923 '+b.rarity+(b.unlocked_at?' unlocked923':' locked923'));
-  const icon=el('div',symbols[b.category]||'★','medalIcon923');
+  const icon=el('div','','medalIcon923');icon.innerHTML=medalGraphic927(b);
   node.append(icon,el('strong',b.label),el('small',rarity[b.rarity]||b.rarity));
   if(!featured){const bar=el('progress');bar.max=b.goal;bar.value=b.unlocked_at?b.goal:Math.min(b.progress,b.goal);node.append(bar,el('small',(b.unlocked_at?'Sbloccato · ':'')+Math.min(b.unlocked_at?b.goal:b.progress,b.goal)+' / '+b.goal+(b.category==='walk'?' km':b.category==='resource'?' Ti':'')))}
   return node
@@ -370,7 +370,7 @@ function openProfile923(){
    status.textContent=unlocked.length+' / '+r.badges.length+' medaglie · '+(r.meters/1000).toLocaleString('it-IT',{maximumFractionDigits:2})+' km';
    body.replaceChildren();
    if(r.new?.length){const notice=el('div','Nuove medaglie sbloccate: '+r.new.length,'badgeNew923');body.append(notice)}
-   body.append(el('h3','Medaglie in evidenza'));
+   const banner=el('div','','badgeBanner927');banner.innerHTML=medalGraphic927({id:'banner',category:'level',rarity:'legendary',goal:100});body.append(banner,el('h3','Medaglie in evidenza'));
    const display=el('div','','badgeGrid923');
    for(const id of selected){const b=unlocked.find(x=>x.id===id);if(b)display.append(medal(b,true))}
    if(!selected.size)display.append(el('p','Scegli fino a tre medaglie sbloccate.'));
@@ -431,7 +431,7 @@ function existingPlayer926(){try{return !!localStorage.getItem('uc.mode93')||!!w
 function drawStory926(){
  const s=story926[storyIndex926],art=$('storyArt926');
  art.className='storyVisual926 sceneStory'+storyIndex926;
- art.innerHTML=storyGraphic926(storyIndex926);
+ art.replaceChildren();const image=document.createElement('div');image.className='storyIllustration927';image.style.setProperty('--storyImage',['var(--rankArt)','url(./assets/faction-poster.png)','var(--agentArt)','var(--battleArt)','var(--battleArt)','var(--coreArt)','var(--clanArt)','var(--rankArt)'][storyIndex926]);art.append(image);
  $('storyChapter926').textContent=String(storyIndex926+1).padStart(2,'0')+' / 08 · '+s[0];
  $('storyTitle926').textContent=s[1];$('storyText926').textContent=s[2];
  $('storyPrev926').disabled=storyIndex926===0;$('storyNext926').textContent=storyIndex926===7?'INIZIA LA MISSIONE':'Avanti ›';
@@ -474,3 +474,20 @@ function storyGraphic926(i){
 }
 if(!storySeen926()&&!existingPlayer926()&&!window.authReturn93){openStory926(true)}
 else launch93().catch(e=>{console.error(e);launcher92.hidden=false;if(panel92.open)panel92.close()});
+
+function medalGraphic927(b){
+ const color={bronze:'#c79362',silver:'#c5d9ec',gold:'#ffd36f',legendary:'#c98cff'}[b.rarity]||'#c5d9ec';
+ const shapes={
+ walk:'<circle r="31" fill="none" stroke="#52d9f9" stroke-width="2"/><path d="M0 -34L8 -8 34 0 8 8 0 34 -8 8 -34 0 -8 -8Z" fill="url(#metal)" stroke="#fff"/><path d="M0 -23L6 0 0 23 -6 0Z" fill="#62dfff"/>',
+ capture:'<path d="M-25 30L-19 -19 -28 -19 -28 -33 -12 -33 -12 -23 -5 -23 -5 -33 5 -33 5 -23 12 -23 12 -33 28 -33 28 -19 19 -19 25 30Z" fill="url(#metal)" stroke="#d7edff"/><path d="M-5 30V12Q0 3 5 12V30M-9 -12H9" stroke="#ba8cff" stroke-width="5"/>',
+ victory:'<g stroke="#e9faff" stroke-width="1.5"><path d="M-32 -36L-14 -28 30 18 20 28 -25 -16Z" fill="url(#gem)"/><path d="M32 -36L14 -28 -30 18 -20 28 25 -16Z" fill="url(#gem)"/></g><path d="M-29 12L-11 30M29 12L11 30" stroke="url(#metal)" stroke-width="7"/>',
+ defense:'<path d="M0 -38L32 -24V3Q29 23 0 39Q-29 23 -32 3V-24Z" fill="url(#gem)" stroke="#e0f6ff" stroke-width="3"/><path d="M0 -27V27M-21 -10H21M-16 12L0 22 16 12" fill="none" stroke="#81edff" stroke-width="2"/>',
+ resource:'<path d="M0 -40L24 -12 12 35 -12 35 -24 -12Z" fill="url(#gem)" stroke="#f4dcff" stroke-width="2"/><path d="M0 -40V35M-24 -12L0 1 24 -12" stroke="#fff" opacity=".8"/><path d="M-35 5L-20 18 -15 34 -34 26Z M35 5L20 18 15 34 34 26Z" fill="#a16bf0" stroke="#dfcaff"/>',
+ level:'<path d="M0 -36L10 -12 36 -10 17 8 23 34 0 20 -23 34 -17 8 -36 -10 -10 -12Z" fill="url(#metal)" stroke="#fff" stroke-width="1.5"/><path d="M0 -36V20L36 -10 0 -3 -23 34" stroke="#fff" fill="none" opacity=".6"/>',
+ days:'<path d="M-22 -32H22M-22 32H22" stroke="url(#metal)" stroke-width="7"/><path d="M-18 -26Q-18 -12 0 0Q18 12 18 26H-18Q-18 12 0 0Q18 -12 18 -26Z" fill="#193e58" stroke="#d5ecff" stroke-width="2"/><path d="M-13 25L0 10 13 25Z" fill="'+color+'"/>',
+ founder:'<path d="M-35 -22L-18 -7 0 -33 18 -7 35 -22 27 24H-27Z" fill="url(#metal)" stroke="#fff" stroke-width="2"/><path d="M-25 15H25" stroke="#c387ff" stroke-width="5"/><circle cy="-3" r="6" fill="#b995ff"/>',
+ clan:'<path d="M0 -35L30 -17 30 17 0 35 -30 17 -30 -17Z" fill="url(#gem)" stroke="#d5efff" stroke-width="2"/><path d="M0 -19L18 10H-18Z M0 20L-18 -9H18Z" fill="none" stroke="#e7faff" stroke-width="3"/>'
+ };
+ const tier=Math.max(0,Math.floor(Math.log10(Math.max(1,b.goal))));const uid='m'+String(b.id).replace(/[^a-z0-9]/gi,'');const frame=b.category==='walk'||b.category==='days'?' <circle r="48" fill="#14273d" stroke="url(#metal)" stroke-width="6"/>':'<path d="M0 -52L46 -27V27L0 52 -46 27V-27Z" fill="#14273d" stroke="url(#metal)" stroke-width="5"/>';
+ return ('<svg viewBox="-66 -66 132 132" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".32" stop-color="'+color+'"/><stop offset=".6" stop-color="#344357"/><stop offset="1" stop-color="'+color+'"/></linearGradient><linearGradient id="gem" x2="1" y2="1"><stop stop-color="#d5faff"/><stop offset=".35" stop-color="#51dfff"/><stop offset=".75" stop-color="#7449cc"/><stop offset="1" stop-color="#182a52"/></linearGradient></defs>'+frame+'<circle r="39" fill="#07192c" stroke="'+color+'" stroke-opacity=".5"/>'+ (shapes[b.category]||shapes.level)+Array.from({length:Math.min(5,tier+1)},(_,i)=>'<path d="M'+(-20+i*10)+' 47l5 8 5 -8" fill="'+color+'"/>').join('')+'<path d="M-49 14Q-63 35 -25 52M49 14Q63 35 25 52" fill="none" stroke="url(#metal)" stroke-width="5"/></svg>').replaceAll('id="metal"','id="'+uid+'metal"').replaceAll('id="gem"','id="'+uid+'gem"').replaceAll('url(#metal)','url(#'+uid+'metal)').replaceAll('url(#gem)','url(#'+uid+'gem)');
+}
