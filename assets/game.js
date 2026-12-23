@@ -536,7 +536,7 @@ function active81(i){
  page81=i;Array.from(dock81.children).forEach((el,j)=>{if(j===i)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')})
 }
 function go81(i){
- if(window.onlineMode91&&i>1)return onlinePanel92(i)
+ if(window.onlineMode91&&i>1){W7('radar8').hidden=true;return onlinePanel92(i)}
  if(!window.onlineMode91&&!locked81())return
  if(fight7&&i>1&&!confirm('Uscire dalla battaglia in corso?'))return
  if(i===0&&fight7){if(!confirm('Abbandonare la battaglia?'))return;end7('Battaglia interrotta.')}

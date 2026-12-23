@@ -1,7 +1,7 @@
 'use strict';
 const launcher92=$('launch92'), panel92=$('panel92'), gps92=$('gps92');
 const panes92=['settings92','online90','appSettings85','detail92'];
-panel92.insertBefore($('online90'),$('back92'));
+panel92.insertBefore($('online90'),$('dialogNav99'));
 $('settings92').append($('appSettings85'),$('settingsNav99'));
 function settingsGPS92(){
  try{gps92.checked=localStorage.getItem('uc.gps81')==='yes'}catch{}
@@ -15,7 +15,7 @@ function show92(id){
  for(const name of panes92)$(name).hidden=name!==id&&name!=='appSettings85';
  $('settingsNav99').hidden=id!=='settings92';$('home92').hidden=page81===-1;$('resume99').hidden=page81===-1;$('prefs93').hidden=id==='settings92';
  $('back92').textContent='×';$('back92').setAttribute('aria-label','Chiudi pannello');
- if(!panel92.open)panel92.showModal();
+ panel92.classList.toggle('sheet100',page81>=0&&live7);if(!panel92.open)panel92.showModal();
  panel92.scrollTop=0;
 }
 function main92(){
@@ -130,4 +130,4 @@ function renderProgress98(p){
  }
  const other=document.createElement('button');other.textContent=view==='core'?'Missioni giornaliere':'Nucleo';other.onclick=()=>openProgress98(view==='core'?'missions':'core');box.append(other);
 }
-launch93();
+launch93().catch(e=>{console.error(e);launcher92.hidden=false;if(panel92.open)panel92.close()});
