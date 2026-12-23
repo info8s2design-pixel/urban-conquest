@@ -145,13 +145,17 @@ function renderProgress98(p){
  }
  const other=document.createElement('button');other.textContent=view==='core'?'Missioni giornaliere':'Nucleo';other.onclick=()=>openProgress98(view==='core'?'missions':'core');box.append(other);
 }
-let rankView915='agents',rankSort915='xp',rankEpoch915=0;
+let rankView915='agents',rankSort915='xp',rankEpoch915=0,rankScope921='world';
 function openRankings915(){
  if(!window.onlineMode91||!window.ucOnline91.profile())return;
  ++progressEpoch98;active81(3);const epoch=++rankEpoch915,box=$('detail92');
  box.replaceChildren();
  const el=(tag,txt,cls)=>{const node=document.createElement(tag);if(txt!==undefined)node.textContent=txt;if(cls)node.className=cls;return node};
  hub916(box,true);
+ const scopes=el('div',undefined,'geoScopes921');
+ for(const [id,label] of [['world','Mondiale'],['country','Nazionale'],['local','Zona 25 km']]){const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(rankScope921===id));b.onclick=()=>{rankScope921=id;if(id==='world'&&rankView915==='clans')rankView915='agents';openRankings915()};scopes.append(b)}
+ box.append(scopes);
+ if(rankScope921!=='world')return renderGeo921(box,epoch);
  const tabs=el('div',undefined,'rankTabs915');
  for(const [id,label] of [['agents','Agenti'],['factions','Fazioni']]){const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(rankView915===id));b.onclick=()=>{rankView915=id;openRankings915()};tabs.append(b)}
  box.append(tabs);
@@ -307,4 +311,29 @@ function openMissions920(){
  finally{busy=false;for(const b of [...btns,refresh,core])b.disabled=false}
  }
  refresh.onclick=()=>load();show92('detail92');load();
+}
+
+function renderGeo921(box,epoch){
+ const scope=rankScope921;
+ const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.textContent=txt;e.className=cls;return e};
+ const center=atlas7&&atlas7.getCenter();
+ const note=el('p',scope==='country'?'Nazione del centro della mappa · confini semplificati':'Zona di gioco · raggio di 25 km dal centro della mappa','rankStatus915');box.append(note);
+ const tabs=el('div','','geoScopes921');
+ for(const [id,label] of [['agents','Agenti'],['factions','Fazioni'],['clans','Clan']]){const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(rankView915===id));b.onclick=()=>{rankView915=id;openRankings915()};tabs.append(b)}
+ const status=el('p','Sincronizzazione…','rankStatus915'),list=el('div','','rankList915'),reload=el('button','Aggiorna classifiche');
+ reload.onclick=openRankings915;box.append(tabs,status,list,reload);show92('detail92');
+ const valid=()=>epoch===rankEpoch915&&window.onlineMode91&&panel92.open&&!box.hidden&&page81===3&&list.isConnected;
+ if(!center){status.textContent='Apri la mappa prima di consultare le classifiche locali.';return}
+ const fmt=n=>Number(n||0).toLocaleString('it-IT');
+ function row(name,sub,score,color,me=false){const r=el('article','','rankRow915'+(me?' rankMe915':''));r.style.setProperty('--rankColor',color||'var(--team)');const who=el('div','','rankWho915');who.append(el('strong',name),el('small',sub));r.style.gridTemplateColumns='minmax(0,1fr) auto';r.append(who,el('strong',score,'rankScore915'));return r}
+ window.ucOnline91.geoRankings(scope,center.lat,center.lng).then(r=>{
+ if(!valid())return;
+ note.textContent=scope==='country'?(r.country||'Nazione')+' · confini semplificati':(r.country?r.country+' · ':'')+'Zona di 25 km dal centro mappa';
+ status.textContent=fmt(r.total_agents)+' agenti · '+fmt(r.total_territories)+' territori';
+ if(rankView915==='agents'){list.append(el('h3','La tua posizione'));if(r.me)list.append(row('#'+r.me.position+' · '+safe916(r.me.agent_name),(teams[r.me.faction]||'—')+' · LV '+r.me.level,fmt(r.me.towers)+' torri',colors[r.me.faction],true));else list.append(el('p','Non controlli ancora territori in questa zona.'));list.append(el('h3','Top 50 · Torri'));for(const a of r.agents)list.append(row('#'+a.position+' · '+safe916(a.agent_name),(teams[a.faction]||'—')+' · LV '+a.level,fmt(a.towers)+' torri',colors[a.faction],a.is_me))}
+ else if(rankView915==='clans'){for(const [i,c] of r.clans.entries())list.append(row((i+1)+'. ['+c.tag+'] '+c.name,fmt(c.agents)+' agenti',fmt(c.towers)+' torri'))}
+ else for(const [i,f] of r.factions.entries()){const item=el('article','','rankFaction915');item.style.setProperty('--rankColor',colors[f.faction]);const head=el('div','','rankFactionHead915');head.append(el('strong',(i+1)+'. '+teams[f.faction]),el('strong',fmt(f.share)+'%'));const bar=el('progress');bar.max=100;bar.value=Number(f.share)||0;item.append(head,bar,el('small',fmt(f.towers)+' torri · '+fmt(f.agents)+' agenti'));list.append(item)}
+ if(!r.total_territories)list.append(el('p','Nessun territorio conquistato nella zona.'));
+ list.append(el('small','Classifiche geografiche per torri attualmente controllate. Dati geografici: Natural Earth.'));
+ }).catch(e=>{if(valid())status.textContent=/country_unavailable/.test(e.message)?'Nazione non identificata: sposta la mappa verso terraferma o scegli Zona 25 km.':'Classifiche geografiche non disponibili. Riprova.'});
 }
