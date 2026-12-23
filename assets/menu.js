@@ -20,6 +20,7 @@ gps92.onchange=()=>{
  catch{gps92.checked=false;$('appStatus85').textContent='Preferenza non salvata.'}
 };
 function show92(id){
+ if(id!=='detail92')++intelEpoch919;
  for(const name of panes92)$(name).hidden=name!==id&&name!=='appSettings85';
  $('settingsNav99').hidden=id!=='settings92';$('home92').hidden=page81===-1;$('resume99').hidden=page81===-1;$('prefs93').hidden=id==='settings92';
  $('back92').textContent='×';$('back92').setAttribute('aria-label','Chiudi pannello');
@@ -247,3 +248,31 @@ function openClan916(){
  run();
 }
 function safe916(value){return /^[\p{L}\p{N} ._-]{1,18}$/u.test(value)?value:'Agente'}
+
+let intelEpoch919=0,intelBusy919=false;
+function badge919(n){const b=$('intelCount919');b.hidden=!(n>0);b.textContent=n>99?'99+':String(n||0)}
+async function pollIntel919(){
+ const btn=$('intel919');btn.hidden=!window.onlineMode91;
+ if(btn.hidden){badge919(0);return}
+ if(document.hidden||intelBusy919||!window.ucOnline91.profile())return;
+ const uid=window.ucOnline91.profile().id;intelBusy919=true;
+ try{const r=await window.ucOnline91.intelligence();if(window.onlineMode91&&window.ucOnline91.profile()?.id===uid)badge919(r.unread)}catch{}finally{intelBusy919=false}
+}
+function openIntel919(){
+ if(!window.onlineMode91||!window.ucOnline91.profile()||onlineBusy91||fight7)return;
+ ++progressEpoch98;++rankEpoch915;const epoch=++intelEpoch919,box=$('detail92');box.replaceChildren();active81(0);
+ const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.textContent=txt;e.className=cls;return e};
+ box.append(el('h2','Intelligence Center'));
+ const status=el('p','Sincronizzazione…','rankStatus915'),list=el('div','','intelList919'),controls=el('div','','rankTabs915');
+ const refresh=el('button','Aggiorna'),seen=el('button','Segna come lette');controls.append(refresh,seen);box.append(controls,status,list);
+ const valid=()=>epoch===intelEpoch919&&window.onlineMode91&&panel92.open&&!box.hidden&&list.isConnected;
+ let busy=false,last=null;
+ async function load(mark=false){if(busy)return;busy=true;refresh.disabled=seen.disabled=true;
+ try{const r=await window.ucOnline91.intelligence(mark?last:null);if(!valid())return;badge919(r.unread);status.textContent=r.unread+' non lette · Ultimi 50 eventi';list.replaceChildren();last=r.events[0]?.id??null;
+ for(const ev of r.events){const row=el('article','','intelRow919'+(ev.seen?'':' intelNew919'));const kind=({capture:'CONQUISTA',lost:'TERRITORIO PERSO',victory:'VITTORIA',attack:'ATTACCO NEMICO',battle:'BATTAGLIA',defeat:'SCONFITTA',defended:'DIFESA',upgrade:'RINFORZO',clan_join:'CLAN',clan_leave:'CLAN',clan_role:'RUOLI',clan_leader:'LEADER'})[ev.kind]||'EVENTO';row.dataset.kind=ev.kind;row.append(el('small',kind),el('strong',ev.detail),el('small',new Date(ev.created_at).toLocaleString('it-IT')));list.append(row)}
+ if(!r.events.length)list.append(el('p','Nessun evento registrato.'));
+ }catch(e){if(valid())status.textContent='Registro non disponibile: '+e.message}finally{busy=false;refresh.disabled=false;seen.disabled=last===null}}
+ refresh.onclick=()=>load();seen.onclick=()=>load(true);show92('detail92');load();
+}
+setInterval(pollIntel919,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollIntel919()});
