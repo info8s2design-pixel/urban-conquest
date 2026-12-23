@@ -24,8 +24,8 @@ function show92(id){
  for(const name of panes92)$(name).hidden=name!==id&&name!=='appSettings85';
  $('settingsNav99').hidden=id!=='settings92';$('home92').hidden=page81===-1;$('resume99').hidden=page81===-1;$('prefs93').hidden=id==='settings92';
  $('back92').textContent='×';$('back92').setAttribute('aria-label','Chiudi pannello');
- const sheet=page81>=0&&live7;alignPanels12();panel92.classList.toggle('sheet100',sheet);if(!panel92.open){if(sheet)panel92.show();else panel92.showModal();}
- panel92.scrollTop=0;$('back92').focus({preventScroll:true});
+ const wasOpen=panel92.open;const sheet=page81>=0&&live7;alignPanels12();panel92.classList.toggle('sheet100',sheet);if(!panel92.open){if(sheet)panel92.show();else panel92.showModal();}
+ panel92.scrollTop=0;$('back92').focus({preventScroll:true});animate932(wasOpen?$(id):panel92);
 }
 function main92(){
  if(onlineBusy91){flash8('Attendi la conferma della conquista.');return}
@@ -431,9 +431,9 @@ function existingPlayer926(){try{return !!localStorage.getItem('uc.mode93')||!!w
 function drawStory926(){
  const s=story926[storyIndex926],art=$('storyArt926');
  art.className='storyVisual926 sceneStory'+storyIndex926;
- renderStoryArt928(art,storyIndex926);
+ renderStoryArt928(art,storyIndex926);animate932(art,'story');
  $('storyChapter926').textContent=String(storyIndex926+1).padStart(2,'0')+' / 08 · '+s[0];
- $('storyTitle926').textContent=s[1];$('storyText926').textContent=s[2];
+ $('storyTitle926').textContent=s[1];$('storyText926').textContent=s[2];animate932($('storyTitle926'),'story');animate932($('storyText926'),'story');
  $('storyPrev926').disabled=storyIndex926===0;$('storyNext926').textContent=storyIndex926===7?'INIZIA LA MISSIONE':'Avanti ›';
  const dots=$('storyDots926');dots.replaceChildren();story926.forEach((_,i)=>{const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label','Capitolo '+(i+1));dot.setAttribute('aria-current',i===storyIndex926?'step':'false');dot.onclick=()=>{storyIndex926=i;drawStory926()};dots.append(dot)});
 }

@@ -539,7 +539,9 @@ function saveClan81(){
  try{localStorage.setItem('uc.clan81',n);clan81=n;clanView81();$('clanNote81').textContent='Nome salvato sul dispositivo.'}catch{$('clanNote81').textContent='Salvataggio non disponibile.'}
 }
 function active81(i){
- page81=i;Array.from(dock81.children).forEach((el,j)=>{if(j===i)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')})
+ const prev=page81;
+ page81=i;Array.from(dock81.children).forEach((el,j)=>{if(j===i)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
+ if(prev!==i&&i>=0&&i<5){dock81.style.setProperty('--dockIndex932',String(i));dock81.classList.add('fluid932');if(!window.onlineMode91&&i>1)requestAnimationFrame(()=>{if(page81===i)animate932(i===2?old6:i===3?W7('clan81'):P6,'pane')});}
 }
 function go81(i){
  if(window.onlineMode91&&onlineBusy91)return flash8('Operazione online in corso');
@@ -788,7 +790,7 @@ function syncSectorPanel931(){
 (function(){
  const panel=W7('sectorPanel931'),toggle=W7('sectorToggle931');
  if(!panel||!toggle)return;
- function expand(v){panel.dataset.expanded=String(v);toggle.setAttribute('aria-expanded',String(v));toggle.setAttribute('aria-label',v?'Comprimi dettagli settore':'Espandi dettagli settore');toggle.querySelector('b').textContent=v?'Comprimi':'Dettagli';if(!v)panel.scrollTop=0}
+ function expand(v){const before=panel.getBoundingClientRect().height;panel.dataset.expanded=String(v);toggle.setAttribute('aria-expanded',String(v));toggle.setAttribute('aria-label',v?'Comprimi dettagli settore':'Espandi dettagli settore');toggle.querySelector('b').textContent=v?'Comprimi':'Dettagli';if(!v)panel.scrollTop=0;const after=panel.getBoundingClientRect().height;if(before&&after&&before!==after&&!W7('world').classList.contains('fight96'))animate932(panel,'resize',before-after)}
  toggle.addEventListener('click',()=>expand(panel.dataset.expanded!=='true'));
  let touch=null;
  toggle.addEventListener('touchstart',e=>{touch=e.changedTouches[0].clientY},{passive:true});
@@ -796,4 +798,17 @@ function syncSectorPanel931(){
  toggle.addEventListener('touchcancel',()=>{touch=null},{passive:true});
  new MutationObserver(syncSectorPanel931).observe(W7('pick7'),{attributes:true,childList:true,characterData:true,subtree:true,attributeFilter:['hidden','disabled']});
  new MutationObserver(syncSectorPanel931).observe(W7('earn8'),{attributes:true,attributeFilter:['hidden','disabled']});
+})();
+
+const fluidAnimations932=new WeakMap();
+function reduced932(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
+function animate932(node,kind='pane',delta=0){
+ if(!node||node.hidden||reduced932()||!node.animate)return;
+ fluidAnimations932.get(node)?.cancel();
+ const frames=kind==='resize'?[{clipPath:'inset('+Math.max(0,-delta)+'px 0 0 0)',opacity:.84},{clipPath:'inset(0px 0 0 0)',opacity:1}]:kind==='story'?[{opacity:.42},{opacity:1}]:[{opacity:.55,translate:'0 -7px'},{opacity:1,translate:'0 0'}];
+ try{const a=node.animate(frames,{duration:kind==='resize'?210:220,easing:'cubic-bezier(.2,.8,.2,1)'});fluidAnimations932.set(node,a)}catch{}
+}
+(function(){
+ const radar=W7('radar8');
+ if(radar)new MutationObserver(()=>{if(!radar.hidden)animate932(radar)}).observe(radar,{attributes:true,attributeFilter:['hidden']});
 })();
