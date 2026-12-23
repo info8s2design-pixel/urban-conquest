@@ -19,7 +19,7 @@ function change6(i){
 }
 function style6(f,k){
  if(lockId81>=0&&f!==lockId81)return
- if(k!=null)profile6.kits[f]=k
+ if(k!=null){profile6.kits[f]=k;if(window.visual96)visual96('view6',false)}
  choose(f,part);save6()
  P6.style.setProperty('--a',colors[f]);el6('f6').textContent=teams[f]
  el6('pick6').innerHTML=teams.map((n,i)=>'<button class="'+(f===i?'active':'')+'" disabled><span style="background-position-x:'+i*100/3+'%"></span>'+n+'</button>').join('')
@@ -56,6 +56,10 @@ refresh6=()=>{
  if(robot){S.remove(robot);clean(robot)}
  robot=new T.Group();S.add(robot);for(let [n,v] of Object.entries(scouts6[faction]))add(robot,n,v)
  rim.color.set(colors[faction])
+ for(const radius of [.75,.98]){
+  const ring=new T.Mesh(new T.TorusGeometry(radius,.012,8,64),new T.MeshBasicMaterial({color:colors[faction]}))
+  ring.rotation.x=Math.PI/2;ring.position.y=.008;room.add(ring)
+ }
  disk(room,0,-.078,0,.982,.12,0x132039)
  disk(room,0,-.025,0,.97,.014,colors[faction]).material.emissive.set(colors[faction])
  disk(room,0,-.01,0,.94,.02,0x152436)
@@ -90,7 +94,9 @@ redraw6=()=>{
  C.updateProjectionMatrix()
 }
 window.rigMode7=on=>{gpsView94=on;redraw6()};window.addEventListener('resize',redraw6)
+window.turn96=dir=>{visual96('view6',false);angle+=dir*.78}
 V.onpointerdown=e=>{
+ if(V.classList.contains('art96'))return
  if(mode6===2){
   let rect=V.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2),C)
   let hit=ray.intersectObjects(tiles)[0];if(hit){to.copy(hit.object.position);to.y=0;goal=hit.object.name}
@@ -100,7 +106,7 @@ V.onpointermove=e=>{if(grab!==null){angle+=(e.clientX-grab)*.012;grab=e.clientX}
 V.onlostpointercapture=()=>grab=null
 function tick6(t){
  requestAnimationFrame(tick6)
- if(P6.hidden&&!(window.gpsActive7&&window.gpsActive7())||!robot)return
+ if((P6.hidden||V.classList.contains('art96'))&&!(window.gpsActive7&&window.gpsActive7())||!robot)return
  let dt=Math.min(.05,(t-last)/1000);last=t
  let map=mode6===2,step=map?to.distanceTo(pos):0,moving=mode6===1||step>.001||(window.lastMotion7>0&&performance.now()-window.lastMotion7<1300)
  if(step>.001){yaw=Math.atan2(to.x-pos.x,to.z-pos.z);pos.lerp(to,Math.min(1,.88*dt/step))}

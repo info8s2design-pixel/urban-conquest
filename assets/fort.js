@@ -7,7 +7,7 @@ const cost=i=>[0,120,200,320,0][d.l[i]],gain=()=>60+20*d.l[0],ammo=()=>5+d.l[1],
 function draw(){
  $('wallet').textContent=d.ti+' Ti'
  $('list').innerHTML=['Estrattore','Scudo','Radar'].map((n,i)=>'<article><i>'+['◈','⬡','◎'][i]+'</i><div><strong>'+n+'</strong>　<b>LV '+d.l[i]+'</b><small>'+[gain()+' Ti per vittoria',ammo()+' impulsi per sfida',radius().toLocaleString('it')+'% di raggio di aggancio'][i]+'</small></div><button aria-label="Potenzia '+n+'" onclick="buy('+i+')" '+(!cost(i)||d.ti<cost(i)?'disabled':'')+'>'+(cost(i)?'↑ '+cost(i)+' Ti':'MAX')+'</button></article>').join('')
- $('storage').textContent='Vittorie '+d.w+' · Locale 0.9.5';save()
+ $('storage').textContent='Vittorie '+d.w+' · Locale 0.9.6';save()
 }
 function buy(i){let c=cost(i);if(playing||!c||d.ti<c)return;d.ti-=c;d.l[i]++;draw();$('note').textContent=['Estrattore','Scudo','Radar'][i]+' al livello '+d.l[i]+'  ·  −'+c+' Ti'}
 function home(msg='Pronto per una nuova battaglia'){
@@ -25,7 +25,7 @@ function choose(f,i){
  faction=f;part=i;try{localStorage.uc07team=f}catch{}
  document.documentElement.style.setProperty('--a',colors[f]);$('fac').textContent=teams[f];$('role').textContent=['Tecnologia e difesa','Potenza e assalto','Risorse e rigenerazione','Infiltrazione e controllo'][f]
  $('teams').innerHTML=teams.map((n,k)=>'<button class="'+(k===f?'on':'')+'" disabled><span style="background-position-x:'+k*100/3+'%"></span><strong>'+n+'</strong></button>').join('')
- $('tabs').innerHTML=['Base','Drone','Nucleo','Armatura','Stemma'].map((n,k)=>'<button class="'+(i===k?'on':'')+'" onclick="choose(faction,'+k+')">'+n+'</button>').join('')
+ $('tabs').innerHTML=['Base','Drone','Nucleo','Armatura','Stemma'].map((n,k)=>'<button class="'+(i===k?'on':'')+'" onclick="choose(faction,'+k+');visual96(\'stage\',false)">'+n+'</button>').join('')
  if(showMesh)showMesh()
 }
 choose(faction,0)
@@ -35,6 +35,30 @@ try{
  const catalog=geo
  showMesh=()=>{
  while(fort.children.length){const o=fort.children[0];o.geometry.dispose();o.material.dispose();fort.remove(o)}
+ if(part===2){
+  fort.rotation.set(0,0,0);fort.scale.setScalar(1)
+  const cyan=colors[faction]
+  function mesh(shape,material,y){
+   const obj=new THREE.Mesh(shape,material);obj.position.y=y;fort.add(obj);return obj
+  }
+  function base(r,y,h,c,glow=false){
+   const m=glow?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshStandardMaterial({color:c,metalness:.65,roughness:.32})
+   return mesh(new THREE.CylinderGeometry(r,r*1.04,h,8),m,y)
+  }
+  base(1,-.77,.16,0x263850);base(.95,-.66,.045,cyan,true);base(.88,-.58,.12,0x1f3145)
+  base(.59,-.49,.07,0x658495);base(.51,-.445,.03,cyan,true)
+  const gem=mesh(new THREE.OctahedronGeometry(.46),new THREE.MeshStandardMaterial({color:cyan,emissive:cyan,emissiveIntensity:.39,metalness:.42,roughness:.14,flatShading:true}),.31)
+  gem.scale.y=1.42;gem.name='prism'
+  const wire=mesh(new THREE.OctahedronGeometry(.465),new THREE.MeshBasicMaterial({wireframe:true,color:0xffffff}),.31)
+  wire.scale.y=1.42;wire.name='prism'
+  for(let n=0;n<4;n++){
+   const a=Math.PI*n/2
+   for(const [r,y,h,c,glow] of [[.11,-.04,1,0x37536c,false],[.115,.46,.05,cyan,true],[.084,.57,.17,0x7394af,false]]){
+    const o=base(r,y,h,c,glow);o.position.x=.77*Math.cos(a);o.position.z=.77*Math.sin(a)
+   }
+  }
+  cam.position.set(0,1.52,3.8);cam.lookAt(0,0,0);return
+ }
  const data=catalog[teams[faction]+types[part]]
  fort.rotation.set(0,0,0);fort.scale.setScalar(1)
  for(let name in data){let mesh=new THREE.BufferGeometry();mesh.setAttribute('position',new THREE.Float32BufferAttribute(data[name],3));mesh.computeVertexNormals()
@@ -53,6 +77,6 @@ try{
  let last;stage.onpointerdown=e=>{last=e.clientX;spin=false;stage.setPointerCapture(e.pointerId)}
  stage.onpointermove=e=>{if(!spin){fort.rotation.y+=(e.clientX-last)*.012;last=e.clientX}}
  stage.onlostpointercapture=()=>spin=true
- $('note').textContent='Trascina per ruotare · Seleziona un ritratto per cambiare fazione'
- function animate(){if(document.querySelector("main").hidden){requestAnimationFrame(animate);return}if(spin&&part<3)fort.rotation.y+=.003;ren.render(scene,cam);requestAnimationFrame(animate)}animate()
+ $('note').textContent='Trascina per ruotare il modello'
+ function animate(){if(document.querySelector("main").hidden||stage.classList.contains('art96')){requestAnimationFrame(animate);return}if(spin&&part<3)fort.rotation.y+=.003;if(part===2)for(const obj of fort.children)if(obj.name==='prism'){obj.position.y=.31+Math.sin(performance.now()/610)*.065;obj.rotation.y=performance.now()/1750}ren.render(scene,cam);requestAnimationFrame(animate)}animate()
 }catch(e){$('stage').innerHTML='<img alt="Roccaforte" src="'+getComputedStyle(document.querySelector("#teams span")).backgroundImage.slice(5,-2)+'">';$('note').textContent='WebGL non disponibile · Modello statico'}

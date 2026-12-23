@@ -138,7 +138,7 @@ function fresh7(){return !!fix7&&Date.now()-fix7.t<20000&&fix7.acc>0&&fix7.acc<=
 function allowed7(){return fresh7()&&goal7&&!goal7.inspect&&(dist7(fix7.xy,goal7.xy)<=40||goal7.sector===key8(fix7.xy))}
 function theme95(){
  const root=document.documentElement.style
- root.setProperty('--team',colors[faction])
+ root.setProperty('--team',colors[faction]);root.setProperty('--hue96',[-87,91,-125,0][faction]+'deg')
  root.setProperty('--face',[7.4,36,64.6,94][faction]+'%')
 }
 function header95(){
@@ -196,7 +196,26 @@ function stop7(){
  W7('gpsText95').textContent='Attiva GPS';pin7();read7()
 }
 function leave7(){stop7();live7=false;W7('world').hidden=true;P6.hidden=false;stats6();change6(0);window.dispatchEvent(new Event('resize'))}
-function end7(msg){if(fight7)active81(0);fight7=null;cancelAnimationFrame(raf7);W7('gpsgame').hidden=true;W7('scan7').style.display='flex';info7(msg);read7()}
+function visual96(id,art){
+ const el=W7(id)
+ el.classList.toggle('art96',art)
+ Array.from(el.nextElementSibling.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(art===(i===0))))
+ if(id==='stage')W7('note').textContent=art?'':'Trascina per ruotare il modello'
+ else W7('help6').textContent=art?'':'Trascina per ruotare il personaggio'
+ if(!art)window.dispatchEvent(new Event('resize'))
+}
+let rewardTimer96
+function reward96(text){
+ const panel=W7('reward96')
+ panel.querySelector('span').textContent=text
+ panel.hidden=false;clearTimeout(rewardTimer96)
+ for(const i of panel.querySelectorAll('i'))i.remove()
+ for(let n=0;n<18;n++){
+  const i=document.createElement('i');i.style.setProperty('--deg',n*20+'deg');panel.appendChild(i)
+ }
+ rewardTimer96=setTimeout(()=>panel.hidden=true,2600)
+}
+function end7(msg){W7('arena96').hidden=true;W7('world').classList.remove('fight96');if(fight7)active81(0);fight7=null;cancelAnimationFrame(raf7);W7('gpsgame').hidden=true;W7('scan7').style.display='flex';info7(msg);read7()}
 function play7(){
  if(window.onlineMode91){window.captureOnline91();return;}
  if(!allowed7()||fight7)return
@@ -205,14 +224,21 @@ function play7(){
  if(goal7.sector&&owner8(goal7.sector)===faction){state8.cells[goal7.sector]={xy:goal7.xy,name:goal7.name,owner:faction,level:1};record83('capture',goal7.sector);store8();signature8='';gridState8='';grid8();rebuild8();read7();info7('Presidio alleato · Torre LV 1 costruita');return}
  let needed=2+(tower?.level||1)
  let rail=W7('rail7').querySelector('i');rail.style.left=(50-radius())+'%';rail.style.width=(2*radius())+'%'
- active81(1);fight7={n:ammo()+needed-3,h:0,x:0,needed};W7('gpsgame').hidden=false;W7('scan7').style.display='none';W7('hit7').textContent='Fuoco · '+fight7.n;info7('Colpisci '+needed+' volte quando la linea è nella fascia azzurra.');read7()
+ W7('arena96').hidden=false;W7('world').classList.add('fight96');W7('reward96').hidden=true;active81(1);fight7={n:ammo()+needed-3,h:0,x:0,needed};W7('gpsgame').hidden=false;W7('scan7').style.display='none';W7('hit7').textContent='Fuoco · '+fight7.n;info7('Colpisci '+needed+' volte quando la linea è nella fascia azzurra.');read7()
  function tick(t){if(!fight7)return;fight7.x=50+48*Math.sin(t/410);W7('pin7').style.left=fight7.x+'%';raf7=requestAnimationFrame(tick)}
  tick(performance.now())
 }
 function hit7(){
  if(!fight7||Date.now()<stamp7)return
  if(!allowed7())return end7('Sfida sospesa. Verifica distanza e precisione GPS.')
- stamp7=Date.now()+400;let g=fight7;g.n--;if(Math.abs(g.x-50)<=radius())g.h++
+ stamp7=Date.now()+400;let g=fight7;g.n--
+ const hit=Math.abs(g.x-50)<=radius()
+ if(hit)g.h++
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const point=W7('arena96').querySelector('i')
+ point.style.background=hit?'#8fffff':'#ff793d'
+ point.animate?.([{opacity:1,transform:'scale(.4)'},{opacity:0,transform:'scale(2.6)'}],{duration:340})
+ }
  W7('hit7').textContent=g.h+'/'+g.needed+' centri · '+g.n+' impulsi'
  if(g.h===g.needed){
  return win8()
@@ -316,7 +342,12 @@ function rebuild8(){
   function piece(radius,bottom,top,color,sides=8){blocks.push(feat7('Polygon',[ring7(p.xy,radius,sides)],{b:height+bottom,h:height+top,t:color}))}
   let h=base?12+4*base.level:8
   piece(5.2,0,2,'#192e48');piece(4.5,2,3,col)
-  if(base){piece(3.2,3,h,'#446078',6);piece(3.42,h-4,h-3,col);piece(4.45,h,h+2,col,6);piece(1.05,h+2,h+8,'#ffffff')}
+  if(base){
+   piece(4.2,3,5,'#233348',6);piece(4.35,5,5.8,col,6)
+   piece(3.4,5.8,h,'#18273c',6);piece(3.65,h-4,h-3,col,6)
+   piece(4.45,h,h+1.6,col,6);piece(3.7,h+1.6,h+2.6,'#354861',6)
+   for(let j=0;j<7;j++)piece(2.65-.57*Math.abs(j-3),h+3.4+j,h+4.4+j,j===3?'#efffff':col,5)
+  }
   else {piece(.65,3,6,col);for(let n=0;n<7;n++)piece(Math.sqrt(13-(n-3)**2),6+n,7+n,n===3?'#ffffff':col)}
   icons.push(feat7('Point',p.xy,{t:col,k:p.sector}))
  }
@@ -392,7 +423,7 @@ function win8(){
  if(first){d.w++;d.ti+=gain();save()}
  store8();try{localStorage.setItem('uc.win7',JSON.stringify(won7))}catch{}
  signature8='';gridState8='';grid8();rebuild8()
- end7('Settore conquistato · Torre LV 1'+(first?' · +100 XP · +'+gain()+' Ti':''))
+ reward96(first?'+100 XP · +'+gain()+' Ti':'Torre LV 1');end7('Settore conquistato · Torre LV 1'+(first?' · +100 XP · +'+gain()+' Ti':''))
 }
 function strong8(){
  let c=state8.cells[goal7.sector],cost=60*c.level
@@ -495,9 +526,9 @@ function go81(i){
    if(ready7)radar8()
    else if(atlas7)atlas7.once('load',()=>{if(page81===1&&live7)radar8()})
   }
- }else if(i===2){draw();choose(faction,2);window.dispatchEvent(new Event('resize'))}
+ }else if(i===2){draw();choose(faction,2);visual96('stage',true);window.dispatchEvent(new Event('resize'))}
  else if(i===3)clanView81()
- else{stats6();change6(0);redraw6()}
+ else{stats6();change6(0);visual96('view6',true);redraw6()}
 }
 function routeBack81(){
  if($('panel92').open){$('panel92').close();return true}
@@ -583,7 +614,7 @@ window.readOnline91=function(){
 window.captureOnline91=async function(){
  if(!window.onlineMode91||!window.ucOnline91.profile()||onlineBusy91||!onlineReady91||!fresh7()||!goal7||goal7.sector!==key8(fix7.xy)||state8.cells[goal7.sector])return;
  const epoch=onlineEpoch91,fix={...fix7,xy:[...fix7.xy]};onlineBusy91=true;read7();
- try{await window.ucOnline91.capture(fix);if(epoch===onlineEpoch91){info7('Conquista online registrata · +80 Ti · +100 XP');onlineReady91=false;await refreshOnline91()}}
+ try{await window.ucOnline91.capture(fix);if(epoch===onlineEpoch91){reward96('+100 XP · +80 Ti');info7('Conquista online registrata · +80 Ti · +100 XP');onlineReady91=false;await refreshOnline91()}}
  catch(e){if(epoch===onlineEpoch91){info7('Conquista non riuscita: '+e.message);await refreshOnline91()}}
  finally{onlineBusy91=false;if(epoch===onlineEpoch91)read7();if(!window.ucOnline91.saved()&&window.onlineMode91){main92();$('net92').click()}}
 };

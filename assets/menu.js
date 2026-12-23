@@ -36,7 +36,7 @@ function onlinePanel92(i){
  const towers=Object.values(state8.cells).filter(c=>c.owner===p.faction);
  desc.textContent=i===2?p.titanium+' Ti · '+p.xp+' XP · Livello '+p.level+'. I potenziamenti della base sono disponibili nella partita offline.':
  teams[p.faction]+' · '+towers.length+' torri alleate nella zona sincronizzata. I clan condivisi non sono ancora disponibili online.';
- box.replaceChildren(title,desc);show92('detail92');
+ const art=document.createElement('div');art.className='scene96 '+(i===2?'core96':'clan96');box.replaceChildren(title,art,desc);show92('detail92');
 }
 function enterOnline92(){
  if(!panel92.open||$('online90').hidden||!window.ucOnline91.profile())return;
