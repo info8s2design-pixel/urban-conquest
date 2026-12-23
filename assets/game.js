@@ -223,7 +223,7 @@ function reward96(text){
  }
  rewardTimer96=setTimeout(()=>panel.hidden=true,2600)
 }
-function end7(msg){W7('hit7').disabled=false;W7('arena96').hidden=true;W7('world').classList.remove('fight96');if(fight7)active81(0);fight7=null;cancelAnimationFrame(raf7);W7('gpsgame').hidden=true;W7('scan7').style.display='flex';info7(msg);read7()}
+function end7(msg){stopCamera914();W7('hit7').disabled=false;W7('arena96').hidden=true;W7('world').classList.remove('fight96');if(fight7)active81(0);fight7=null;cancelAnimationFrame(raf7);W7('gpsgame').hidden=true;W7('scan7').style.display='flex';info7(msg);read7()}
 function play7(){
  if(window.onlineMode91){onlineAction913();return;}
  if(!allowed7()||fight7)return
@@ -234,7 +234,7 @@ function play7(){
  let rail=W7('rail7').querySelector('i');rail.style.left=(50-radius())+'%';rail.style.width=(2*radius())+'%'
  W7('arena96').hidden=false;W7('world').classList.add('fight96');W7('reward96').hidden=true;active81(1);fight7={n:ammo()+needed-3,h:0,x:0,needed};W7('gpsgame').hidden=false;W7('scan7').style.display='none';W7('hit7').textContent='Fuoco · '+fight7.n;info7('Colpisci '+needed+' volte quando la linea è nella fascia azzurra.');read7()
  function tick(t){if(!fight7)return;fight7.x=50+48*Math.sin(t/410);W7('pin7').style.left=fight7.x+'%';raf7=requestAnimationFrame(tick)}
- tick(performance.now())
+ tick(performance.now());startPreferredCamera914()
 }
 function hit7(){
  if(fight7?.online)return fireOnline913();
@@ -253,7 +253,7 @@ function hit7(){
  return win8()
  }else if(!g.n)end7('Tentativi finiti. Riprova.')
 }
-function suspendGame(){if(live7&&watch7!==null){resume81=true;stop7();active81(0)}}
+function suspendGame(){stopCamera914();if(live7&&watch7!==null){resume81=true;stop7();active81(0)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live7){if(resume81&&watch7===null)gps7();if(window.onlineMode91)refreshOnline91()}})
 function back(){if(!W7('radar8').hidden){W7('radar8').hidden=true;return}if(live7)leave7();else if(!old6.hidden)closeBase6();else change6(0)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&fix7)suspendGame()})
@@ -670,7 +670,7 @@ async function beginOnline913(){
  W7('radar8').hidden=true;W7('arena96').hidden=false;W7('world').classList.add('fight96');W7('reward96').hidden=true;active81(1);W7('gpsgame').hidden=false;W7('scan7').style.display='none';W7('hit7').textContent='Fuoco · '+f.n;W7('hit7').disabled=false;
  info7('Colpisci '+f.needed+' volte nella fascia azzurra. Esito verificato dal server.');
  function tick(now){if(fight7!==f)return;if(now-f.origin>60000)return end7('Tempo esaurito');W7('pin7').style.left=(50+48*Math.sin((now-f.origin+f.latency)/410))+'%';raf7=requestAnimationFrame(tick)}
- raf7=requestAnimationFrame(tick);
+ raf7=requestAnimationFrame(tick);startPreferredCamera914();
  }catch(e){if(epoch===onlineEpoch91)flash8(e.message)}
  finally{onlineBusy91=false;if(epoch===onlineEpoch91)read7()}
 }
@@ -694,3 +694,32 @@ window.captureOnline91=async function(){
  catch(e){if(epoch===onlineEpoch91){info7('Conquista non riuscita: '+e.message);await refreshOnline91()}}
  finally{onlineBusy91=false;if(epoch===onlineEpoch91)read7();if(!window.ucOnline91.saved()&&window.onlineMode91){main92();$('net92').click()}}
 };
+
+// Camera combat is a presentation layer only; existing GPS and server rules remain authoritative.
+let cameraStream914=null,cameraEpoch914=0,cameraPending914=false;
+function combatMode914(){try{return localStorage.getItem('uc.combat914')==='camera'?'camera':'classic'}catch{return 'classic'}}
+function stopCamera914(){
+ cameraEpoch914++;cameraPending914=false;
+ if(cameraStream914){cameraStream914.getTracks().forEach(t=>t.stop());cameraStream914=null}
+ const video=W7('camera914');video.pause();video.srcObject=null;video.hidden=true;
+ W7('ar914').hidden=true;W7('arena96').classList.remove('camera914');W7('cameraToggle914').textContent='AR';
+}
+async function toggleCamera914(){
+ if(!fight7||!live7)return;
+ if(cameraStream914||cameraPending914){stopCamera914();return}
+ if(!navigator.mediaDevices?.getUserMedia){flash8('Fotocamera non disponibile. Modalità classica attiva.');return}
+ const f=fight7,epoch=++cameraEpoch914;cameraPending914=true;W7('cameraToggle914').textContent='…';
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+  if(epoch!==cameraEpoch914||fight7!==f||!live7||document.hidden){stream.getTracks().forEach(t=>t.stop());return}
+  cameraStream914=stream;const video=W7('camera914');video.srcObject=stream;await video.play();
+  if(epoch!==cameraEpoch914||fight7!==f)return;
+  video.hidden=false;W7('ar914').hidden=false;W7('arena96').classList.add('camera914');W7('cameraToggle914').textContent='2D';
+  W7('ar914').style.setProperty('--enemy914',paint8(owner8(goal7?.sector)));
+  stream.getVideoTracks().forEach(t=>t.addEventListener('ended',()=>{if(cameraStream914===stream)stopCamera914()}));
+ }catch(e){if(epoch===cameraEpoch914){stopCamera914();flash8('Fotocamera non disponibile o permesso negato. Continua in modalità classica.')}}
+ finally{if(epoch===cameraEpoch914)cameraPending914=false}
+}
+function startPreferredCamera914(){if(combatMode914()==='camera')toggleCamera914()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCamera914()});
+window.addEventListener('pagehide',stopCamera914);

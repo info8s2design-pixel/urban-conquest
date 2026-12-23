@@ -74,7 +74,7 @@ function unavailable93(feature){
  show92('detail92');
 }
 function settings93(){
- window.ucOnline91.cancel();settingsGPS92();
+ window.ucOnline91.cancel();settingsGPS92();$('combatMode914').value=combatMode914();
  const inGame=page81>=0;
  $('online93').disabled=inGame&&window.onlineMode91;
  $('offline93').disabled=inGame&&!window.onlineMode91;
@@ -87,6 +87,7 @@ function switch93(net){
  if(onlineBusy91){$('appStatus85').textContent='Attendi la conferma della conquista.';return}
  main92();$(net?'net92':'solo92').click();
 }
+$('combatMode914').onchange=()=>{try{localStorage.setItem('uc.combat914',$('combatMode914').value)}catch{}};
 $('prefs93').onclick=$('gear93').onclick=settings93;
 $('online93').onclick=()=>switch93(true);
 $('offline93').onclick=()=>switch93(false);

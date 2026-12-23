@@ -116,6 +116,7 @@ public class Game extends Activity implements SensorEventListener {
   try{for(int i=0;i<3;i++){int p=Integer.parseInt(x[i]),q=Integer.parseInt(y[i]);if(p!=q)return p>q;}}catch(Exception e){}
   return false;
  }
+ PermissionRequest cameraPending;
  GeolocationPermissions.Callback pending;
  String origin;
  protected void onCreate(Bundle b){
@@ -143,6 +144,16 @@ public class Game extends Activity implements SensorEventListener {
    }
   });
   w.setWebChromeClient(new WebChromeClient(){
+   public void onPermissionRequest(PermissionRequest r){
+    runOnUiThread(()->{
+     if(!SITE.equals(r.getOrigin().toString())&&!(SITE+"/").equals(r.getOrigin().toString())){r.deny();return;}
+     String[] resources=r.getResources();
+     if(resources.length!=1||!PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resources[0])||cameraPending!=null){r.deny();return;}
+     if(checkSelfPermission(permission.CAMERA)==0){r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});return;}
+     cameraPending=r;requestPermissions(new String[]{permission.CAMERA},14);
+    });
+   }
+   public void onPermissionRequestCanceled(PermissionRequest r){if(cameraPending==r)cameraPending=null;}
    public void onGeolocationPermissionsShowPrompt(String o,GeolocationPermissions.Callback cb){
     if(!SITE.equals(o)&&!(SITE+"/").equals(o)){cb.invoke(o,false,false);return;}
     if(checkSelfPermission(permission.ACCESS_FINE_LOCATION)==0){cb.invoke(o,true,false);return;}
@@ -152,12 +163,13 @@ public class Game extends Activity implements SensorEventListener {
  }
  public void onRequestPermissionsResult(int n,String[] p,int[] g){
   super.onRequestPermissionsResult(n,p,g);
+  if(n==14&&cameraPending!=null){PermissionRequest r=cameraPending;cameraPending=null;if(checkSelfPermission(permission.CAMERA)==0)r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});else r.deny();}
   if(n==9&&pending!=null){pending.invoke(origin,checkSelfPermission(permission.ACCESS_FINE_LOCATION)==0,false);pending=null;}
  }
- protected void onPause(){if(sensors!=null)sensors.unregisterListener(this);if(pending==null)w.evaluateJavascript("if(window.suspendGame)suspendGame()",null);w.onPause();super.onPause();}
+ protected void onPause(){if(sensors!=null)sensors.unregisterListener(this);if(pending==null&&cameraPending==null)w.evaluateJavascript("if(window.suspendGame)suspendGame()",null);w.onPause();super.onPause();}
  protected void onResume(){super.onResume();w.onResume();if(compass!=null)sensors.registerListener(this,compass,SensorManager.SENSOR_DELAY_UI);if(!updateChecked){updateChecked=true;checkUpdates(false);}}
  public void onBackPressed(){
   w.evaluateJavascript("(function(){return window.routeBack81 ? routeBack81() : false})()",new ValueCallback<String>(){public void onReceiveValue(String v){if(!"true".equals(v))finish();}});
  }
- protected void onDestroy(){w.destroy();super.onDestroy();}
+ protected void onDestroy(){if(cameraPending!=null){cameraPending.deny();cameraPending=null;}w.destroy();super.onDestroy();}
 }
