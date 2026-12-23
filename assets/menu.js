@@ -170,45 +170,9 @@ function openRankings915(){
 }
 launch93().catch(e=>{console.error(e);launcher92.hidden=false;if(panel92.open)panel92.close()});
 function emblem916(node,global=false){
- const id=global?'net916':node.closest('#clan81')?'local916':'hub916';
- node.className='emblem916';
- node.setAttribute('role','img');node.setAttribute('aria-label',global?'Rete mondiale olografica':'Stemma del clan nel centro di comando');
- let lines='';
- for(let i=0;i<15;i++)lines+='<path d="M320 137L'+(i*75-205)+' 220"/>';
- for(let y of [146,151,159,172,191,217])lines+='<path d="M0 '+y+'H640"/>';
- const metal='url(#'+id+'m)',aura='url(#'+id+'a)';
- node.innerHTML=`<svg viewBox="0 0 640 220" aria-hidden="true">
- <defs>
- <radialGradient id="${id}a"><stop stop-color="currentColor" stop-opacity=".65"/><stop offset="1" stop-color="#081124" stop-opacity="0"/></radialGradient>
- <linearGradient id="${id}m" x2=".8" y2="1"><stop stop-color="#e0fcff"/><stop offset=".23" stop-color="#465b85"/><stop offset=".45" stop-color="#121631"/><stop offset=".71" stop-color="currentColor"/><stop offset="1" stop-color="#273856"/></linearGradient>
- <pattern id="${id}p" width="48" height="28" patternUnits="userSpaceOnUse"><path d="M0 0h8l8 14-8 14H0M16 14h16l8-14h8M32 14l8 14h8" stroke="#90dfff" opacity=".18" fill="none"/></pattern>
- </defs>
- <path fill="#050d20" d="M0 0H640V220H0Z"/><path fill="url(#${id}p)" d="M0 0H640V140H0Z"/>
- <ellipse cx="320" cy="112" rx="320" ry="185" fill="${aura}"/>
- <g stroke="#62eaff" opacity=".28">${lines}</g>
- ${[0,1].map(i=>`<g transform="translate(${i*640} 0) scale(${i?-1:1} 1)">
- <path d="M0 0h95l59 52v85L0 210" fill="#0b1830" stroke="#50648d" stroke-width="3"/>
- <path d="M0 23h80l47 40v50L0 156Z" fill="#09253e" stroke="#32dfff"/>
- <path d="M0 43l95 22m-95 1 95 11M0 115l90-17" stroke="#6bdeff" stroke-width="4" stroke-dasharray="17 6 2 4"/>
- <path d="M102 0l65 53v71l-28 25M15 210l115-52" stroke="currentColor" stroke-width="5" fill="none" class="lit916"/>
- <path d="M180 63h25l23-23h22M179 106h59l24 26" stroke="#52e9ff" fill="none"/><circle cx="181" cy="63" r="4" fill="white"/></g>`).join('')}
- <ellipse cx="320" cy="190" rx="143" ry="21" fill="#070e24" stroke="${metal}" stroke-width="7"/>
- <ellipse cx="320" cy="187" rx="112" ry="14" fill="${aura}" stroke="#62eaff" stroke-width="2" class="lit916"/>
- <g class="float916">${global?`<g transform="rotate(-14 320 100)" stroke="#59e9ff" fill="none">
- <circle cx="320" cy="100" r="83" fill="#101840" stroke-width="3" class="lit916"/>
- <circle cx="320" cy="100" r="82" fill="${aura}"/>
- <g opacity=".6"><ellipse cx="320" cy="100" rx="40" ry="83"/><ellipse cx="320" cy="100" rx="69" ry="83"/>
- <path d="M237 100h166M249 57q71 27 142 0M249 143q71-27 142 0M320 17v166"/></g>
- <path fill="#75fafa" opacity=".85" d="M254 58l27-23 27 7-6 14-14 3-13 22 17 20 18 5 5 12-15 17-11 20-2-29-8-16 5-9-21-19ZM317 83l20-11 13 10 5 19 13 3-19 24-12 15-6-25-16-9ZM316 70l14-26 30 1 26 23-8 11-11-3-7 17-12-23-14-6Z"/>
- <ellipse cx="320" cy="100" rx="124" ry="25" stroke="#db9dff" stroke-width="2"/>
- <path d="M275 81Q300 15 337 84Q367 18 378 78M337 84Q327 138 291 115" stroke="white" stroke-width="2"/>
- ${[[275,81],[337,84],[378,78],[291,115]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="white" class="lit916"/>`).join('')}</g>`:`
- <path d="M320 13l82 29-8 71-22 33-52 33-52-33-22-33-8-71Z" fill="${metal}" stroke="#c2dbff" stroke-width="2"/>
- <path d="M320 25l69 25-8 59-18 28-43 29-43-29-18-28-8-59Z" fill="#090d28" stroke="currentColor" stroke-width="3" class="lit916"/>
- <path d="M320 29v132l-41-27-17-26-8-55Z" fill="#27244e"/>
- <path d="M270 65l50 23 50-23-50 67Z" fill="${metal}" stroke="#80eeff" stroke-width="2"/>
- <path d="M320 43l18 20-18 14-18-14Z" fill="currentColor" stroke="white" class="lit916"/>
- <path d="M284 108l36 32 36-32" stroke="currentColor" stroke-width="5" fill="none" class="lit916"/>`}</g></svg>`;
+ node.className='emblem916'+(global?' ranking917':'');
+ node.setAttribute('role','img');
+ node.setAttribute('aria-label',global?'Terra olografica con collegamenti globali':'Scudo del clan sospeso nel centro di comando');
 }
 emblem916(document.querySelector('#clan81 .clan96'));
 function hub916(box,ranking){
