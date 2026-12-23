@@ -357,7 +357,7 @@ function openProfile923(){
  let busy=false;
  function medal(b,featured=false){
   const node=el('article','','medal923 '+b.rarity+(b.unlocked_at?' unlocked923':' locked923'));
-  const icon=el('div','','medalIcon923');icon.innerHTML=medalGraphic927(b);
+  const icon=el('div','','medalIcon923');const src=window.ucBadgeArt933?.[b.id];if(src){const img=el('img');img.src=src;img.alt='';img.loading='lazy';img.decoding='async';icon.append(img)}else icon.innerHTML=medalGraphic927(b);
   node.append(icon,el('strong',b.label),el('small',rarity[b.rarity]||b.rarity));
   if(!featured){const bar=el('progress');bar.max=b.goal;bar.value=b.unlocked_at?b.goal:Math.min(b.progress,b.goal);node.append(bar,el('small',(b.unlocked_at?'Sbloccato · ':'')+Math.min(b.unlocked_at?b.goal:b.progress,b.goal)+' / '+b.goal+(b.category==='walk'?' km':b.category==='resource'?' Ti':'')))}
   return node
@@ -370,12 +370,12 @@ function openProfile923(){
    status.textContent=unlocked.length+' / '+r.badges.length+' medaglie · '+(r.meters/1000).toLocaleString('it-IT',{maximumFractionDigits:2})+' km';
    body.replaceChildren();
    if(r.new?.length){const notice=el('div','Nuove medaglie sbloccate: '+r.new.length,'badgeNew923');body.append(notice)}
-   const banner=el('div','','badgeBanner927');banner.innerHTML=medalGraphic927({id:'banner',category:'level',rarity:'legendary',goal:100});body.append(banner,el('h3','Medaglie in evidenza'));
+   const banner=el('div','','badgeBanner927');if(window.ucBadgeArt933?.banner){const img=el('img');img.src=window.ucBadgeArt933.banner;img.alt='';banner.append(img)}else banner.innerHTML=medalGraphic927({id:'banner',category:'level',rarity:'legendary',goal:100});body.append(banner,el('h3','Medaglie in evidenza'));
    const display=el('div','','badgeGrid923');
    for(const id of selected){const b=unlocked.find(x=>x.id===id);if(b)display.append(medal(b,true))}
-   if(!selected.size)display.append(el('p','Scegli fino a tre medaglie sbloccate.'));
+   if(!selected.size)display.append(el('p','Scegli fino a tre medaglie sbloccate.','badgeEmpty933'));
    body.append(display);
-   const save=el('button','Salva medaglie in evidenza');save.onclick=()=>load([...selected]);body.append(save);
+   const save=el('button','Salva medaglie in evidenza','badgeSave933');save.onclick=()=>load([...selected]);body.append(save);
    for(const [category,label] of Object.entries(labels)){
     body.append(el('h3',label));const grid=el('div','','badgeGrid923');
     for(const b of r.badges.filter(x=>x.category===category)){
