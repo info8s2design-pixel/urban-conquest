@@ -118,6 +118,7 @@ async function launch93(){
 }
 let progressBusy98=false,progressView98='',progressEpoch98=0;
 function openProgress98(view){
+ if(view==='missions')return openMissions920();
  if(!window.onlineMode91||!window.ucOnline91.profile())return;
  active81(view==='core'?2:1);progressView98=view;const epoch=++progressEpoch98;
  const box=$('detail92');box.replaceChildren();const title=document.createElement('h2');title.textContent=view==='core'?'Nucleo · Online':'Missioni giornaliere · Online';box.append(title);
@@ -276,3 +277,34 @@ function openIntel919(){
 }
 setInterval(pollIntel919,15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollIntel919()});
+
+let missionsView920='daily',missionsEpoch920=0;
+function openMissions920(){
+ if(!window.onlineMode91||!window.ucOnline91.profile()||fight7||onlineBusy91)return;
+ ++progressEpoch98;++rankEpoch915;++intelEpoch919;const epoch=++missionsEpoch920,box=$('detail92');box.replaceChildren();active81(1);
+ const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.textContent=txt;e.className=cls;return e};
+ box.append(el('h2','Mission Intelligence'));
+ const art=el('div','','scene96 battle96');box.append(art);
+ const tabs=el('div','','missionTabs920'),balance=el('p','','balance98'),status=el('p','Sincronizzazione…','rankStatus915'),list=el('div','','progress98');
+ status.setAttribute('role','status');
+ const btns=[];for(const [id,label] of [['daily','Giornaliere'],['weekly','Settimanali'],['clan','Clan']]){const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(missionsView920===id));b.onclick=()=>{missionsView920=id;openMissions920()};btns.push(b);tabs.append(b)}
+ const refresh=el('button','Aggiorna missioni'),core=el('button','Nucleo');refresh.type=core.type='button';core.onclick=()=>openProgress98('core');
+ box.append(tabs,balance,status,list,refresh,core);
+ const valid=()=>epoch===missionsEpoch920&&window.onlineMode91&&panel92.open&&!box.hidden&&list.isConnected;
+ let busy=false;
+ async function load(claim=null){
+ if(busy)return;busy=true;for(const b of [...btns,refresh,core,...list.querySelectorAll('button')])b.disabled=true;
+ status.textContent=claim?'Verifica ricompensa…':'Sincronizzazione…';
+ try{const r=await window.ucOnline91.missions(claim);if(!valid())return;balance.textContent=r.titanium+' Ti · '+r.xp+' XP · LV '+r.level;
+ list.replaceChildren();status.textContent=missionsView920==='daily'?'Rinnovo giornaliero · mezzanotte UTC':'Rinnovo settimanale · lunedì UTC';
+ if(missionsView920==='clan'&&!r.clan)list.append(el('p','Entra in un clan per partecipare alle missioni collaborative.'));
+ else for(const task of r.missions.filter(t=>t.group===missionsView920)){
+ const row=el('article'),title=el('strong',task.label),bar=el('progress'),sub=el('small',Math.min(task.progress,task.goal)+' / '+task.goal+' · '+task.ti+' Ti'+(task.xp?' · '+task.xp+' XP':'')),b=el('button',task.claimed?'Riscattata':!task.eligible?'Contributo personale richiesto':task.progress<task.goal?'In corso':'Riscatta ricompensa');
+ bar.max=task.goal;bar.value=Math.min(task.progress,task.goal);b.type='button';b.disabled=task.claimed||!task.eligible||task.progress<task.goal;b.onclick=()=>load(task.id);
+ row.append(title,sub,bar,b);list.append(row)}
+ if(claim){status.textContent='Ricompensa riscattata';if(window.onlineMode91)read7()}
+ }catch(e){if(valid()){status.textContent='Missioni non disponibili: '+e.message;list.replaceChildren()}}
+ finally{busy=false;for(const b of [...btns,refresh,core])b.disabled=false}
+ }
+ refresh.onclick=()=>load();show92('detail92');load();
+}
