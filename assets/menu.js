@@ -76,6 +76,7 @@ function unavailable93(feature){
  show92('detail92');
 }
 function settings93(){
+ $('sound924').checked=effects924();
  window.ucOnline91.cancel();settingsGPS92();$('combatMode914').value=combatMode914();
  const inGame=page81>=0;
  $('online93').disabled=inGame&&window.onlineMode91;
@@ -386,3 +387,5 @@ function openProfile923(){
  }
  load()
 }
+
+$('sound924').onchange=()=>{try{localStorage.setItem('uc.effects924',$('sound924').checked?'yes':'no')}catch{}if($('sound924').checked)primeAudio924()};
