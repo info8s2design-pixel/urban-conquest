@@ -8,7 +8,7 @@ const cost=i=>corePrices934[d.l[i]],gain=()=>coreGain934(d.l[0]),ammo=()=>coreAm
 function draw(){
  $('wallet').textContent=d.ti+' Ti'
  $('list').innerHTML=['Estrattore','Scudo','Radar'].map((n,i)=>'<article><i>'+['◈','⬡','◎'][i]+'</i><div><strong>'+n+'</strong>　<b>LV '+d.l[i]+'</b><small>'+[gain()+' Ti per vittoria',ammo()+' impulsi per sfida',radius().toLocaleString('it')+'% di raggio di aggancio'][i]+' · '+coreTier934(d.l[i])+'</small><progress max="20" value="'+d.l[i]+'"></progress></div><button aria-label="Potenzia '+n+'" onclick="buy('+i+')" '+(!cost(i)||d.ti<cost(i)?'disabled':'')+'>'+(cost(i)?'↑ '+cost(i)+' Ti':'MAX')+'</button></article>').join('')
- $('storage').textContent='Vittorie '+d.w+' · Locale 0.9.39';save()
+ $('storage').textContent='Vittorie '+d.w+' · Locale 0.9.40';save()
 }
 function buy(i){let c=cost(i);if(playing||!c||d.ti<c)return;d.ti-=c;d.l[i]++;draw();$('note').textContent=['Estrattore','Scudo','Radar'][i]+' al livello '+d.l[i]+'  ·  −'+c+' Ti'}
 function home(msg='Pronto per una nuova battaglia'){
@@ -48,9 +48,10 @@ try{
   }
   base(1,-.77,.16,0x263850);base(.95,-.66,.045,cyan,true);base(.88,-.58,.12,0x1f3145)
   base(.59,-.49,.07,0x658495);base(.51,-.445,.03,cyan,true)
-  const gem=mesh(new THREE.OctahedronGeometry(.46),new THREE.MeshStandardMaterial({color:cyan,emissive:cyan,emissiveIntensity:.39,metalness:.42,roughness:.14,flatShading:true}),.31)
+  const evolution=Math.max(1,Math.min(20,Math.floor(d.l.reduce((a,b)=>a+b,0)/3))),tier=Math.floor(evolution/5);for(let j=0;j<tier;j++){const ring=mesh(new THREE.TorusGeometry(.67+j*.065,.025,6,40),new THREE.MeshBasicMaterial({color:cyan}),-.24+j*.19);ring.rotation.x=Math.PI/2;ring.name='evolutionRing'}
+  const gem=mesh(new THREE.OctahedronGeometry(.46+tier*.025),new THREE.MeshStandardMaterial({color:cyan,emissive:cyan,emissiveIntensity:.39,metalness:.42,roughness:.14,flatShading:true}),.31)
   gem.scale.y=1.42;gem.name='prism'
-  const wire=mesh(new THREE.OctahedronGeometry(.465),new THREE.MeshBasicMaterial({wireframe:true,color:0xffffff}),.31)
+  const wire=mesh(new THREE.OctahedronGeometry(.465+tier*.025),new THREE.MeshBasicMaterial({wireframe:true,color:0xffffff}),.31)
   wire.scale.y=1.42;wire.name='prism'
   for(let n=0;n<4;n++){
    const a=Math.PI*n/2

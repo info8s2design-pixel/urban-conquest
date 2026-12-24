@@ -130,6 +130,7 @@ function renderProgress98(p){
  const box=$('detail92'),view=progressView98,epoch=progressEpoch98;
  box.replaceChildren();const title=document.createElement('h2');title.textContent=view==='core'?'Nucleo · Online':'Missioni giornaliere · Online';box.append(title);
  const art=document.createElement('div');art.className='scene96 '+(view==='core'?'core96':'battle96');box.append(art);
+ if(view==='core')window.ucCore940?.attach(art,p.levels,window.ucOnline91.profile()?.faction);
  const balance=document.createElement('p');balance.className='balance98';balance.textContent=p.titanium+' Ti · '+p.xp+' XP · LV '+p.level;box.append(balance);
  const status=document.createElement('p');status.setAttribute('role','status');
  const list=document.createElement('div');list.className='progress98';box.append(list,status);
