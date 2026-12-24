@@ -163,7 +163,7 @@ function header95(){
  bar.title=xp+' XP'
 }
 function read7(){
- syncSectorPanel931();
+ syncSectorPanel931();renderTactical948();
  if(!goal7?.sector)W7('sectorCode97').textContent='';
  header95()
  sectorDetail94()
@@ -440,7 +440,7 @@ function list8(){
   icon.textContent=base?'▲':'◆';icon.style.color=paint8(owner)
   title.textContent=(p.sector===here82?'Qui · ':'')+sectorName94(p)
   sub.textContent=window.onlineMode91&&!onlineReady91?'In verifica':owner<0?'Nucleo libero':label8(owner)+(base?' · Torre LV '+base.level:' · Nucleo')
-  title.append(sub);distance.textContent=Math.round(p.dist)+' m'+(fix7&&(p.sector===here82||(!window.onlineMode91&&p.dist<=40))?' · Vicino':'');btn.append(icon,title,distance)
+  title.append(sub);const tactical=document.createElement('small');tactical.className='tacticalRadar948';tactical.textContent=radarTactical948(p);if(tactical.textContent)title.append(tactical);distance.textContent=Math.round(p.dist)+' m'+(fix7&&(p.sector===here82||(!window.onlineMode91&&p.dist<=40))?' · Vicino':'');btn.append(icon,title,distance)
   btn.onclick=()=>{active81(0);W7('radar8').hidden=true;pause82();target7(p);atlas7.easeTo({center:p.xy,zoom:Math.max(16.7,atlas7.getZoom())})}
   list.append(btn)
  }
@@ -853,3 +853,54 @@ function cinematicImpact938(hit,won){
 
 // Set the theme before entering the map, including the saved local profile.
 theme95(typeof choice81!=='undefined'&&!locked81()&&Number.isInteger(choice81)?choice81:faction);
+
+ // Read-only tactical estimates. The combat RPC remains authoritative.
+function tacticalData948(p){
+ if(!p?.sector||p.inspect)return null;
+ const online=window.onlineMode91,k=p.sector,t=state8.cells[k],o=owner8(k),profile=online?window.ucOnline91.profile():null;
+ if(online&&(!onlineReady91||!profile||!atlas7||atlas7.getZoom()<10))return {type:'In verifica',color:'#b5c9d6',metrics:[],note:'Attendi la sincronizzazione del settore.'};
+ const lv=Math.max(1,Math.min(10,Number(t?.level)||1)),allied=o===faction,own=allied&&(!online||t?.ownerId===profile?.id),levels=online?window.ucOnline91.progression()?.levels:d.l;
+ const dist=fix7?Math.round(dist7(fix7.xy,p.xy))+' m':'GPS non attivo';
+ const valid=!!fix7&&fresh7()&&(online?key8(fix7.xy)===k:dist7(fix7.xy,p.xy)<=40||key8(fix7.xy)===k);
+ const status=valid?'In portata':!fresh7()?'GPS da verificare':online?'Entra nel settore':'Fuori portata';
+ const metrics=[['Distanza',dist],['Posizione',status]];
+ const base=levels?coreGain934(levels[0]):null;
+ const fmt=n=>n===null?'Da sincronizzare':n+' Ti';
+ let type=allied?'Alleato':o<0?'Neutrale':'Nemico',note=online?'Valori indicativi · Verifica finale del server.':'Valori della partita locale.';
+ if(allied){
+  if(t){metrics.push(['Difesa','LV '+lv],['Rinforzo',!own?'Solo proprietario':lv>=10?'MAX':towerPrice935(lv)+' Ti']);note='Raccolta: 25 Ti al giorno, se disponibile.'}
+  else {metrics.push(['Azione','Costruisci torre'],['Difesa iniziale','LV 1']);note='Presidio alleato · Nessun combattimento.'}
+ }else if(online&&!t){
+  metrics.push(['Azione','Conquista diretta'],['Ricompensa max',fmt(base)]);note='Nessun combattimento · Ricompensa soggetta alla verifica del server.';
+ }else{
+  const need=2+lv,shots=levels?coreAmmo934(levels[1])+lv-1:null;
+  const reward=online?(base===null?null:base+15*(lv-1)):(!t&&!won7[p.key]?base:0);
+  metrics.push(['Difesa',t?'LV '+lv:'Nucleo'],['Colpi a segno',String(need)],['Impulsi',shots===null?'Da sincronizzare':String(shots)],['Ricompensa max',fmt(reward)]);
+  if(levels)metrics.push(['Aggancio',coreRadar934(levels[2]).toLocaleString('it')+'%']);
+  note=online?'Ricompensa massima, non garantita · Una volta al giorno per settore.':'Ricompensa locale prevista · Solo prima conquista valida.';
+ }
+ return {type,color:paint8(o),metrics,note};
+}
+function radarTactical948(p){
+ const x=tacticalData948(p);if(!x)return '';
+ const m=Object.fromEntries(x.metrics);
+ if(m['Colpi a segno'])return m['Colpi a segno']+' centri · '+m['Impulsi']+' impulsi · max '+m['Ricompensa max'];
+ if(m['Rinforzo'])return 'Rinforzo: '+m['Rinforzo'];
+ if(m['Azione'])return m['Azione']+(m['Ricompensa max']?' · max '+m['Ricompensa max']:'');
+ return '';
+}
+var tacticalSignature948='',tacticalLoading948=false,tacticalRetry948=0;
+function renderTactical948(){
+ const box=W7('tactical948');if(!box)return;
+ if(fight7||!goal7?.sector||goal7.inspect){box.hidden=true;tacticalSignature948='';return}
+ const x=tacticalData948(goal7);if(!x){box.hidden=true;return}
+ if(window.onlineMode91&&onlineReady91&&window.ucOnline91.profile()&&!window.ucOnline91.progression()&&!tacticalLoading948&&!onlineBusy91&&Date.now()>tacticalRetry948){
+  tacticalLoading948=true;tacticalRetry948=Date.now()+15000;
+  window.ucOnline91.progressionLoad().then(()=>{if(window.onlineMode91&&live7){renderTactical948();if(!W7('radar8').hidden)list8()}}).catch(()=>{}).finally(()=>{tacticalLoading948=false});
+ }
+ box.hidden=false;const sig=JSON.stringify(x);if(sig===tacticalSignature948)return;tacticalSignature948=sig;
+ W7('tacticalType948').textContent=x.type;W7('tacticalType948').style.color=x.color;
+ const stats=W7('tacticalStats948');stats.replaceChildren();
+ for(const [label,value] of x.metrics){const cell=document.createElement('div'),name=document.createElement('small'),val=document.createElement('strong');cell.className='tacticalMetric948';name.textContent=label;val.textContent=value;cell.append(name,val);stats.append(cell)}
+ W7('tacticalNote948').textContent=x.note;
+}
