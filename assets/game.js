@@ -362,7 +362,7 @@ function grid8(){
 function rebuild8(){
  if(!ready7||!live7)return
  const points=atlas7.getZoom()>=14.6?targets8(atlas7.getCenter().toArray()).slice(0,70):[]
- const sig=points.map(p=>p.key+'~'+owner8(p.sector)+'~'+(state8.cells[p.sector]?.level||0)).sort().join(';')
+ const sig=(atlas7.getZoom()>=16?'detail:':'base:')+points.map(p=>p.key+'~'+owner8(p.sector)+'~'+(state8.cells[p.sector]?.level||0)).sort().join(';')
  if(sig===signature8)return
  signature8=sig;const blocks=[],icons=[]
  for(let p of points){
@@ -373,9 +373,19 @@ function rebuild8(){
   let h=base?12+4*base.level:8
   piece(5.2,0,2,'#192e48');piece(4.5,2,3,col)
   if(base){
+   const lv=Math.max(1,Math.min(10,Number(base.level)||1)),sides=[8,4,5,6][owner]||6,armor=['#36546c','#58343e','#284e43','#41395e'][owner]||'#354861';
+   piece(5.1,3,4,armor,sides);
+   piece(4.7,4,5,col,sides);
    piece(4.2,3,5,'#233348',6);piece(4.35,5,5.8,col,6)
    piece(3.4,5.8,h,'#18273c',6);piece(3.65,h-4,h-3,col,6);for(let j=1;j<=Math.floor((base.level-1)/2);j++)piece(3.9,6+j*5,7+j*5,col,6)
-   piece(4.45+(base.level>=7?.5:0),h,h+1.6,col,6);piece(3.7,h+1.6,h+2.6,'#354861',6)
+   piece(4.45+(lv>=7?.5:0),h,h+1.6,col,sides);
+   const count=owner===1?4:owner===2?3:owner===3?6:4;
+   if(atlas7.getZoom()>=16){
+    for(let j=0;j<count;j++){const a=j*Math.PI*2/count,xy=[p.xy[0]+3.7*Math.sin(a)/111195/Math.max(.05,Math.cos(p.xy[1]*rad7)),p.xy[1]+3.7*Math.cos(a)/111195];blocks.push(feat7('Polygon',[ring7(xy,owner===1?1.15:.65,owner===1?4:5)],{b:height+5,h:height+h-1,t:armor}));}
+   }
+   if(lv>=4)piece(4.8,h+2.7,h+3.1,armor,sides);
+   if(lv>=7)piece(5.3,h+6.6,h+7,col,sides);
+   if(lv===10)piece(5.6,h+9,h+9.4,'#eafcff',sides);piece(3.7,h+1.6,h+2.6,'#354861',6)
    for(let j=0;j<7;j++)piece(2.65-.57*Math.abs(j-3),h+3.4+j,h+4.4+j,j===3?'#efffff':col,5)
   }
   else {piece(.65,3,6,col);for(let n=0;n<7;n++)piece(Math.sqrt(13-(n-3)**2),6+n,7+n,n===3?'#ffffff':col)}
@@ -755,7 +765,7 @@ function updateCombat924(){
 function impactCombat924(hit,won=false){
  towerPulse924=hit?1:-1;
  const impact=W7('impact924');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&impact.animate){impact.style.color=hit?'#8fffff':'#ff793d';impact.animate([{opacity:.95,transform:'translate(-50%,-50%) scale(.25)'},{opacity:0,transform:'translate(-50%,-50%) scale(2.4)'}],{duration:380})}
- if(effects924()){try{navigator.vibrate?.(won?[55,45,95]:hit?45:15)}catch{}try{if(audio924?.state==='running'){const t=audio924.currentTime,o=audio924.createOscillator(),v=audio924.createGain();o.type=hit?'triangle':'sine';o.frequency.setValueAtTime(won?760:hit?430:180,t);o.frequency.exponentialRampToValueAtTime(won?1100:hit?170:85,t+.16);v.gain.setValueAtTime(.055,t);v.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(v);v.connect(audio924.destination);o.start(t);o.stop(t+.21)}}catch{}}
+ if(window.ucSound936?.vibration()){try{navigator.vibrate?.(won?[55,45,95]:hit?45:15)}catch{}}if(effects924()){try{if(audio924?.state==='running'){const t=audio924.currentTime,o=audio924.createOscillator(),v=audio924.createGain();o.type=hit?'triangle':'sine';o.frequency.setValueAtTime(won?760:hit?430:180,t);o.frequency.exponentialRampToValueAtTime(won?1100:hit?170:85,t+.16);v.gain.setValueAtTime(.0001+.055*(window.ucSound936?.effectVolume()??1),t);v.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(v);v.connect(audio924.destination);o.start(t);o.stop(t+.21)}}catch{}}
 }
 function stopTower924(){
  cancelAnimationFrame(towerFrame924);towerFrame924=0;
@@ -771,10 +781,15 @@ function startTower924(){
  function mesh(geo,mat,x,y,z){const obj=new T.Mesh(geo,mat);obj.position.set(x,y,z);group.add(obj);return obj}
  mesh(new T.CylinderGeometry(1.3,1.65,.3,6),metal,0,.15,0);mesh(new T.CylinderGeometry(1.22,1.4,.09,6),glow,0,.34,0);mesh(new T.CylinderGeometry(.56,.92,2.6,6),metal,0,1.68,0);mesh(new T.CylinderGeometry(.65,.85,.14,6),trim,0,1,0);mesh(new T.CylinderGeometry(.62,.67,.12,6),glow,0,2.82,0);
  for(let i=0;i<6;i++){const a=i*Math.PI/3;const fin=mesh(new T.BoxGeometry(.14,1.9,.18),trim,Math.cos(a)*.7,1.55,Math.sin(a)*.7);fin.rotation.y=-a;mesh(new T.BoxGeometry(.065,1.45,.075),glow,Math.cos(a)*.8,1.55,Math.sin(a)*.8)}
- const core=mesh(new T.OctahedronGeometry(.65),glow,0,3.65,0);core.scale.y=1.35;
+ const lv=Math.max(1,Math.min(10,Number(state8.cells[goal7?.sector]?.level)||1)),armor=mesh(new T.CylinderGeometry(1.02,1.26,.23,enemy===1?4:6),trim,0,.68,0);
+ for(let j=0;j<Math.floor((lv-1)/2);j++){const tier=mesh(new T.CylinderGeometry(.76,.88,.11,enemy===1?4:6),glow,0,1.05+j*.36,0);}
+ const core=mesh(new T.OctahedronGeometry(.65+lv*.018),glow,0,3.65,0);core.scale.y=1.35;
  const ring=mesh(new T.TorusGeometry(1.05,.035,8,48),glow,0,3.55,0);ring.rotation.x=Math.PI/2;
  const ring2=mesh(new T.TorusGeometry(1.25,.025,8,48),glow,0,.48,0);ring2.rotation.x=Math.PI/2;
  if(enemy===1){mesh(new T.ConeGeometry(.3,.9,4),trim,0,4.7,0)}else if(enemy===2){for(let i=0;i<3;i++){const a=i*2*Math.PI/3;mesh(new T.ConeGeometry(.18,.7,5),glow,Math.cos(a)*.8,3.05,Math.sin(a)*.8)}}else if(enemy===3){ring.rotation.x=Math.PI/3}else if(enemy===0){mesh(new T.BoxGeometry(.9,.1,.9),trim,0,3,0)}
+ if(lv>=4){for(let j=0;j<4;j++){const a=j*Math.PI/2;mesh(new T.CylinderGeometry(.09,.16,.85,5),trim,Math.cos(a)*1.02,.92,Math.sin(a)*1.02)}}
+ if(lv>=7){const halo=mesh(new T.TorusGeometry(1.24,.045,6,36),glow,0,2.95,0);halo.rotation.x=Math.PI/2;}
+ if(lv===10){const crown=mesh(new T.TorusGeometry(.92,.065,6,36),glow,0,4.35,0);crown.rotation.x=Math.PI/2;}
  host.append(renderer.domElement);host.classList.add('webgl924');tower924={renderer,scene,host};towerPulse924=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=0;
  function frame(t){if(!tower924||tower924.renderer!==renderer||!cameraStream914||!fight7||document.hidden){stopTower924();return}towerFrame924=requestAnimationFrame(frame);if(t-last<33)return;last=t;const pulse=Math.abs(towerPulse924);if(!reduced){group.rotation.y=t*.00045;core.rotation.y=t*.0015;core.position.y=3.65+Math.sin(t*.002)*.07;group.scale.setScalar(1-pulse*.035)}glow.emissiveIntensity=.75+pulse*2;towerPulse924*=.83;renderer.render(scene,camera)}
