@@ -1,4 +1,4 @@
-const W7=id=>document.getElementById(id),cities7={Roma:[12.49223,41.89021],Milano:[9.19,45.4642],'New York':[-73.9857,40.7484],Tokyo:[139.7671,35.6812],Sydney:[151.21,-33.87]}
+const W7=id=>document.getElementById(id)
 let atlas7=null,watch7=null,fix7=null,track7=true,goal7=null,turn7=0,gridOn7=true,live7=false,ready7=false,armed7=false,fight7=null,stamp7=0,raf7=0,serial7=0,won7={}
 try{won7=JSON.parse(localStorage.getItem('uc.win7'))||{}}catch{}
 const rad7=Math.PI/180,dist7=(a,b)=>6371008.8*2*Math.asin(Math.min(1,Math.sqrt(Math.sin((b[1]-a[1])*rad7/2)**2+Math.cos(a[1]*rad7)*Math.cos(b[1]*rad7)*Math.sin((b[0]-a[0])*rad7/2)**2)))
@@ -69,11 +69,14 @@ function pin7(){
  source7('selected97',goal7?.sector&&gridOn7?[feat7('Polygon',[hex97(goal7.sector)])]:[])
  locate7()
 }
+function hideGPSStartup9461(){W7('gpsStartup9461').hidden=true}
+function showGPSStartup9461(){W7('gpsStartupStatus9461').textContent='Ricerca del segnale satellitare…';W7('gpsStartup9461').hidden=false}
+function cancelGPSStartup9461(){if(watch7!==null)stop7();hideGPSStartup9461();if(atlas7&&!fix7)atlas7.jumpTo({center:[0,20],zoom:2,pitch:0,bearing:0});remember81();info7('Esplora la mappa · Attiva GPS per giocare.')}
 function enter7(){
  theme95();change6(0);live7=true;P6.hidden=true;W7('world').hidden=false
  read7();if(atlas7){atlas7.resize();rebuild8();return}
  try{
- atlas7=new maplibregl.Map({container:'atlas',style:style7(),center:cities7.Roma,zoom:16.5,minZoom:2,maxZoom:20,pitch:52,bearing:-18,attributionControl:false,renderWorldCopies:true,fadeDuration:0})
+ atlas7=new maplibregl.Map({container:'atlas',style:style7(),center:[0,20],zoom:2,minZoom:2,maxZoom:20,pitch:0,bearing:0,attributionControl:false,renderWorldCopies:true,fadeDuration:0})
  atlas7.on('load',setup7);atlas7.on('idle',check7);atlas7.on('move',locate7)
  atlas7.on('dragstart',()=>{clearTimeout(timer82);track7=false})
  atlas7.on('dragend',pause82)
@@ -176,7 +179,8 @@ function read7(){
 
 function gps7(){
  if(watch7!==null){stop7();return}
- if(!navigator.geolocation||!isSecureContext){info7('Per il GPS usa l’APK o apri il gioco via HTTPS.');return}
+ if(!navigator.geolocation||!isSecureContext||!atlas7){hideGPSStartup9461();info7('Per il GPS usa l’APK o apri il gioco via HTTPS con mappa disponibile.');return}
+ if(!fix7&&!fight7)showGPSStartup9461();
  let token=++serial7;track7=true;manual83=false;W7('gpsText95').textContent='Ferma GPS';info7('Consenti la posizione precisa. Muovere la mappa non sposta il giocatore.')
  let accept=p=>{
   if(token!==serial7||!live7||document.hidden)return
@@ -187,14 +191,14 @@ function gps7(){
   let first=!fix7;window.lastMotion7=fix7&&dist7(fix7.xy,[c.longitude,c.latitude])>Math.max(1.7,c.accuracy*.33)?performance.now():0
   if(fix7&&window.lastMotion7){let dy=c.latitude-fix7.xy[1],dx=(c.longitude-fix7.xy[0])*Math.cos(c.latitude*rad7);window.walkAngle8=Math.atan2(dx,-dy)+atlas7.getBearing()*rad7}
   fix7={xy:[c.longitude,c.latitude],acc:c.accuracy,t:p.timestamp,speed:c.speed};trackWalk922(fix7)
-  if(first){W7('avatar7').hidden=false;W7('avatar7').appendChild(V.querySelector('canvas')||document.createElement('span'));if(window.rigMode7)window.rigMode7(true);if(track7)atlas7.jumpTo({center:fix7.xy,zoom:17.25,bearing:0})
+  if(first){W7('avatar7').hidden=false;W7('avatar7').appendChild(V.querySelector('canvas')||document.createElement('span'));if(window.rigMode7)window.rigMode7(true);if(track7)atlas7.jumpTo({center:fix7.xy,zoom:17.25,pitch:52,bearing:0});hideGPSStartup9461()
    info7(window.onlineMode91?'Entra in un settore neutrale per conquistarlo.':'Gioca nel tuo settore o entro 40 m dal nucleo.')}
   else if(track7&&c.accuracy<=40&&dist7(atlas7.getCenter().toArray(),fix7.xy)>Math.max(3,Math.min(10,c.accuracy*.25)))atlas7.easeTo({center:fix7.xy,duration:380})
   if(!fight7&&(!goal7||goal7.inspect||(!manual83&&goal7.sector!==key8(fix7.xy)))) nearby83();
   if(ready7&&!W7('radar8').hidden)list8();
  pin7();read7()
  }
- const retry=e=>{if(token!==serial7)return;if(e.code!==1){info7('Segnale GPS debole. Riprovo automaticamente…');return}
+ const retry=e=>{if(token!==serial7)return;if(e.code!==1){if(!W7('gpsStartup9461').hidden)W7('gpsStartupStatus9461').textContent='Segnale debole · Nuovo tentativo in corso. Puoi esplorare senza GPS.';info7('Segnale GPS debole. Riprovo automaticamente…');return}
  stop7();remember81();info7(e.code===1?'Posizione negata. Consenti il GPS preciso nelle impostazioni.':'Posizione non disponibile. Riprova all’aperto.')}
  const opts={enableHighAccuracy:true,maximumAge:0,timeout:18000}
  watch7=navigator.geolocation.watchPosition(accept,retry,opts)
@@ -202,7 +206,7 @@ function gps7(){
  read7()
 }
 function stop7(){
- W7('radar8').hidden=true;if(auto8)north8();
+ hideGPSStartup9461();W7('radar8').hidden=true;if(auto8)north8();
  clearTimeout(timer82);clearInterval(window.refreshGPS7);serial7++;if(watch7!==null)navigator.geolocation.clearWatch(watch7);watch7=null;fix7=null;goal7=null;manual83=false;end7('GPS disattivato.');W7('mission7').textContent='Esplora la mappa'
  let v=W7('avatar7').querySelector('canvas');if(v)V.append(v);if(window.rigMode7)window.rigMode7(false);W7('avatar7').hidden=true
  W7('gpsText95').textContent='Attiva GPS';pin7();read7()
@@ -635,7 +639,7 @@ window.closeOnline91=function(){
 };
 let syncAgain93=false;
 async function refreshOnline91(){
- if(!window.onlineMode91||!live7||!atlas7||document.hidden)return;
+ if(!window.onlineMode91||!live7||!atlas7||document.hidden||!W7('gpsStartup9461').hidden||atlas7.getZoom()<10)return;
  if(onlineSync91){syncAgain93=true;return}
  const epoch=onlineEpoch91;onlineSync91=true;
  try{
