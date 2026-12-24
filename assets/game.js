@@ -160,7 +160,7 @@ function header95(){
  const bar=W7('level95')
  bar.firstChild.textContent='LV '+level
  bar.querySelector('b').style.width=(online?(xp%1000)/10:(xp%300)/3)+'%'
- bar.title=xp+' XP'
+ bar.title=xp+' XP';if(typeof syncAgentRank953==='function')syncAgentRank953(level,faction,online?p?.id:'local')
 }
 function read7(){
  syncSectorPanel931();renderTactical948();

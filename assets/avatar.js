@@ -8,7 +8,7 @@ el6('alias6').oninput=e=>{profile6.alias=e.target.value.trim()||'Agente';save6()
 el6('alias6').onblur=e=>e.target.value=profile6.alias
 function stats6(){
  let xp=d.w*100,lv=Math.floor(xp/300)+1
- el6('rank6').textContent='LV '+lv+'   ·   '+['Recluta','Caporale','Sergente','Tenente','Capitano','Comandante'][Math.min(5,Math.floor((lv-1)/2))]
+ el6('rank6').textContent='LV '+lv+'   ·   '+(typeof agentRank953==='function'?agentRank953(lv)[1]:['Recluta','Caporale','Sergente','Tenente','Capitano','Comandante'][Math.min(5,Math.floor((lv-1)/2))])
  el6('xp6').textContent=xp+' XP';el6('progress6').style.width=xp%300/3+'%'
  el6('wins6').textContent=d.w;el6('ti6').textContent=d.ti;el6('visits6').textContent=profile6.visited.length;if(typeof renderEvolution953==='function')renderEvolution953(el6('agentEvolution953'))
 }
