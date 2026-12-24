@@ -231,13 +231,13 @@ function reward96(text){
  }
  rewardTimer96=setTimeout(()=>panel.hidden=true,2600)
 }
-function end7(msg){stopCamera914();W7('hit7').disabled=false;W7('arena96').hidden=true;W7('world').classList.remove('fight96');if(fight7)active81(0);fight7=null;cancelAnimationFrame(raf7);W7('gpsgame').hidden=true;W7('scan7').style.display='flex';info7(msg);read7()}
+function end7(msg){if(fight7&&!fight7.online){const kind=msg.startsWith('Tentativi finiti')?'defeat':msg.startsWith('Settore conquistato')?null:'interrupted';if(kind)recordBattle952(kind,goal7?.sector,msg,0,0);}stopCamera914();W7('hit7').disabled=false;W7('arena96').hidden=true;W7('world').classList.remove('fight96');if(fight7)active81(0);fight7=null;cancelAnimationFrame(raf7);W7('gpsgame').hidden=true;W7('scan7').style.display='flex';info7(msg);read7()}
 function play7(){
  if(window.onlineMode91){onlineAction913();return;}
  if(!allowed7()||fight7)return
  let tower=state8.cells[goal7.sector]
  if(tower&&tower.owner===faction)return strong8()
- if(goal7.sector&&owner8(goal7.sector)===faction){state8.cells[goal7.sector]={xy:goal7.xy,name:goal7.name,owner:faction,level:1};record83('capture',goal7.sector);store8();signature8='';gridState8='';grid8();rebuild8();read7();info7('Presidio alleato · Torre LV 1 costruita');return}
+ if(goal7.sector&&owner8(goal7.sector)===faction){state8.cells[goal7.sector]={xy:goal7.xy,name:goal7.name,owner:faction,level:1};record83('capture',goal7.sector);recordBattle952('capture',goal7.sector,'Presidio alleato costruito',0,0);store8();signature8='';gridState8='';grid8();rebuild8();read7();info7('Presidio alleato · Torre LV 1 costruita');return}
  let needed=2+(tower?.level||1)
  let rail=W7('rail7').querySelector('i');rail.style.left=(50-radius())+'%';rail.style.width=(2*radius())+'%'
  W7('arena96').hidden=false;W7('world').classList.add('fight96');W7('reward96').hidden=true;active81(1);fight7={n:ammo()+needed-3,h:0,x:0,needed};W7('gpsgame').hidden=false;W7('scan7').style.display='none';W7('hit7').textContent='Fuoco · '+fight7.n;info7('Colpisci '+needed+' volte quando la linea è nella fascia azzurra.');read7()
@@ -420,7 +420,7 @@ function collect8(){
  let now=day8(),k=goal7.sector
  if(state8.day!==now){state8.day=now;state8.collected={}}
  if(state8.collected[k])return
- state8.collected[k]=1;record83("resource",k);d.ti+=25;save();store8();read7();flash8('Raccolti 25 Ti · Un prelievo per settore al giorno')
+ state8.collected[k]=1;recordBattle952('resource',k,'Titanio raccolto',25,0);record83("resource",k);d.ti+=25;save();store8();read7();flash8('Raccolti 25 Ti · Un prelievo per settore al giorno')
 }
 function radar8(){
  if(typeof alignPanels12==='function')alignPanels12();
@@ -470,7 +470,7 @@ function win8(){
  if(c&&c.owner===faction)return end7('Torre già alleata')
  const first=!c&&!won7[p.key]
  state8.cells[k]={xy:p.xy,name:p.name,owner:faction,level:1}
- record83("capture",k);won7[p.key]=faction+1
+ record83("capture",k);recordBattle952(c?'victory':'capture',k,'Settore conquistato',first?gain():0,first?100:0);won7[p.key]=faction+1
  if(first){d.w++;d.ti+=gain();save()}
  store8();try{localStorage.setItem('uc.win7',JSON.stringify(won7))}catch{}
  signature8='';gridState8='';grid8();rebuild8()
@@ -479,7 +479,7 @@ function win8(){
 function strong8(){
  let c=state8.cells[goal7.sector],cost=towerPrice935(c.level)
  if(!allowed7()||c.owner!==faction||c.level>=10||cost>d.ti)return
- d.ti-=cost;c.level++;record83("upgrade",goal7.sector+":"+c.level);save();store8();rebuild8();read7();info7('Difesa LV '+c.level+' · Per espugnarla servono '+(2+c.level)+' centri')
+ d.ti-=cost;c.level++;recordBattle952('upgrade',goal7.sector,'Difesa LV '+c.level,-cost,0);record83("upgrade",goal7.sector+":"+c.level);save();store8();rebuild8();read7();info7('Difesa LV '+c.level+' · Per espugnarla servono '+(2+c.level)+' centri')
 }
 window.heading8=value=>{
  if(!Number.isFinite(value)||!live7)return
@@ -932,3 +932,7 @@ setInterval(()=>{
  const t=(performance.now()%2800)/2800,points=mapLinks950.slice(0,q==='high'?32:14).map((f,i)=>{const a=f.geometry.coordinates[0],b=f.geometry.coordinates[1],u=(t+i*.13)%1;return feat7('Point',[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u],{t:f.properties.t})});
  source7('energyPulse950',points);pulseVisible950=true;
 },180);
+
+// Local operation history, independent of online server events.
+function localBattle952(){try{const a=JSON.parse(localStorage.getItem('uc.battle952')||'[]');return Array.isArray(a)?a:[]}catch{return []}}
+function recordBattle952(kind,sector,detail,ti,xp){try{const rows=localBattle952();rows.unshift({kind,sector:String(sector||''),detail,ti,xp,created_at:new Date().toISOString()});localStorage.setItem('uc.battle952',JSON.stringify(rows.slice(0,200)))}catch{}}

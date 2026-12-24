@@ -536,3 +536,18 @@ function syncPanelTitle941(){
  if(heading)heading.classList.add('duplicateTitle941');
 }
 new MutationObserver(syncPanelTitle941).observe($('detail92'),{childList:true,subtree:true,characterData:true});
+
+// Battle History: server-confirmed online events, separate local log.
+function openBattle952(){
+ if(fight7||onlineBusy91)return;
+ const online=!!window.onlineMode91,uid=window.ucOnline91.profile()?.id,box=$('detail92');if(online&&!uid)return;
+ ++intelEpoch919;++rankEpoch915;++progressEpoch98;box.replaceChildren();active81(0);$('radar8').hidden=true;
+ const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.textContent=txt;e.className=cls;return e};
+ const names={capture:'Conquista',victory:'Vittoria',defeat:'Sconfitta',lost:'Territorio perso',attack:'Attacco ricevuto',battle:'Attacco avviato',defended:'Difesa riuscita',upgrade:'Rinforzo',resource:'Raccolta',interrupted:'Interruzione'};
+ const title=el('h2','Battle History'),status=el('p','','rankStatus915'),summary=el('div','','battleSummary952'),controls=el('div','','rankTabs915'),select=el('select'),refresh=el('button','Aggiorna'),list=el('div','','intelList919');
+ select.setAttribute('aria-label','Filtra operazioni');for(const [v,t] of [['all','Tutte le operazioni'],...Object.entries(names)]){const o=el('option',t);o.value=v;select.append(o)}controls.append(select,refresh);box.append(title,status,summary,controls,list);show92('detail92');
+ let rows=[],busy=false;const valid=()=>list.isConnected&&panel92.open&&!box.hidden&&online===!!window.onlineMode91&&(!online||window.ucOnline91.profile()?.id===uid);
+ function render(){if(!valid())return;summary.replaceChildren();for(const [label,k] of [['Vittorie','victory'],['Conquiste','capture'],['Sconfitte','defeat'],['Difese','defended']]){const cell=el('div');cell.append(el('strong',String(rows.filter(r=>r.kind===k).length)),el('small',label));summary.append(cell)}list.replaceChildren();const filtered=rows.filter(r=>select.value==='all'||r.kind===select.value);for(const r of filtered){const row=el('article','','intelRow919');row.dataset.kind=r.kind;row.append(el('small',names[r.kind]),el('strong',r.detail),el('small',new Date(r.created_at).toLocaleString('it-IT')));if(r.sector)row.append(el('small','Settore: '+r.sector));if(Number.isFinite(r.ti)&&Number.isFinite(r.xp))row.append(el('small',(r.ti>0?'+':'')+r.ti+' Ti · +'+r.xp+' XP'));list.append(row)}if(!filtered.length)list.append(el('p','Nessuna operazione per questo filtro.'))}
+ async function load(){if(busy)return;busy=true;refresh.disabled=true;status.textContent='Caricamento…';try{const r=online?(await window.ucOnline91.intelligence()).events:localBattle952();if(!valid())return;rows=r.filter(e=>Object.prototype.hasOwnProperty.call(names,e.kind));status.textContent=online?'Online · Operazioni negli ultimi 50 eventi server · Ricompense non disponibili nel registro':'Offline · Ultime 200 operazioni locali';render()}catch(e){if(valid())status.textContent='Registro non disponibile: '+e.message}finally{busy=false;refresh.disabled=false}}
+ select.onchange=render;refresh.onclick=load;load();
+}
