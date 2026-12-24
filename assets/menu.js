@@ -24,6 +24,7 @@ function show92(id){
  for(const name of panes92)$(name).hidden=name!==id&&name!=='appSettings85';
  $('settingsNav99').hidden=id!=='settings92';$('home92').hidden=page81===-1;$('resume99').hidden=page81===-1;$('prefs93').hidden=id==='settings92';
  $('back92').textContent='×';$('back92').setAttribute('aria-label','Chiudi pannello');
+ panel92.dataset.pane941=id;syncPanelTitle941();
  const wasOpen=panel92.open;const sheet=page81>=0&&live7;alignPanels12();panel92.classList.toggle('sheet100',sheet);if(!panel92.open){if(sheet)panel92.show();else panel92.showModal();}
  panel92.scrollTop=0;$('back92').focus({preventScroll:true});animate932(wasOpen?$(id):panel92);
 }
@@ -520,3 +521,17 @@ function renderStoryArt928(host,index){
  const source=getComputedStyle(document.documentElement).getPropertyValue(specs[index][0]).trim();
  const match=source.match(/^url\(["']?(.*?)["']?\)$/);if(match)img.src=match[1];else fail();
 }
+
+// Mobile title tracks the active pane, including asynchronous re-renders.
+function syncPanelTitle941(){
+ const id=panel92.dataset.pane941;if(!id)return;
+ const pane=$(id),title=$('panelTitle941');if(!pane||!title)return;
+ const first=pane.firstElementChild,heading=first?.matches('h2,h3')?first:null;
+ const hub=pane.querySelector('.hub916'),clan=hub?.querySelector('[aria-pressed="true"]');
+ let label=id==='settings92'?'Impostazioni':id==='online90'?'Account online':clan?(clan.textContent.trim()||'Clan'):heading?.textContent.trim()||({2:'Nucleo',3:'Clan',4:'Profilo agente'}[page81]||'Urban Conquest');
+ if(title.textContent!==label)title.textContent=label;
+ // Only suppress the leading duplicate, never the headings of subsections.
+ for(const el of pane.querySelectorAll('.duplicateTitle941'))if(el!==heading)el.classList.remove('duplicateTitle941');
+ if(heading)heading.classList.add('duplicateTitle941');
+}
+new MutationObserver(syncPanelTitle941).observe($('detail92'),{childList:true,subtree:true,characterData:true});
