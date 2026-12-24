@@ -756,14 +756,17 @@ document.addEventListener('pointerdown',primeAudio924,{passive:true});
 function setupCombat924(){
  const enemy=owner8(goal7?.sector),arena=W7('arena96');
  arena.style.setProperty('--enemy924',paint8(enemy));W7('enemyName924').textContent=(enemy>=0?teams[enemy]:'NEUTRALE')+' · Torre LV '+(state8.cells[goal7?.sector]?.level||1);
+ W7('combatFeedback938').textContent='BERSAGLIO AGGANCIATO';
  updateCombat924();
 }
 function updateCombat924(){
  if(!fight7)return;
  const left=Math.max(0,fight7.needed-fight7.h),bar=W7('hp924');bar.max=fight7.needed;bar.value=left;W7('hpText924').textContent='Resistenza '+Math.ceil(left/fight7.needed*100)+'% · '+fight7.n+' impulsi';
+ const marks=W7('combatHits938');if(marks.children.length!==fight7.needed){marks.replaceChildren();for(let i=0;i<fight7.needed;i++)marks.append(document.createElement('b'));}Array.from(marks.children).forEach((el,i)=>el.classList.toggle('done938',i<fight7.h));
 }
 function impactCombat924(hit,won=false){
  towerPulse924=hit?1:-1;
+ cinematicImpact938(hit,won);
  const impact=W7('impact924');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&impact.animate){impact.style.color=hit?'#8fffff':'#ff793d';impact.animate([{opacity:.95,transform:'translate(-50%,-50%) scale(.25)'},{opacity:0,transform:'translate(-50%,-50%) scale(2.4)'}],{duration:380})}
  if(window.ucSound936?.vibration()){try{navigator.vibrate?.(won?[55,45,95]:hit?45:15)}catch{}}if(effects924()){try{if(audio924?.state==='running'){const t=audio924.currentTime,o=audio924.createOscillator(),v=audio924.createGain();o.type=hit?'triangle':'sine';o.frequency.setValueAtTime(won?760:hit?430:180,t);o.frequency.exponentialRampToValueAtTime(won?1100:hit?170:85,t+.16);v.gain.setValueAtTime(.0001+.055*(window.ucSound936?.effectVolume()??1),t);v.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(v);v.connect(audio924.destination);o.start(t);o.stop(t+.21)}}catch{}}
 }
@@ -791,8 +794,8 @@ function startTower924(){
  if(lv>=7){const halo=mesh(new T.TorusGeometry(1.24,.045,6,36),glow,0,2.95,0);halo.rotation.x=Math.PI/2;}
  if(lv===10){const crown=mesh(new T.TorusGeometry(.92,.065,6,36),glow,0,4.35,0);crown.rotation.x=Math.PI/2;}
  host.append(renderer.domElement);host.classList.add('webgl924');tower924={renderer,scene,host};towerPulse924=0;
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=0;
- function frame(t){if(!tower924||tower924.renderer!==renderer||!cameraStream914||!fight7||document.hidden){stopTower924();return}towerFrame924=requestAnimationFrame(frame);if(t-last<33)return;last=t;const pulse=Math.abs(towerPulse924);if(!reduced){group.rotation.y=t*.00045;core.rotation.y=t*.0015;core.position.y=3.65+Math.sin(t*.002)*.07;group.scale.setScalar(1-pulse*.035)}glow.emissiveIntensity=.75+pulse*2;towerPulse924*=.83;renderer.render(scene,camera)}
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=0;const energyMat=new T.MeshBasicMaterial({color,transparent:true,opacity:.24,depthWrite:false});const shield=mesh(new T.TorusGeometry(1.45,.025,6,40),energyMat,0,2.25,0);shield.rotation.x=Math.PI/2;
+ function frame(t){if(!tower924||tower924.renderer!==renderer||!cameraStream914||!fight7||document.hidden){stopTower924();return}towerFrame924=requestAnimationFrame(frame);if(t-last<33)return;last=t;const pulse=Math.abs(towerPulse924);if(!reduced){group.rotation.y=t*.00045;core.rotation.y=t*.0015;core.position.y=3.65+Math.sin(t*.002)*.07;group.scale.setScalar(1-pulse*.035)}const health=fight7?Math.max(0,1-fight7.h/fight7.needed):1;energyMat.opacity=.12+.18*health+(reduced?0:pulse*.28);if(!reduced){shield.rotation.y=Math.sin(t*.001)*.35;shield.scale.setScalar(1+(1-health)*.15+pulse*.12);}glow.emissiveIntensity=.65+health*.35+(reduced?0:pulse*2);towerPulse924*=.83;renderer.render(scene,camera)}
  towerFrame924=requestAnimationFrame(frame);
  }catch(e){if(scene)scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()});renderer?.dispose();host.classList.remove('webgl924');renderer?.domElement.remove();tower924=null}
 }
@@ -828,3 +831,17 @@ function animate932(node,kind='pane',delta=0){
  const radar=W7('radar8');
  if(radar)new MutationObserver(()=>{if(!radar.hidden)animate932(radar)}).observe(radar,{attributes:true,attributeFilter:['hidden']});
 })();
+
+// Cosmetic-only combat effects; no impact on timing, rewards or server state.
+function cinematicImpact938(hit,won){
+ const fx=W7('combatFx938'),feedback=W7('combatFeedback938');
+ feedback.textContent=won?'TORRE ESPUGNATA':hit?'COLPO A SEGNO':'IMPULSO MANCATO';
+ feedback.style.color=hit?'#8fffff':'#ffb086';
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!fx.animate)return;
+ fx.style.setProperty('--impact938',hit?'#8fffff':'#ff915f');
+ const ring=fx.querySelector('.combatRing938'),beam=fx.querySelector('.combatBeam938'),particles=fx.querySelector('.combatParticles938');
+ for(const el of [ring,beam,particles])el.getAnimations?.().forEach(a=>a.cancel());
+ ring.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:.85},{transform:'translate(-50%,-50%) scale(2.2)',opacity:0}],{duration:420,easing:'ease-out'});
+ beam.animate([{transform:'rotate(-28deg) scaleY(.1)',opacity:.85},{transform:'rotate(-28deg) scaleY(1)',opacity:0}],{duration:200,easing:'ease-out'});
+ particles.replaceChildren();for(let i=0;i<(hit?12:5);i++){const el=document.createElement('b'),a=i*2*Math.PI/(hit?12:5),r=45+(i%3)*16;particles.append(el);el.animate([{transform:'translate(0,0)',opacity:.85},{transform:'translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r+'px)',opacity:0}],{duration:360+(i%3)*45,easing:'ease-out'});}
+}
