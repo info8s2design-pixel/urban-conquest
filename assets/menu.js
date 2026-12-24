@@ -168,7 +168,7 @@ function openRankings915(){
  const reload=el('button','Aggiorna classifiche','rankReload915');reload.type='button';reload.onclick=openRankings915;box.append(reload);
  const valid=()=>epoch===rankEpoch915&&window.onlineMode91&&panel92.open&&!box.hidden&&page81===3&&content.isConnected;
  const fmt=n=>Number(n||0).toLocaleString('it-IT');
- function agent(a){const row=el('article',undefined,'rankRow915'+(a.is_me?' rankMe915':''));row.style.setProperty('--rankColor',colors[a.faction]||'#b9d1df');const pos=el('strong','#'+fmt(a.position),'rankPos915');const who=el('div',undefined,'rankWho915');who.append(el('strong',safe916(a.agent_name)+(a.is_me?' · Tu':'')),el('small',(teams[a.faction]||'—')+' · LV '+fmt(a.level)+' · '+agentRank953(a.level)[1]));const score=el('div',undefined,'rankScore915');score.append(el('strong',fmt(rankSort915==='xp'?a.xp:a.towers)+(rankSort915==='xp'?' XP':' torri')),el('small',fmt(rankSort915==='xp'?a.towers:a.xp)+(rankSort915==='xp'?' torri':' XP')));row.append(pos,who,score);return row}
+ function agent(a){const row=el('article',undefined,'rankRow915'+(a.is_me?' rankMe915':''));row.style.setProperty('--rankColor',colors[a.faction]||'#b9d1df');const pos=el('strong','#'+fmt(a.position),'rankPos915');const who=el('div',undefined,'rankWho915');who.append(rankBadge953(agentRank953(a.level),a.faction,true));who.append(el('strong',safe916(a.agent_name)+(a.is_me?' · Tu':'')),el('small',(teams[a.faction]||'—')+' · LV '+fmt(a.level)+' · '+agentRank953(a.level)[1]));const score=el('div',undefined,'rankScore915');score.append(el('strong',fmt(rankSort915==='xp'?a.xp:a.towers)+(rankSort915==='xp'?' XP':' torri')),el('small',fmt(rankSort915==='xp'?a.towers:a.xp)+(rankSort915==='xp'?' torri':' XP')));row.append(pos,who,score);return row}
  show92('detail92');
  window.ucOnline91.rankings(rankSort915).then(r=>{
  if(!valid())return;status.textContent=fmt(r.total_agents)+' agenti · '+fmt(r.total_territories)+' territori conquistati';
@@ -570,5 +570,54 @@ function renderEvolution953(host,profile=null){
 
 function agentRanks953(){return [[1,'Recluta'],[3,'Cadetto'],[5,'Operativo'],[8,'Caporale'],[12,'Sergente'],[16,'Specialista'],[20,'Tenente'],[25,'Capitano'],[30,'Maggiore'],[35,'Colonnello'],[40,'Comandante'],[45,'Veterano'],[50,'Stratega'],[60,'Generale'],[70,'Maresciallo'],[80,'Sentinella'],[90,'Guardiano'],[100,'Predatore'],[110,'Dominatore'],[120,'Supremo'],[135,'Titano'],[150,'Colosso'],[165,'Immortale'],[180,'Ascendente'],[200,'Urban Legend']].map((r,i)=>[...r,i])}
 function agentRank953(lv){return agentRanks953().filter(r=>Number(lv)>=r[0]).at(-1)||agentRanks953()[0]}
-function rankBadge953(rank,f){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),i=rank[2],tier=Math.floor(i/5),step=i%5,c=colors[f]||'#b9d1df';svg.setAttribute('viewBox','0 0 64 64');svg.setAttribute('class','rankBadge953');svg.setAttribute('aria-hidden','true');function shape(tag,attrs){const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);svg.append(node);return node}shape('path',{d:['M32 3L57 16V43L32 61L7 43V16Z','M32 3L59 12L55 43L32 61L9 43L5 12Z','M32 3L44 14L60 17L55 46L32 61L9 46L4 17L20 14Z','M32 2L44 12L60 7L55 29L60 47L32 62L4 47L9 29L4 7L20 12Z','M32 2L41 13L58 5L54 23L62 32L54 43L58 56L41 51L32 62L23 51L6 56L10 43L2 32L10 23L6 5L23 13Z'][tier],fill:'#101923',stroke:c,'stroke-width':2});shape('path',{d:'M32 12L47 22L44 42L32 52L20 42L17 22Z',fill:c,'fill-opacity':.18,stroke:'#b8c8d4','stroke-width':1});for(let j=0;j<=step;j++)shape('path',{d:'M21 '+(20+j*5)+'L32 '+(14+j*5)+'L43 '+(20+j*5),fill:'none',stroke:c,'stroke-width':2.5,'stroke-linecap':'round'});for(let j=0;j<tier;j++)shape('circle',{cx:23+j*6,cy:46,r:2,fill:'#e5edf5'});return svg}
-function syncAgentRank953(lv,f,key){const rank=agentRank953(lv),host=$('rankHud953');if(!host)return;const sig=rank[2]+':'+f;if(host.dataset.rank!==sig){host.replaceChildren(rankBadge953(rank,f));host.dataset.rank=sig;host.title=rank[1];host.setAttribute('aria-label',rank[1])}if(!key)return;try{const k='uc.rank953.'+key,prev=localStorage.getItem(k);localStorage.setItem(k,String(rank[2]));if(prev!==null&&Number(prev)<rank[2]){host.animate?.([{scale:1},{scale:1.55},{scale:1}],{duration:850});flash8('NUOVO GRADO · '+rank[1])}}catch{}}
+
+// Original scalable rank artwork, with faction-tinted enamel and unique central symbols.
+let rankArtSeq953=0;
+function rankBadge953(rank,f,compact=false){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),i=rank[2],tier=Math.floor(i/5),step=i%5,c=colors[f]||'#b9d1df',uid='rankArt'+(++rankArtSeq953),metal='url(#'+uid+'m)',enamel='url(#'+uid+'e)';
+ svg.setAttribute('viewBox','0 0 128 128');svg.setAttribute('class','rankBadge953'+(compact?' compactRank953':''));svg.setAttribute('aria-hidden','true');
+ function add(tag,attrs,parent=svg){const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);parent.append(node);return node}
+ const defs=add('defs',{}),g=add('linearGradient',{id:uid+'m',x1:'0%',y1:'0%',x2:'90%',y2:'100%'},defs),e=add('radialGradient',{id:uid+'e',cx:'50%',cy:'28%',r:'80%'},defs);
+ for(const [offset,color] of [['0%','#f4faff'],['23%','#8496ac'],['43%','#e0e9f1'],['62%','#354456'],['83%','#a6b8c8'],['100%','#26313e']])add('stop',{offset,'stop-color':color},g);
+ for(const [offset,color] of [['0%',c],['38%','#263246'],['100%','#080d16']])add('stop',{offset,'stop-color':color},e);
+ const path=(d,fill=metal,stroke='#08111a',w=1.5)=>add('path',{d,fill,stroke,'stroke-width':w,'stroke-linejoin':'round','stroke-linecap':'round'});
+ const line=(d,stroke=c,w=2)=>path(d,'none',stroke,w);
+ const circle=(cx,cy,r,fill,stroke=c,w=1.5)=>add('circle',{cx,cy,r,fill,stroke,'stroke-width':w});
+ const star=(x,y,r)=>path(Array.from({length:10},(_,k)=>{const a=-Math.PI/2+k*Math.PI/5,t=k%2?r*.43:r;return (k?'L':'M')+(x+Math.cos(a)*t)+' '+(y+Math.sin(a)*t)}).join('')+'Z');
+ if(tier>=3){circle(64,62,52,'none',c,2);circle(64,62,56,'none','#78889a',1)}
+ const wings=tier===0?Math.max(0,step-1):Math.min(4,1+tier);
+ for(const side of [-1,1])for(let j=0;j<wings;j++){const x=64+side*(30+j*5),y=39+j*11;path('M'+(64+side*25)+' '+(y+4)+' L'+(x+side*23)+' '+(y-12)+' L'+(x+side*15)+' '+(y+10)+' L'+(64+side*23)+' '+(y+18)+'Z');if(!compact)line('M'+(64+side*27)+' '+(y+10)+' L'+(x+side*15)+' '+(y+1),c,1.4)}
+ if(tier>=2&&!compact)for(const side of [-1,1])for(let j=0;j<6;j++){const x=64+side*(42-j*3.1),y=72+j*6.2;path('M'+x+' '+y+' Q'+(x+side*11)+' '+(y-15)+' '+(x+side*7)+' '+(y-21)+' Q'+(x-side*6)+' '+(y-13)+' '+x+' '+y+'Z',metal)}
+ path('M64 5L108 29L104 81L64 122L24 81L20 29Z',metal,'#d7e3ed',1.7);
+ path('M64 12L100 33L97 78L64 112L31 78L28 33Z','#101b29',c,2);
+ path('M64 20L91 36L89 75L64 101L39 75L37 36Z',enamel,'#8293a8',1.4);
+ if(!compact){line('M27 33L64 10L101 33','#fff',1);line('M31 80L64 114L97 80',c,2.4)}
+ const chevron=(y)=>path('M43 '+y+'L64 '+(y-15)+'L85 '+y+'L78 '+(y+6)+'L64 '+(y-4)+'L50 '+(y+6)+'Z');
+ switch(i){
+ case 0:chevron(72);break;
+ case 1:chevron(57);chevron(76);break;
+ case 2:chevron(55);chevron(70);chevron(85);break;
+ case 3:star(64,43,12);chevron(76);break;
+ case 4:star(64,42,12);chevron(67);chevron(81);break;
+ case 5:circle(64,60,21,'none',metal,5);circle(64,60,5,c);line('M64 30V48M64 72V90M34 60H52M76 60H94','#dfeaf4',3);break;
+ case 6:{let d='';for(let j=0;j<32;j++){const a=j*Math.PI/16,r=j%4<2?25:20;d+=(j?'L':'M')+(64+Math.cos(a)*r)+' '+(60+Math.sin(a)*r)}path(d+'Z');circle(64,60,11,'#101923',c,2);break}
+ case 7:path('M42 35L51 35L76 62L88 72L80 85L68 76L43 49Z');path('M86 35L77 35L52 62L40 72L48 85L60 76L85 49Z');break;
+ case 8:case 9:for(const a of [0,60,120])add('ellipse',{cx:64,cy:60,rx:26,ry:10,fill:'none',stroke:'#dbe9f5','stroke-width':3,transform:'rotate('+a+' 64 60)'});circle(64,60,5,c);if(i===9)star(64,32,8);break;
+ case 10:path('M36 40L64 59L92 40L79 70L64 91L49 70Z');line('M64 32V62',c,4);break;
+ case 11:path('M36 43L59 52L69 33L85 42L74 47L91 56L75 76L64 93L52 75L38 64Z');path('M70 39L78 43L71 45Z',c);break;
+ case 12:path('M43 85H85L80 76L68 69L78 52L69 34L49 43L40 58L51 64L61 56L58 72L43 78Z');circle(65,46,2,'#0c1320',c);break;
+ case 13:path('M39 45L51 60L64 35L77 60L89 45L83 79H45Z');path('M45 83H83V89H45Z');circle(64,65,5,c);break;
+ case 14:path('M40 43L52 33L64 39L76 33L88 43L94 63L82 81L64 91L46 81L34 63Z');path('M48 54L59 59L54 65Z','#0a1320',c);path('M80 54L69 59L74 65Z','#0a1320',c);path('M55 73L64 69L73 73L64 83Z','#101923',c);break;
+ case 15:case 18:case 19:path('M64 30L85 41L91 60L83 83L64 96L45 83L37 60L43 41Z');path('M42 55L60 64L55 72L44 65Z',c);path('M86 55L68 64L73 72L84 65Z',c);path('M64 43L70 78L64 89L58 78Z');if(i>=18)path('M41 43L35 25L54 37L64 20L74 37L93 25L87 43Z');if(i===19)add('ellipse',{cx:64,cy:25,rx:24,ry:6,fill:'none',stroke:c,'stroke-width':3});break;
+ case 16:path('M44 36H53V48H59V36H69V48H75V36H84V57L78 63V84H50V63L44 57Z');path('M42 84H86V91H42Z');path('M60 66H68V84H60Z','#101923',c);break;
+ case 17:path('M37 48L57 34L83 39L94 51L78 58L90 67L77 84L60 91L49 76L39 69Z');path('M68 49L84 50L73 56Z',c);path('M66 70L82 68L75 78Z','#0a1018');break;
+ case 20:for(const [x,y,h] of [[43,82,35],[64,91,62],[85,82,35]]){path('M'+x+' '+(y-h)+'L'+(x+10)+' '+(y-15)+'L'+x+' '+y+'L'+(x-10)+' '+(y-15)+'Z');line('M'+x+' '+(y-h+7)+'V'+(y-7),c,2)}break;
+ case 21:path('M45 85L39 65L40 47L49 43L53 30L62 30L65 43L70 33L79 35L81 46L90 49L86 70L75 85Z');line('M51 47L50 62M64 46L63 61M77 46L76 61','#1a2636',3);break;
+ case 22:line('M64 60C40 29 24 74 47 77C63 79 74 40 86 43C109 46 92 90 64 60Z','#e7eff8',8);line('M64 60C40 29 24 74 47 77C63 79 74 40 86 43C109 46 92 90 64 60Z',c,2);break;
+ case 23:path('M64 92L51 72L31 39L48 49L64 61L80 49L97 39L77 72Z');path('M64 74L57 49L64 34L76 42L69 47Z');break;
+ case 24:path('M34 86V62H44V47H53V70H58V36L64 22L70 36V57H78V42H88V64H94V86Z');for(const x of [44,64,83])line('M'+x+' 67V81',c,2);break;
+ }
+ path('M64 104L69 110L64 119L59 110Z',c,'#eaf6ff',.7);
+ return svg
+}
+function syncAgentRank953(lv,f,key){const rank=agentRank953(lv),host=$('rankHud953');if(!host)return;const sig=rank[2]+':'+f;if(host.dataset.rank!==sig){host.replaceChildren(rankBadge953(rank,f,true));host.dataset.rank=sig;host.title=rank[1];host.setAttribute('aria-label',rank[1])}if(!key)return;try{const k='uc.rank953.'+key,prev=localStorage.getItem(k);localStorage.setItem(k,String(rank[2]));if(prev!==null&&Number(prev)<rank[2]){host.animate?.([{scale:1},{scale:1.55},{scale:1}],{duration:850});flash8('NUOVO GRADO · '+rank[1])}}catch{}}
