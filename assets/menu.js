@@ -181,7 +181,8 @@ function openRankings915(){
 function emblem916(node,global=false){
  node.className='emblem916'+(global?' ranking917':'');
  node.setAttribute('role','img');
- node.setAttribute('aria-label',global?'Terra olografica con collegamenti globali':'Scudo del clan sospeso nel centro di comando');
+ node.setAttribute('aria-label',global?'Terra olografica con collegamenti globali':'Emblema originale Urban Conquest nei colori della fazione');
+ node.replaceChildren();if(!global){node.classList.add('clanIdentity943');const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-hidden','true');path.setAttribute('d',"M46 12 16 30V70L46 88V72L30 62V38L46 28ZM54 12 84 30V70L54 88V72L70 62V38L54 28Z");path.setAttribute('fill','currentColor');svg.append(path);node.append(svg);}
 }
 emblem916(document.querySelector('#clan81 .clan96'));
 function hub916(box,ranking){
