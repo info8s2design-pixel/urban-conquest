@@ -352,7 +352,7 @@ function openProfile923(){
  const title=el('h2','Profilo agente'),name=el('h3',safe916(p.agent_name)),summary=el('p',teams[p.faction]+' · LV '+p.level+' · '+p.xp+' XP');
  const account=el('button','Gestisci account');account.onclick=()=>show92('online90');
  const status=el('p','Sincronizzazione medaglie…','rankStatus915'),body=el('div','','badges923');
- box.append(title,name,summary,account,status,body);show92('detail92');
+ const evolution=el('div','','card');box.append(title,name,summary,evolution,account,status,body);show92('detail92');renderEvolution953(evolution,p);
  const valid=()=>epoch===badgeEpoch923&&window.onlineMode91&&panel92.open&&!box.hidden&&body.isConnected;
  const labels={walk:'Esplorazione',capture:'Conquista',victory:'Combattimento',defense:'Difesa',resource:'Risorse',level:'Esperienza',days:'Fedeltà',founder:'Leadership',clan:'Collaborazione'};
  const symbols={walk:'↟',capture:'⚑',victory:'⚔',defense:'⛨',resource:'◆',level:'★',days:'⌛',founder:'♛',clan:'✦'};
@@ -550,4 +550,22 @@ function openBattle952(){
  function render(){if(!valid())return;summary.replaceChildren();for(const [label,k] of [['Vittorie','victory'],['Conquiste','capture'],['Sconfitte','defeat'],['Difese','defended']]){const cell=el('div');cell.append(el('strong',String(rows.filter(r=>r.kind===k).length)),el('small',label));summary.append(cell)}list.replaceChildren();const filtered=rows.filter(r=>select.value==='all'||r.kind===select.value);for(const r of filtered){const row=el('article','','intelRow919');row.dataset.kind=r.kind;row.append(el('small',names[r.kind]),el('strong',r.detail),el('small',new Date(r.created_at).toLocaleString('it-IT')));if(r.sector)row.append(el('small','Settore: '+r.sector));if(Number.isFinite(r.ti)&&Number.isFinite(r.xp))row.append(el('small',(r.ti>0?'+':'')+r.ti+' Ti · +'+r.xp+' XP'));list.append(row)}if(!filtered.length)list.append(el('p','Nessuna operazione per questo filtro.'))}
  async function load(){if(busy)return;busy=true;refresh.disabled=true;status.textContent='Caricamento…';try{const r=online?(await window.ucOnline91.intelligence()).events:localBattle952();if(!valid())return;rows=r.filter(e=>Object.prototype.hasOwnProperty.call(names,e.kind));status.textContent=online?'Online · Operazioni negli ultimi 50 eventi server · Ricompense non disponibili nel registro':'Offline · Ultime 200 operazioni locali';render()}catch(e){if(valid())status.textContent='Registro non disponibile: '+e.message}finally{busy=false;refresh.disabled=false}}
  select.onchange=render;refresh.onclick=load;load();
+}
+
+// Agent Evolution uses the existing XP and core progression; rank insignia are cosmetic.
+function renderEvolution953(host,profile=null){
+ if(!host)return;
+ const online=!!profile,xp=online?Number(profile.xp)||0:d.w*100,step=online?1000:300,lv=online?Number(profile.level)||1:Math.floor(xp/step)+1;
+ const ranks=[[1,'Recluta','Ⅰ'],[3,'Caporale','Ⅱ'],[5,'Sergente','Ⅲ'],[7,'Tenente','Ⅳ'],[9,'Capitano','Ⅴ'],[11,'Comandante','Ⅵ'],[20,'Veterano','Ⅶ'],[35,'Elite','Ⅷ'],[50,'Leggenda','Ⅸ']];
+ const rank=ranks.filter(r=>lv>=r[0]).at(-1),next=ranks.find(r=>r[0]>lv);
+ const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.textContent=txt;e.className=cls;return e};
+ host.replaceChildren();const wrap=el('div','','evolution953'),hero=el('div','','evoHero953'),bar=el('progress');
+ bar.max=step;bar.value=xp%step;bar.setAttribute('aria-label','Esperienza verso il prossimo livello');
+ hero.append(el('small','AGENT EVOLUTION · '+(online?'ONLINE':'OFFLINE')),el('strong',rank[2]+' · '+rank[1]),el('small','LV '+lv+' · '+xp.toLocaleString('it-IT')+' XP'),bar,el('small',(step-xp%step)+' XP al livello successivo'),el('small',next?'Prossimo grado: '+next[1]+' · LV '+next[0]:'Grado massimo raggiunto'));
+ wrap.append(hero,el('h3','Percorso evolutivo'));const grid=el('div','','evoRanks953');
+ for(const [n,label,symbol] of ranks){const tile=el('div');tile.dataset.state=n===rank[0]?'current':n<=lv?'unlocked':'locked';tile.append(el('strong',symbol+' '+label),el('small','LV '+n+' · '+(n===rank[0]?'Attuale':n<=lv?'Sbloccato':'Bloccato')));grid.append(tile)}
+ wrap.append(grid,el('h3','Abilità operative'));const skills=el('div','','evoSkills953');wrap.append(skills);
+ const renderSkills=levels=>{skills.replaceChildren();if(!Array.isArray(levels)||levels.length!==3){skills.append(el('small','Livelli delle abilità non disponibili. Apri Nucleo per consultarli.'));return}for(const [i,label] of ['Estrattore','Scudo','Radar'].entries()){const n=levels[i],tile=el('div'),p=el('progress');p.max=20;p.value=n;p.setAttribute('aria-label',label);tile.append(el('strong',label+' · LV '+n+'/20'),el('small',[()=>coreGain934(n)+' Ti per conquista',()=>coreAmmo934(n)+' impulsi base',()=>coreRadar934(n).toLocaleString('it-IT')+'% di aggancio'][i]()),p);skills.append(tile)}};
+ if(online){const uid=profile.id;renderSkills(window.ucOnline91.progression()?.levels);window.ucOnline91.progressionLoad().then(p=>{if(wrap.isConnected&&window.ucOnline91.profile()?.id===uid)renderSkills(p.levels)}).catch(()=>{})}else renderSkills(d.l);
+ const button=el('button','Potenzia nel Nucleo');button.onclick=()=>go81(2);wrap.append(button,el('small','I gradi sono riconoscimenti estetici: non modificano le regole di combattimento.'));host.append(wrap);
 }

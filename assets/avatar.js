@@ -10,7 +10,7 @@ function stats6(){
  let xp=d.w*100,lv=Math.floor(xp/300)+1
  el6('rank6').textContent='LV '+lv+'   ·   '+['Recluta','Caporale','Sergente','Tenente','Capitano','Comandante'][Math.min(5,Math.floor((lv-1)/2))]
  el6('xp6').textContent=xp+' XP';el6('progress6').style.width=xp%300/3+'%'
- el6('wins6').textContent=d.w;el6('ti6').textContent=d.ti;el6('visits6').textContent=profile6.visited.length
+ el6('wins6').textContent=d.w;el6('ti6').textContent=d.ti;el6('visits6').textContent=profile6.visited.length;if(typeof renderEvolution953==='function')renderEvolution953(el6('agentEvolution953'))
 }
 function change6(i){
  mode6=0
