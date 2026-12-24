@@ -262,7 +262,7 @@ function suspendGame(){stopCamera914();if(live7&&watch7!==null){resume81=true;st
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live7){if(resume81&&watch7===null)gps7();if(window.onlineMode91)refreshOnline91()}})
 function back(){if(!W7('radar8').hidden){W7('radar8').hidden=true;return}if(live7)leave7();else if(!old6.hidden)closeBase6();else change6(0)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&fix7&&!cameraPending914)suspendGame()})
-setInterval(()=>{if(live7)read7()},1500)
+setInterval(()=>{if(live7&&!document.hidden)read7()},1500)
 const day8=()=>{let x=new Date();return [x.getFullYear(),String(x.getMonth()+1).padStart(2,"0"),String(x.getDate()).padStart(2,"0")].join("-")}
 let state8={cells:{},collected:{},day:day8()},auto8=false,head8=null,last8=0,toast8,signature8='',radarList8=[],gridState8=''
 try{let stored=JSON.parse(localStorage.getItem('uc.territory8'));if(stored&&stored.cells)state8=stored}catch{}
@@ -331,7 +331,7 @@ let captureFrame97=0;
 function wave97(xy){
  if(!ready7||!xy)return;
  cancelAnimationFrame(captureFrame97);source7('capture97',[feat7('Point',xy,{t:colors[faction]})]);
- const start=performance.now(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const start=performance.now(),reduced=reduced932();
  function tick(now){const t=Math.min(1,(now-start)/(reduced?150:950));
  if(!live7||t>=1){source7('capture97',[]);return}
  atlas7.setPaintProperty('captureWave97','circle-radius',12+48*t);
@@ -619,7 +619,7 @@ window.onlineMode91=false;window.onlineCells91={};
 let backup91=null,onlineBusy91=false,onlineReady91=false,onlineTimer91=null,onlineEpoch91=0,onlineSync91=false;
 window.openOnline91=function(){
  const p=window.ucOnline91?.profile();if(!p||window.onlineMode91||fight7)return;
- backup91={state:state8,faction:faction};window.onlineMode91=true;window.onlineCells91={};
+ backup91={state:state8,faction:faction};window.onlineMode91=true;window.ucPerf946?.server('unknown');window.onlineCells91={};
  state8={cells:window.onlineCells91,collected:{},day:day8(),grid:82};
  faction=p.faction;theme95();refresh6();signature8='';gridState8='';onlineReady91=false;goal7=null;onlineEpoch91++;
  W7('faction81').textContent=teams[faction]+' · ONLINE';W7('faction81').style.color=colors[faction];
@@ -628,7 +628,7 @@ window.openOnline91=function(){
 };
 window.closeOnline91=function(){
  if(!window.onlineMode91)return;
- window.ucOnline91.active(false);onlineEpoch91++;clearInterval(onlineTimer91);window.onlineMode91=false;onlineReady91=false;
+ window.ucOnline91.active(false);onlineEpoch91++;clearInterval(onlineTimer91);window.onlineMode91=false;window.ucPerf946?.server('unknown');onlineReady91=false;
  state8=backup91.state;faction=backup91.faction;theme95();refresh6();backup91=null;window.onlineCells91={};goal7=null;signature8='';gridState8='';
  W7('faction81').textContent=teams[faction];W7('faction81').style.color=colors[faction];
  if(ready7){grid8();rebuild8()}read7();
@@ -643,9 +643,9 @@ async function refreshOnline91(){
   if(!window.onlineMode91||epoch!==onlineEpoch91)return;
   if(!Array.isArray(rows))throw Error('Dati non disponibili');
   const cells={};for(const t of rows){if(typeof t.id==='string'&&/^-?\d+:-?\d+$/.test(t.id))cells[t.id]={xy:[t.longitude,t.latitude],owner:t.faction,ownerId:t.owner_id,level:t.tower_level,name:'Settore '+t.id}}
-  const changed=Object.keys(cells).length!==Object.keys(state8.cells).length||Object.entries(cells).some(([k,v])=>{const old=state8.cells[k];return !old||old.owner!==v.owner||old.ownerId!==v.ownerId||old.level!==v.level});window.onlineCells91=cells;state8.cells=cells;onlineReady91=true;if(changed){signature8='';gridState8='';grid8();rebuild8()}read7();
+  const changed=Object.keys(cells).length!==Object.keys(state8.cells).length||Object.entries(cells).some(([k,v])=>{const old=state8.cells[k];return !old||old.owner!==v.owner||old.ownerId!==v.ownerId||old.level!==v.level});window.onlineCells91=cells;state8.cells=cells;onlineReady91=true;window.ucPerf946?.server('ok');if(changed){signature8='';gridState8='';grid8();rebuild8()}read7();
   if(!W7('radar8').hidden)list8();
- }catch(e){if(epoch===onlineEpoch91){onlineReady91=false;info7('Sincronizzazione online non disponibile. Riprovo automaticamente.');read7()}}
+ }catch(e){if(epoch===onlineEpoch91){onlineReady91=false;window.ucPerf946?.server('error');info7('Sincronizzazione online non disponibile. Riprovo automaticamente.');read7()}}
  finally{onlineSync91=false;if(syncAgain93){syncAgain93=false;refreshOnline91()}}
 }
 const collected913=new Set();
@@ -779,7 +779,7 @@ function startTower924(){
  stopTower924();const host=W7('ar914').querySelector('.target914');if(!window.THREE&&typeof THREE==='undefined')return;
  let renderer=null,scene=null;
  try{
- const T=THREE;renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(1.5,devicePixelRatio||1));renderer.setSize(240,290,false);scene=new T.Scene();const camera=new T.PerspectiveCamera(36,240/290,.1,80);camera.position.set(5,3.8,8);camera.lookAt(0,2.4,0);
+ const T=THREE;renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(window.ucPerf946?.ratio(1.5)??Math.min(1.5,devicePixelRatio||1));renderer.setSize(240,290,false);scene=new T.Scene();const camera=new T.PerspectiveCamera(36,240/290,.1,80);camera.position.set(5,3.8,8);camera.lookAt(0,2.4,0);
  const enemy=owner8(goal7?.sector),color=paint8(enemy),group=new T.Group();scene.add(group);scene.add(new T.AmbientLight(0xc5e7ff,.85));const light=new T.DirectionalLight(0xffffff,1.3);light.position.set(4,8,5);scene.add(light);
  const metal=new T.MeshStandardMaterial({color:0x172b42,metalness:.65,roughness:.45}),glow=new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.75,metalness:.25,roughness:.3}),trim=new T.MeshStandardMaterial({color:0x465970,metalness:.7,roughness:.35});
  function mesh(geo,mat,x,y,z){const obj=new T.Mesh(geo,mat);obj.position.set(x,y,z);group.add(obj);return obj}
@@ -796,7 +796,7 @@ function startTower924(){
  if(lv===10){const crown=mesh(new T.TorusGeometry(.92,.065,6,36),glow,0,4.35,0);crown.rotation.x=Math.PI/2;}
  host.append(renderer.domElement);host.classList.add('webgl924');tower924={renderer,scene,host};towerPulse924=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=0;const energyMat=new T.MeshBasicMaterial({color,transparent:true,opacity:.24,depthWrite:false});const shield=mesh(new T.TorusGeometry(1.45,.025,6,40),energyMat,0,2.25,0);shield.rotation.x=Math.PI/2;
- function frame(t){if(!tower924||tower924.renderer!==renderer||!cameraStream914||!fight7||document.hidden){stopTower924();return}towerFrame924=requestAnimationFrame(frame);if(t-last<33)return;last=t;const pulse=Math.abs(towerPulse924);if(!reduced){group.rotation.y=t*.00045;core.rotation.y=t*.0015;core.position.y=3.65+Math.sin(t*.002)*.07;group.scale.setScalar(1-pulse*.035)}const health=fight7?Math.max(0,1-fight7.h/fight7.needed):1;energyMat.opacity=.12+.18*health+(reduced?0:pulse*.28);if(!reduced){shield.rotation.y=Math.sin(t*.001)*.35;shield.scale.setScalar(1+(1-health)*.15+pulse*.12);}glow.emissiveIntensity=.65+health*.35+(reduced?0:pulse*2);towerPulse924*=.83;renderer.render(scene,camera)}
+ function frame(t){if(!tower924||tower924.renderer!==renderer||!cameraStream914||!fight7||document.hidden){stopTower924();return}towerFrame924=requestAnimationFrame(frame);if(t-last<1000/(window.ucPerf946?.fps()||30)-1)return;last=t;const pulse=Math.abs(towerPulse924);if(!reduced){group.rotation.y=t*.00045;core.rotation.y=t*.0015;core.position.y=3.65+Math.sin(t*.002)*.07;group.scale.setScalar(1-pulse*.035)}const health=fight7?Math.max(0,1-fight7.h/fight7.needed):1;energyMat.opacity=.12+.18*health+(reduced?0:pulse*.28);if(!reduced){shield.rotation.y=Math.sin(t*.001)*.35;shield.scale.setScalar(1+(1-health)*.15+pulse*.12);}glow.emissiveIntensity=.65+health*.35+(reduced?0:pulse*2);towerPulse924*=.83;renderer.render(scene,camera)}
  towerFrame924=requestAnimationFrame(frame);
  }catch(e){if(scene)scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()});renderer?.dispose();host.classList.remove('webgl924');renderer?.domElement.remove();tower924=null}
 }
@@ -821,7 +821,7 @@ function syncSectorPanel931(){
 })();
 
 const fluidAnimations932=new WeakMap();
-function reduced932(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
+function reduced932(){return window.ucPerf946?.reduced()||matchMedia('(prefers-reduced-motion: reduce)').matches}
 function animate932(node,kind='pane',delta=0){
  if(!node||node.hidden||reduced932()||!node.animate)return;
  fluidAnimations932.get(node)?.cancel();
@@ -838,7 +838,7 @@ function cinematicImpact938(hit,won){
  const fx=W7('combatFx938'),feedback=W7('combatFeedback938');
  feedback.textContent=won?'TORRE ESPUGNATA':hit?'COLPO A SEGNO':'IMPULSO MANCATO';
  feedback.style.color=hit?'#8fffff':'#ffb086';
- if(matchMedia('(prefers-reduced-motion: reduce)').matches||!fx.animate)return;
+ if(reduced932()||!fx.animate)return;
  fx.style.setProperty('--impact938',hit?'#8fffff':'#ff915f');
  const ring=fx.querySelector('.combatRing938'),beam=fx.querySelector('.combatBeam938'),particles=fx.querySelector('.combatParticles938');
  for(const el of [ring,beam,particles])el.getAnimations?.().forEach(a=>a.cancel());

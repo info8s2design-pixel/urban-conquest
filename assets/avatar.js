@@ -33,7 +33,7 @@ function closeBase6(){if(playing)home();P6.hidden=false;style6(faction);old6.hid
 try{
 const T=THREE,R=new T.WebGLRenderer({antialias:true,alpha:true}),S=new T.Scene(),C=new T.PerspectiveCamera(36,1,.03,100),actor=new T.Group(),room=new T.Group(),board=new T.Group()
 V.append(R.domElement);S.add(room,board,actor)
-R.setPixelRatio(Math.min(1.7,devicePixelRatio))
+R.setPixelRatio(window.ucPerf946?.ratio(1.7)??Math.min(1.7,devicePixelRatio))
 let J={},robot,angle=.2,grab=null,phase=0,last=0,tiles=[],to=new T.Vector3(),pos=to.clone(),goal='0,0',yaw=0
 function material(id){
  return new T.MeshStandardMaterial({color:id==='Signal'?colors[faction]:id==='Graphite'?0x213447:0x9ab3cf,side:T.DoubleSide,roughness:.37,metalness:.48,emissive:id==='Signal'?colors[faction]:0,emissiveIntensity:.75})
@@ -76,6 +76,7 @@ refresh6=()=>{
 }
 let gpsView94=false
 redraw6=()=>{
+ R.setPixelRatio(window.ucPerf946?.ratio(1.7)??Math.min(1.7,devicePixelRatio));
  // The profile can be hidden on a direct GPS launch.
  if(gpsView94){
   room.visible=board.visible=false
@@ -106,7 +107,8 @@ V.onpointermove=e=>{if(grab!==null){angle+=(e.clientX-grab)*.012;grab=e.clientX}
 V.onlostpointercapture=()=>grab=null
 function tick6(t){
  requestAnimationFrame(tick6)
- if((P6.hidden||V.classList.contains('art96'))&&!(window.gpsActive7&&window.gpsActive7())||!robot)return
+ if(document.hidden||((P6.hidden||V.classList.contains('art96'))&&!(window.gpsActive7&&window.gpsActive7()))||!robot)return
+ if(t-last<1000/(window.ucPerf946?.fps()||60)-1)return
  let dt=Math.min(.05,(t-last)/1000);last=t
  let map=mode6===2,step=map?to.distanceTo(pos):0,moving=mode6===1||step>.001||(window.lastMotion7>0&&performance.now()-window.lastMotion7<1300)
  if(step>.001){yaw=Math.atan2(to.x-pos.x,to.z-pos.z);pos.lerp(to,Math.min(1,.88*dt/step))}

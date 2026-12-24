@@ -14,7 +14,9 @@ function stop(){clearTimeout(fadeTimer);release(incoming);release(retiring);rele
 function gain(t,v,seconds=0){if(!t)return;t.fading=seconds>0;clearTimeout(t.fadeEnd);t.fadeEnd=setTimeout(()=>{t.fading=false},seconds*1000+80);if(t.gain&&ctx){const p=t.gain.gain,now=ctx.currentTime;if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(now);else{p.cancelScheduledValues(now);p.setValueAtTime(p.value,now)}if(seconds)p.linearRampToValueAtTime(v,now+seconds);else p.setValueAtTime(v,now)}else{cancelAnimationFrame(t.raf);const from=t.audio.volume,to=v*volume('musicVolume936'),at=performance.now();function step(now){if(t.dead)return;const x=seconds?Math.min(1,(now-at)/(seconds*1000)):1;t.audio.volume=from+(to-from)*x;if(x<1)t.raf=requestAnimationFrame(step)}t.raf=requestAnimationFrame(step)}}
 function track(key){if(!urls.has(key)){const raw=atob(window.ucAudioArt936[key]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);urls.set(key,URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'})))}const audio=new Audio();audio.loop=true;audio.preload='auto';const t={audio,key,dead:false};if(ctx&&master){try{t.gain=ctx.createGain();t.gain.gain.value=0;t.source=ctx.createMediaElementSource(audio);t.source.connect(t.gain);t.gain.connect(master)}catch(e){if(t.source){try{t.source.disconnect()}catch{}}t.gain=null;t.source=null}}if(!t.gain)audio.volume=0;audio.src=urls.get(key);return t}
 function enabled(){return unlocked&&get('music936','no')==='yes'&&!document.hidden}
-function sync(){if(!enabled()){stop();return}if(master&&ctx){const p=master.gain;p.setTargetAtTime(volume('musicVolume936'),ctx.currentTime,.04)}const key=context();if(!window.ucAudioArt936?.[key])return;
+let audioLoading=null,audioRetryAt=0;
+function loadAudio946(){if(window.ucAudioArt936||audioLoading||Date.now()<audioRetryAt)return;audioLoading=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='./assets/audio-art936.js';script.onload=resolve;script.onerror=()=>{script.remove();reject(Error('Audio non disponibile'))};document.head.append(script)}).then(()=>{audioLoading=null;sync()}).catch(()=>{audioLoading=null;audioRetryAt=Date.now()+15000})}
+function sync(){if(!enabled()){if(active||incoming||retiring)stop();return}if(!window.ucAudioArt936){loadAudio946();return}if(master&&ctx){const p=master.gain;p.setTargetAtTime(volume('musicVolume936'),ctx.currentTime,.04)}const key=context();if(!window.ucAudioArt936?.[key])return;
 if(desired!==key){desired=key;wantedSince=performance.now();failed='';if(incoming&&incoming.key!==key){release(incoming);incoming=null}}
 if(performance.now()-wantedSince<350)return;
 if(retiring||incoming||active?.key===key||failed===key){if(active&&!active.gain&&!retiring&&!active.fading)active.audio.volume=volume('musicVolume936');return}
@@ -23,8 +25,8 @@ function settings(){by('music936').checked=get('music936','no')==='yes';by('ambi
 for(const [id,k] of [['music936','music936'],['vibrate936','vibrate936']])by(id).addEventListener('change',()=>{set(k,by(id).checked?'yes':'no');unlocked=true;failed='';engine();sync()});
 by('ambientTrack939').addEventListener('change',()=>{set('ambientTrack939',by('ambientTrack939').value);failed='';sync()});
 for(const id of ['musicVolume936','effectVolume936'])by(id).addEventListener('input',()=>{set(id,by(id).value);sync()});
-document.addEventListener('pointerdown',()=>{unlocked=true;failed='';engine();sync()},{passive:true});
-document.addEventListener('visibilitychange',()=>{failed='';engine();sync()});window.addEventListener('pagehide',()=>{stop();for(const url of urls.values())URL.revokeObjectURL(url);urls.clear()});
-setInterval(sync,100);
+document.addEventListener('pointerdown',()=>{unlocked=true;failed='';if(get('music936','no')==='yes'){engine();sync()}},{passive:true});
+document.addEventListener('visibilitychange',()=>{failed='';if(enabled())engine();sync()});window.addEventListener('pagehide',()=>{stop();for(const url of urls.values())URL.revokeObjectURL(url);urls.clear()});
+setInterval(()=>{if(!document.hidden&&(enabled()||active||incoming||retiring))sync()},150);
 window.ucSound936={settings,vibration:()=>get('vibrate936',get('effects924','no'))==='yes',effectVolume:()=>volume('effectVolume936')};settings();
 })();

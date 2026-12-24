@@ -8,7 +8,7 @@ const cost=i=>corePrices934[d.l[i]],gain=()=>coreGain934(d.l[0]),ammo=()=>coreAm
 function draw(){
  $('wallet').textContent=d.ti+' Ti'
  $('list').innerHTML=['Estrattore','Scudo','Radar'].map((n,i)=>'<article><i>'+['◈','⬡','◎'][i]+'</i><div><strong>'+n+'</strong>　<b>LV '+d.l[i]+'</b><small>'+[gain()+' Ti per vittoria',ammo()+' impulsi per sfida',radius().toLocaleString('it')+'% di raggio di aggancio'][i]+' · '+coreTier934(d.l[i])+'</small><progress max="20" value="'+d.l[i]+'"></progress></div><button aria-label="Potenzia '+n+'" onclick="buy('+i+')" '+(!cost(i)||d.ti<cost(i)?'disabled':'')+'>'+(cost(i)?'↑ '+cost(i)+' Ti':'MAX')+'</button></article>').join('')
- $('storage').textContent='Vittorie '+d.w+' · Locale 0.9.45';save()
+ $('storage').textContent='Vittorie '+d.w+' · Locale 0.9.46';save()
 }
 function buy(i){let c=cost(i);if(playing||!c||d.ti<c)return;d.ti-=c;d.l[i]++;draw();$('note').textContent=['Estrattore','Scudo','Radar'][i]+' al livello '+d.l[i]+'  ·  −'+c+' Ti'}
 function home(msg='Pronto per una nuova battaglia'){
@@ -74,11 +74,11 @@ try{
  showMesh()
  scene.add(new THREE.HemisphereLight(0xcfeeff,0x497ba2,1.8))
  for(let a of [[4,7,3,0xdcfaff,2.5],[-4,3,-4,0x18aaff,5],[0,2,4,0x93cbff,1.3]]){let l=new THREE.DirectionalLight(a[3],a[4]);l.position.set(...a.slice(0,3));scene.add(l)}
- function resize(){if(!stage.clientWidth)return;cam.aspect=stage.clientWidth/stage.clientHeight;cam.updateProjectionMatrix();ren.setPixelRatio(Math.min(2,devicePixelRatio));ren.setSize(stage.clientWidth,stage.clientHeight)}
+ function resize(){if(!stage.clientWidth)return;cam.aspect=stage.clientWidth/stage.clientHeight;cam.updateProjectionMatrix();ren.setPixelRatio(window.ucPerf946?.ratio(2)??Math.min(2,devicePixelRatio));ren.setSize(stage.clientWidth,stage.clientHeight)}
  resize();window.addEventListener('resize',resize)
  let last;stage.onpointerdown=e=>{last=e.clientX;spin=false;stage.setPointerCapture(e.pointerId)}
  stage.onpointermove=e=>{if(!spin){fort.rotation.y+=(e.clientX-last)*.012;last=e.clientX}}
  stage.onlostpointercapture=()=>spin=true
  $('note').textContent='Trascina per ruotare il modello'
- function animate(){if(document.querySelector("main").hidden||stage.classList.contains('art96')){requestAnimationFrame(animate);return}if(spin&&part<3)fort.rotation.y+=.003;if(part===2)for(const obj of fort.children)if(obj.name==='prism'){obj.position.y=.31+Math.sin(performance.now()/610)*.065;obj.rotation.y=performance.now()/1750}ren.render(scene,cam);requestAnimationFrame(animate)}animate()
+ let lastFort946=0;function animate(t=performance.now()){requestAnimationFrame(animate);if(document.hidden||document.querySelector("main").hidden||stage.classList.contains('art96'))return;if(t-lastFort946<1000/(window.ucPerf946?.fps()||60)-1)return;const dt=Math.min(100,t-lastFort946);lastFort946=t;if(spin&&part<3&&!window.ucPerf946?.reduced())fort.rotation.y+=.003*dt/16.67;if(part===2&&!window.ucPerf946?.reduced())for(const obj of fort.children)if(obj.name==='prism'){obj.position.y=.31+Math.sin(performance.now()/610)*.065;obj.rotation.y=performance.now()/1750}ren.render(scene,cam)}requestAnimationFrame(animate)
 }catch(e){$('stage').innerHTML='<img alt="Roccaforte" src="'+getComputedStyle(document.querySelector("#teams span")).backgroundImage.slice(5,-2)+'">';$('note').textContent='WebGL non disponibile · Modello statico'}

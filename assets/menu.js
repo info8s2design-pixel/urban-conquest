@@ -77,7 +77,7 @@ function unavailable93(feature){
  show92('detail92');
 }
 function settings93(){
- $('sound924').checked=effects924();window.ucSound936?.settings();
+ $('sound924').checked=effects924();window.ucSound936?.settings();window.ucPerf946?.syncUI();window.ucPerf946?.connection();
  window.ucOnline91.cancel();settingsGPS92();$('combatMode914').value=combatMode914();
  const inGame=page81>=0;
  $('online93').disabled=inGame&&window.onlineMode91;
