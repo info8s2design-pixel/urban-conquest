@@ -143,10 +143,11 @@ function pause82(){
 function center7(){clearTimeout(timer82);track7=true;manual83=false;if(!fix7){info7('Attiva il GPS per centrare la mappa sulla tua posizione.');return}track7=true;atlas7.easeTo({center:fix7.xy,zoom:17.3});if(!fight7)nearby83()}
 function fresh7(){return !!fix7&&Number.isFinite(fix7.t)&&Date.now()-fix7.t>=-5000&&Date.now()-fix7.t<20000&&fix7.acc>0&&fix7.acc<=25&&(fix7.speed==null||(fix7.speed>=0&&fix7.speed<2.8))}
 function allowed7(){return fresh7()&&goal7&&!goal7.inspect&&(dist7(fix7.xy,goal7.xy)<=40||goal7.sector===key8(fix7.xy))}
-function theme95(){
- const root=document.documentElement.style
- root.setProperty('--team',colors[faction]);root.setProperty('--hue96',[-87,91,-125,0][faction]+'deg')
- root.setProperty('--face',[7.4,36,64.6,94][faction]+'%')
+function theme95(selected=faction){
+ const root=document.documentElement.style,i=Number.isInteger(selected)&&selected>=0&&selected<colors.length?selected:0;
+ root.setProperty('--team',colors[i]);root.setProperty('--a',colors[i]);root.setProperty('--hue96',[-87,91,-125,0][i]+'deg');
+ root.setProperty('--face',[7.4,36,64.6,94][i]+'%');
+ document.documentElement.dataset.faction944=teams[i];
 }
 function header95(){
  const online=window.onlineMode91,p=online?window.ucOnline91?.profile():null
@@ -514,7 +515,7 @@ function teamCards81(){
 }
 function select81(i){
  if(locked81())return
- choice81=i;document.documentElement.style.setProperty('--team',colors[i]);document.documentElement.style.setProperty('--a',colors[i])
+ choice81=i;theme95(i)
  Array.from($('cards81').children).forEach((el,j)=>el.setAttribute('aria-pressed',j===i))
  $('review81').textContent='Continua con '+teams[i]
 }
@@ -620,7 +621,7 @@ window.openOnline91=function(){
  const p=window.ucOnline91?.profile();if(!p||window.onlineMode91||fight7)return;
  backup91={state:state8,faction:faction};window.onlineMode91=true;window.onlineCells91={};
  state8={cells:window.onlineCells91,collected:{},day:day8(),grid:82};
- faction=p.faction;refresh6();signature8='';gridState8='';onlineReady91=false;goal7=null;onlineEpoch91++;
+ faction=p.faction;theme95();refresh6();signature8='';gridState8='';onlineReady91=false;goal7=null;onlineEpoch91++;
  W7('faction81').textContent=teams[faction]+' · ONLINE';W7('faction81').style.color=colors[faction];
  dock81.hidden=false;go81(0);if(ready7){grid8();rebuild8()}read7();
  window.ucOnline91.active(true);rememberMode93('online');resetRadar93(true);window.ucOnline91.progressionLoad().then(()=>{if(window.onlineMode91)read7()}).catch(()=>{});refreshOnline91();onlineTimer91=setInterval(refreshOnline91,25000);
@@ -845,3 +846,6 @@ function cinematicImpact938(hit,won){
  beam.animate([{transform:'rotate(-28deg) scaleY(.1)',opacity:.85},{transform:'rotate(-28deg) scaleY(1)',opacity:0}],{duration:200,easing:'ease-out'});
  particles.replaceChildren();for(let i=0;i<(hit?12:5);i++){const el=document.createElement('b'),a=i*2*Math.PI/(hit?12:5),r=45+(i%3)*16;particles.append(el);el.animate([{transform:'translate(0,0)',opacity:.85},{transform:'translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r+'px)',opacity:0}],{duration:360+(i%3)*45,easing:'ease-out'});}
 }
+
+// Set the theme before entering the map, including the saved local profile.
+theme95(typeof choice81!=='undefined'&&!locked81()&&Number.isInteger(choice81)?choice81:faction);

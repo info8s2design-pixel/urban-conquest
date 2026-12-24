@@ -8,7 +8,7 @@ const cost=i=>corePrices934[d.l[i]],gain=()=>coreGain934(d.l[0]),ammo=()=>coreAm
 function draw(){
  $('wallet').textContent=d.ti+' Ti'
  $('list').innerHTML=['Estrattore','Scudo','Radar'].map((n,i)=>'<article><i>'+['◈','⬡','◎'][i]+'</i><div><strong>'+n+'</strong>　<b>LV '+d.l[i]+'</b><small>'+[gain()+' Ti per vittoria',ammo()+' impulsi per sfida',radius().toLocaleString('it')+'% di raggio di aggancio'][i]+' · '+coreTier934(d.l[i])+'</small><progress max="20" value="'+d.l[i]+'"></progress></div><button aria-label="Potenzia '+n+'" onclick="buy('+i+')" '+(!cost(i)||d.ti<cost(i)?'disabled':'')+'>'+(cost(i)?'↑ '+cost(i)+' Ti':'MAX')+'</button></article>').join('')
- $('storage').textContent='Vittorie '+d.w+' · Locale 0.9.43';save()
+ $('storage').textContent='Vittorie '+d.w+' · Locale 0.9.44';save()
 }
 function buy(i){let c=cost(i);if(playing||!c||d.ti<c)return;d.ti-=c;d.l[i]++;draw();$('note').textContent=['Estrattore','Scudo','Radar'][i]+' al livello '+d.l[i]+'  ·  −'+c+' Ti'}
 function home(msg='Pronto per una nuova battaglia'){
