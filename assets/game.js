@@ -7,28 +7,28 @@ function source7(name,features){if(atlas7&&atlas7.getSource(name))atlas7.getSour
 function feat7(type,coordinates,properties={}){return {type:'Feature',geometry:{type,coordinates},properties}}
 function ring7(c,r,n){let arr=[];for(let i=0;i<n;i++){let a=Math.PI*2*i/n;arr.push([c[0]+r*Math.sin(a)/111195/Math.cos(c[1]*rad7),c[1]+r*Math.cos(a)/111195])}arr.push(arr[0]);return arr}
 function style7(){
- const layers=[{id:'sky',type:'background',paint:{'background-color':'#08090c'}}]
+ const layers=[{id:'sky',type:'background',paint:{'background-color':'#14252e'}}]
  function lay(id,type,source,paint,extra={}){layers.push({id,type,source:'planet','source-layer':source,paint,...extra})}
  const line=(id,source,c,w,extra={})=>lay(id,'line',source,{'line-color':c,'line-width':w},extra)
- lay('land','fill','landcover',{'fill-color':'#172021','fill-opacity':.78})
- lay('park','fill','park',{'fill-color':'#192a27','fill-opacity':.7})
- lay('water','fill','water',{'fill-color':'#102a38'})
- line('streams','waterway','#345363',2)
+ lay('land','fill','landcover',{'fill-color':'#263d43','fill-opacity':.78})
+ lay('park','fill','park',{'fill-color':'#294a41','fill-opacity':.7})
+ lay('water','fill','water',{'fill-color':'#193d50'})
+ line('streams','waterway','#487487',2)
  const major=['match',['get','class'],['motorway','primary','trunk','secondary'],1.55,['service','path','track'],.36,1]
  const width=n=>['interpolate',['exponential',1.8],['zoom'],12,['*',.65*n,major],16,['*',5*n,major],19,['*',28*n,major]]
  const roadFilter=['all',['==',['geometry-type'],'LineString'],['!=',['get','class'],'rail'],['!=',['get','brunnel'],'tunnel']]
- lay('roadGlow95','line','transportation',{'line-color':'#8ca9bd','line-width':width(2.4),'line-opacity':.12,'line-blur':3},{minzoom:14,filter:roadFilter})
- line('outer','transportation','#3e4c59',width(1.38),{filter:roadFilter})
- line('roads','transportation',['match',['get','class'],['primary','secondary','trunk','motorway'],'#c3d0db',['path','service','track'],'#637078','#8b99a6'],width(1),{filter:roadFilter})
+ lay('roadGlow95','line','transportation',{'line-color':'#88c4dc','line-width':width(2.4),'line-opacity':.12,'line-blur':3},{minzoom:14,filter:roadFilter})
+ line('outer','transportation','#496576',width(1.38),{filter:roadFilter})
+ line('roads','transportation',['match',['get','class'],['primary','secondary','trunk','motorway'],'#bce4f2',['path','service','track'],'#788f9d','#9abccc'],width(1),{filter:roadFilter})
  line('rail','transportation','#88735f',1.5,{filter:['==',['get','class'],'rail']})
  lay('tunnels','line','transportation',{'line-color':'#566675','line-width':1.4,'line-dasharray':[2,3]},{filter:['==',['get','brunnel'],'tunnel']})
- lay('plots','fill','building',{'fill-color':'#22262d'}, {minzoom:13})
- line('footprints','building','#535d69',.72,{minzoom:14})
+ lay('plots','fill','building',{'fill-color':'#344653'}, {minzoom:13})
+ line('footprints','building','#617b8c',.72,{minzoom:14})
  const height=['max',0,['to-number',['get','render_height'],7]]
- lay('blocks','fill-extrusion','building',{'fill-extrusion-color':['interpolate',['linear'],height,0,'#1d222a',11,'#292e37',25,'#343a44',43,'#414954',75,'#525d68'],'fill-extrusion-height':height,'fill-extrusion-base':['max',0,['to-number',['get','render_min_height'],0]],'fill-extrusion-opacity':1,'fill-extrusion-vertical-gradient':true},{minzoom:14,filter:['!=',['get','hide_3d'],true]})
+ lay('blocks','fill-extrusion','building',{'fill-extrusion-color':['interpolate',['linear'],height,0,'#344653',11,'#405565',25,'#4d6576',43,'#597486',75,'#708b9b'],'fill-extrusion-height':height,'fill-extrusion-base':['max',0,['to-number',['get','render_min_height'],0]],'fill-extrusion-opacity':1,'fill-extrusion-vertical-gradient':true},{minzoom:14,filter:['!=',['get','hide_3d'],true]})
  lay('names','symbol','transportation_name',{'text-color':'#e4edf4','text-halo-color':'#080a0e','text-halo-width':1.6},{minzoom:14,layout:{'symbol-placement':'line','text-field':['coalesce',['get','name:it'],['get','name'],''],'text-font':['Noto Sans Regular'],'text-size':['interpolate',['linear'],['zoom'],14,11,17,13,19,15],'text-pitch-alignment':'viewport','symbol-spacing':320}})
  lay('places','symbol','place',{'text-color':'#e0e9f1','text-halo-color':'#080a0e','text-halo-width':2},{maxzoom:15,layout:{'text-field':['coalesce',['get','name:it'],['get','name'],''],'text-font':['Noto Sans Regular'],'text-size':14}})
- return {version:8,light:{anchor:'viewport',color:'#e0e9ff',intensity:.68,position:[1.2,225,38]},glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{planet:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers}
+ return {version:8,light:{anchor:'viewport',color:'#e0e9ff',intensity:.78,position:[1.2,225,38]},glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{planet:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers}
 }
 function grid7(){grid8()}
 function flip7(){gridOn7=!gridOn7;grid7();pin7();W7('grid7').style.color=gridOn7?'cyan':'white'}
@@ -39,7 +39,7 @@ function setup7(){
  const layer=(id,type,source,paint,before)=>atlas7.addLayer({id,type,source,paint},before)
  layer('control','fill','sectors',{'fill-color':['get','t'],'fill-opacity':['get','alpha']},'blocks')
  layer('sectorGlow97','line','sectors',{'line-color':['get','t'],'line-width':5,'line-opacity':['case',['get','claimed'],.5,0],'line-blur':3},'blocks')
- layer('borders','line','sectors',{'line-color':['get','t'],'line-width':['case',['get','claimed'],2,0.8],'line-opacity':['case',['get','claimed'],.95,.15]},'blocks')
+ layer('borders','line','sectors',{'line-color':['get','t'],'line-width':['case',['get','claimed'],2.2,1.05],'line-opacity':['case',['get','claimed'],.95,.32]},'blocks')
  layer('aura','fill','range',{'fill-color':colors[faction],'fill-opacity':.08})
  layer('edge95','line','range',{'line-color':colors[faction],'line-width':9,'line-blur':7,'line-opacity':.55})
  layer('radius','line','range',{'line-color':colors[faction],'line-width':2})
@@ -355,7 +355,7 @@ function grid8(){
    let r=b+j,q=a+i-Math.round(j/2),x=side8*Math.sqrt(3)*(q+r*.5),y=1.5*side8*r,points=[],k=q+':'+r,own=owner8(k),tower=state8.cells[k]
    for(let h=0;h<6;h++)points.push(proj(x+side8*Math.sin(h*Math.PI/3),y+side8*Math.cos(h*Math.PI/3)))
    points.push(points[0])
-   data.push(feat7('Polygon',[points],{t:own<0?'#abb9c5':paint8(own),alpha:tower?.22:own<0?.008:.035,claimed:!!tower}))
+   data.push(feat7('Polygon',[points],{t:own<0?'#abb9c5':paint8(own),alpha:tower?.26:own<0?.012:.045,claimed:!!tower}))
    if(tower)for(let [dx,dy] of [[1,0],[0,1],[1,-1]]){
     const second=state8.cells[(q+dx)+':'+(r+dy)]
     if(second&&second.owner===own)paths.push(feat7('LineString',[tower.xy,second.xy],{t:paint8(own)}))
@@ -917,7 +917,7 @@ function applyMapStyle950(pitch){
  const paint=(id,k,v)=>{if(atlas7.getLayer(id))atlas7.setPaintProperty(id,k,v)};
  const visible=(id,on)=>{if(atlas7.getLayer(id))atlas7.setLayoutProperty(id,'visibility',on?'visible':'none')};
  for(const [id,k] of [['aura','fill-color'],['edge95','line-color'],['radius','line-color'],['playerHalo97','circle-color'],['track','circle-color']])paint(id,k,c);
- paint('roadGlow95','line-opacity',q==='high'?.16:.09);paint('energy8','line-opacity',q==='low'?.22:.58);
+ paint('roadGlow95','line-opacity',q==='high'?.12:.07);paint('energy8','line-opacity',q==='low'?.22:.58);
  paint('sectorGlow97','line-opacity',['case',['get','claimed'],q==='low'?.18:.5,0]);
  visible('beacon950',is3d&&q!=='low');visible('energyPulse950',q!=='low'&&!reduced);
  if(q==='low'||reduced)source7('energyPulse950',[]);
