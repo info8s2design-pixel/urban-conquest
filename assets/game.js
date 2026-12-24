@@ -7,50 +7,50 @@ function source7(name,features){if(atlas7&&atlas7.getSource(name))atlas7.getSour
 function feat7(type,coordinates,properties={}){return {type:'Feature',geometry:{type,coordinates},properties}}
 function ring7(c,r,n){let arr=[];for(let i=0;i<n;i++){let a=Math.PI*2*i/n;arr.push([c[0]+r*Math.sin(a)/111195/Math.cos(c[1]*rad7),c[1]+r*Math.cos(a)/111195])}arr.push(arr[0]);return arr}
 function style7(){
- const layers=[{id:'sky',type:'background',paint:{'background-color':'#061526'}}]
+ const layers=[{id:'sky',type:'background',paint:{'background-color':'#08090c'}}]
  function lay(id,type,source,paint,extra={}){layers.push({id,type,source:'planet','source-layer':source,paint,...extra})}
  const line=(id,source,c,w,extra={})=>lay(id,'line',source,{'line-color':c,'line-width':w},extra)
- lay('land','fill','landcover',{'fill-color':'#103137','fill-opacity':.78})
- lay('park','fill','park',{'fill-color':'#103d40','fill-opacity':.7})
- lay('water','fill','water',{'fill-color':'#075075'})
- line('streams','waterway','#147592',2)
+ lay('land','fill','landcover',{'fill-color':'#172021','fill-opacity':.78})
+ lay('park','fill','park',{'fill-color':'#192a27','fill-opacity':.7})
+ lay('water','fill','water',{'fill-color':'#102a38'})
+ line('streams','waterway','#345363',2)
  const major=['match',['get','class'],['motorway','primary','trunk','secondary'],1.55,['service','path','track'],.36,1]
  const width=n=>['interpolate',['exponential',1.8],['zoom'],12,['*',.65*n,major],16,['*',5*n,major],19,['*',28*n,major]]
  const roadFilter=['all',['==',['geometry-type'],'LineString'],['!=',['get','class'],'rail'],['!=',['get','brunnel'],'tunnel']]
- lay('roadGlow95','line','transportation',{'line-color':'#17baff','line-width':width(2.4),'line-opacity':.19,'line-blur':3},{minzoom:14,filter:roadFilter})
- line('outer','transportation','#1584b7',width(1.38),{filter:roadFilter})
- line('roads','transportation',['match',['get','class'],['primary','secondary','trunk','motorway'],'#b4e6f4',['path','service','track'],'#637b8a','#77adca'],width(1),{filter:roadFilter})
- line('rail','transportation','#a98563',1.5,{filter:['==',['get','class'],'rail']})
- lay('tunnels','line','transportation',{'line-color':'#608197','line-width':1.4,'line-dasharray':[2,3]},{filter:['==',['get','brunnel'],'tunnel']})
- lay('plots','fill','building',{'fill-color':'#2d4b68'}, {minzoom:13})
- line('footprints','building','#70bbd1',.72,{minzoom:14})
+ lay('roadGlow95','line','transportation',{'line-color':'#8ca9bd','line-width':width(2.4),'line-opacity':.12,'line-blur':3},{minzoom:14,filter:roadFilter})
+ line('outer','transportation','#3e4c59',width(1.38),{filter:roadFilter})
+ line('roads','transportation',['match',['get','class'],['primary','secondary','trunk','motorway'],'#c3d0db',['path','service','track'],'#637078','#8b99a6'],width(1),{filter:roadFilter})
+ line('rail','transportation','#88735f',1.5,{filter:['==',['get','class'],'rail']})
+ lay('tunnels','line','transportation',{'line-color':'#566675','line-width':1.4,'line-dasharray':[2,3]},{filter:['==',['get','brunnel'],'tunnel']})
+ lay('plots','fill','building',{'fill-color':'#22262d'}, {minzoom:13})
+ line('footprints','building','#535d69',.72,{minzoom:14})
  const height=['max',0,['to-number',['get','render_height'],7]]
- lay('blocks','fill-extrusion','building',{'fill-extrusion-color':['interpolate',['linear'],height,0,'#1f3651',11,'#204264',25,'#2a587b',43,'#3d7498',75,'#4786a3'],'fill-extrusion-height':height,'fill-extrusion-base':['max',0,['to-number',['get','render_min_height'],0]],'fill-extrusion-opacity':.92,'fill-extrusion-vertical-gradient':true},{minzoom:14,filter:['!=',['get','hide_3d'],true]})
- lay('names','symbol','transportation_name',{'text-color':'#edfbff','text-halo-color':'#081831','text-halo-width':1.6},{minzoom:14,layout:{'symbol-placement':'line','text-field':['coalesce',['get','name:it'],['get','name'],''],'text-font':['Noto Sans Regular'],'text-size':['interpolate',['linear'],['zoom'],14,11,17,13,19,15],'text-pitch-alignment':'viewport','symbol-spacing':320}})
- lay('places','symbol','place',{'text-color':'#def9ff','text-halo-color':'#071626','text-halo-width':2},{maxzoom:15,layout:{'text-field':['coalesce',['get','name:it'],['get','name'],''],'text-font':['Noto Sans Regular'],'text-size':14}})
- return {version:8,light:{anchor:'viewport',color:'#dcf6ff',intensity:.58,position:[1.2,225,38]},glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{planet:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers}
+ lay('blocks','fill-extrusion','building',{'fill-extrusion-color':['interpolate',['linear'],height,0,'#1d222a',11,'#292e37',25,'#343a44',43,'#414954',75,'#525d68'],'fill-extrusion-height':height,'fill-extrusion-base':['max',0,['to-number',['get','render_min_height'],0]],'fill-extrusion-opacity':1,'fill-extrusion-vertical-gradient':true},{minzoom:14,filter:['!=',['get','hide_3d'],true]})
+ lay('names','symbol','transportation_name',{'text-color':'#e4edf4','text-halo-color':'#080a0e','text-halo-width':1.6},{minzoom:14,layout:{'symbol-placement':'line','text-field':['coalesce',['get','name:it'],['get','name'],''],'text-font':['Noto Sans Regular'],'text-size':['interpolate',['linear'],['zoom'],14,11,17,13,19,15],'text-pitch-alignment':'viewport','symbol-spacing':320}})
+ lay('places','symbol','place',{'text-color':'#e0e9f1','text-halo-color':'#080a0e','text-halo-width':2},{maxzoom:15,layout:{'text-field':['coalesce',['get','name:it'],['get','name'],''],'text-font':['Noto Sans Regular'],'text-size':14}})
+ return {version:8,light:{anchor:'viewport',color:'#e0e9ff',intensity:.68,position:[1.2,225,38]},glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{planet:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers}
 }
 function grid7(){grid8()}
 function flip7(){gridOn7=!gridOn7;grid7();pin7();W7('grid7').style.color=gridOn7?'cyan':'white'}
-function pitch7(){let flat=atlas7.getPitch()>15;if(ready7)atlas7.setLayoutProperty('spires8','visibility',flat?'none':'visible');atlas7.easeTo({pitch:flat?0:52});W7('tilt7').textContent=flat?'3D':'2D';if(ready7)atlas7.setLayoutProperty('blocks','visibility',flat?'none':'visible')}
+function pitch7(){let flat=atlas7.getPitch()>15;if(ready7)atlas7.setLayoutProperty('spires8','visibility',flat?'none':'visible');atlas7.easeTo({pitch:flat?0:52});W7('tilt7').textContent=flat?'3D':'2D';if(ready7){atlas7.setLayoutProperty('blocks','visibility',flat?'none':'visible');applyMapStyle950(flat?0:52)}}
 function setup7(){
  ready7=true
  for(let id of ['sectors','range','player','target','selected97','capture97'])atlas7.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}})
  const layer=(id,type,source,paint,before)=>atlas7.addLayer({id,type,source,paint},before)
  layer('control','fill','sectors',{'fill-color':['get','t'],'fill-opacity':['get','alpha']},'blocks')
- layer('sectorGlow97','line','sectors',{'line-color':['get','t'],'line-width':5,'line-opacity':['case',['get','claimed'],.35,0],'line-blur':3},'blocks')
- layer('borders','line','sectors',{'line-color':['get','t'],'line-width':['case',['get','claimed'],2,0.8],'line-opacity':['case',['get','claimed'],.95,.38]},'blocks')
- layer('aura','fill','range',{'fill-color':'#00e7f8','fill-opacity':.08})
- layer('edge95','line','range',{'line-color':'#00edff','line-width':9,'line-blur':7,'line-opacity':.55})
- layer('radius','line','range',{'line-color':'#27ebff','line-width':2})
- layer('playerHalo97','circle','player',{'circle-color':'#5affff','circle-radius':19,'circle-opacity':.23,'circle-blur':.6})
- layer('track','circle','player',{'circle-color':'#00eaff','circle-radius':8,'circle-stroke-width':3,'circle-stroke-color':'white'})
+ layer('sectorGlow97','line','sectors',{'line-color':['get','t'],'line-width':5,'line-opacity':['case',['get','claimed'],.5,0],'line-blur':3},'blocks')
+ layer('borders','line','sectors',{'line-color':['get','t'],'line-width':['case',['get','claimed'],2,0.8],'line-opacity':['case',['get','claimed'],.95,.15]},'blocks')
+ layer('aura','fill','range',{'fill-color':colors[faction],'fill-opacity':.08})
+ layer('edge95','line','range',{'line-color':colors[faction],'line-width':9,'line-blur':7,'line-opacity':.55})
+ layer('radius','line','range',{'line-color':colors[faction],'line-width':2})
+ layer('playerHalo97','circle','player',{'circle-color':colors[faction],'circle-radius':19,'circle-opacity':.23,'circle-blur':.6})
+ layer('track','circle','player',{'circle-color':colors[faction],'circle-radius':8,'circle-stroke-width':3,'circle-stroke-color':'white'})
  layer('selectedFill97','fill','selected97',{'fill-color':'#edfbff','fill-opacity':.09})
  layer('selectedEdge97','line','selected97',{'line-color':'#e9ffff','line-width':3,'line-opacity':.95})
  layer('captureWave97','circle','capture97',{'circle-radius':20,'circle-color':'#fff','circle-opacity':0,'circle-stroke-width':3,'circle-stroke-color':['get','t'],'circle-stroke-opacity':.9})
  layer('pulse','circle','target',{'circle-radius':23,'circle-color':'#17fcff','circle-opacity':.28,'circle-blur':.43})
  layer('point','circle','target',{'circle-radius':9,'circle-color':'#10d7e9','circle-stroke-color':'#fff','circle-stroke-width':2})
- setup8();if(fix7&&!goal7)nearby83();pin7();atlas7.on('moveend',grid7)
+ setup8();applyMapStyle950();if(fix7&&!goal7)nearby83();pin7();atlas7.on('moveend',grid7)
 }
 function check7(){
  if(!ready7||!atlas7.isSourceLoaded('planet'))return
@@ -150,7 +150,7 @@ function theme95(selected=faction){
  const root=document.documentElement.style,i=Number.isInteger(selected)&&selected>=0&&selected<colors.length?selected:0;
  root.setProperty('--team',colors[i]);root.setProperty('--a',colors[i]);root.setProperty('--hue96',[-87,91,-125,0][i]+'deg');
  root.setProperty('--face',[7.4,36,64.6,94][i]+'%');
- document.documentElement.dataset.faction944=teams[i];
+ document.documentElement.dataset.faction944=teams[i];if(typeof applyMapStyle950==='function'&&ready7)applyMapStyle950();
 }
 function header95(){
  const online=window.onlineMode91,p=online?window.ucOnline91?.profile():null
@@ -355,28 +355,28 @@ function grid8(){
    let r=b+j,q=a+i-Math.round(j/2),x=side8*Math.sqrt(3)*(q+r*.5),y=1.5*side8*r,points=[],k=q+':'+r,own=owner8(k),tower=state8.cells[k]
    for(let h=0;h<6;h++)points.push(proj(x+side8*Math.sin(h*Math.PI/3),y+side8*Math.cos(h*Math.PI/3)))
    points.push(points[0])
-   data.push(feat7('Polygon',[points],{t:own<0?'#62d9f6':paint8(own),alpha:tower?.34:own<0?.015:.075,claimed:!!tower}))
+   data.push(feat7('Polygon',[points],{t:own<0?'#abb9c5':paint8(own),alpha:tower?.22:own<0?.008:.035,claimed:!!tower}))
    if(tower)for(let [dx,dy] of [[1,0],[0,1],[1,-1]]){
     const second=state8.cells[(q+dx)+':'+(r+dy)]
     if(second&&second.owner===own)paths.push(feat7('LineString',[tower.xy,second.xy],{t:paint8(own)}))
    }
   }
  }
- source7('sectors',data);source7('arcs8',paths)
+ source7('sectors',data);source7('arcs8',paths);mapLinks950=paths;
 }
 function rebuild8(){
  if(!ready7||!live7)return
  const points=atlas7.getZoom()>=14.6?targets8(atlas7.getCenter().toArray()).slice(0,70):[]
- const sig=(atlas7.getZoom()>=16?'detail:':'base:')+points.map(p=>p.key+'~'+owner8(p.sector)+'~'+(state8.cells[p.sector]?.level||0)).sort().join(';')
+ const sig=(atlas7.getZoom()>=17?'close:':atlas7.getZoom()>=16?'detail:':'base:')+(window.ucPerf946?.effective()||'medium')+':'+points.map(p=>p.key+'~'+owner8(p.sector)+'~'+(state8.cells[p.sector]?.level||0)).sort().join(';')
  if(sig===signature8)return
- signature8=sig;const blocks=[],icons=[]
+ signature8=sig;const blocks=[],icons=[],beacons=[],quality=window.ucPerf946?.effective()||'medium';
  for(let p of points){
   let base=state8.cells[p.sector],owner=owner8(p.sector),col=paint8(owner)
   let height=0
   for(let f of atlas7.queryRenderedFeatures(atlas7.project(p.xy),{layers:['plots']}))height=Math.max(height,Math.min(90,+f.properties.render_height||0))
   function piece(radius,bottom,top,color,sides=8){blocks.push(feat7('Polygon',[ring7(p.xy,radius,sides)],{b:height+bottom,h:height+top,t:color}))}
   let h=base?12+4*base.level:8
-  piece(5.2,0,2,'#192e48');piece(4.5,2,3,col)
+  piece(5.2,0,2,'#181c24');piece(4.5,2,3,col)
   if(base){
    const lv=Math.max(1,Math.min(10,Number(base.level)||1)),sides=[8,4,5,6][owner]||6,armor=['#36546c','#58343e','#284e43','#41395e'][owner]||'#354861';
    piece(5.1,3,4,armor,sides);
@@ -385,27 +385,30 @@ function rebuild8(){
    piece(3.4,5.8,h,'#18273c',6);piece(3.65,h-4,h-3,col,6);for(let j=1;j<=Math.floor((base.level-1)/2);j++)piece(3.9,6+j*5,7+j*5,col,6)
    piece(4.45+(lv>=7?.5:0),h,h+1.6,col,sides);
    const count=owner===1?4:owner===2?3:owner===3?6:4;
-   if(atlas7.getZoom()>=16){
+   if(atlas7.getZoom()>=16&&quality!=='low'){
     for(let j=0;j<count;j++){const a=j*Math.PI*2/count,xy=[p.xy[0]+3.7*Math.sin(a)/111195/Math.max(.05,Math.cos(p.xy[1]*rad7)),p.xy[1]+3.7*Math.cos(a)/111195];blocks.push(feat7('Polygon',[ring7(xy,owner===1?1.15:.65,owner===1?4:5)],{b:height+5,h:height+h-1,t:armor}));}
    }
    if(lv>=4)piece(4.8,h+2.7,h+3.1,armor,sides);
    if(lv>=7)piece(5.3,h+6.6,h+7,col,sides);
-   if(lv===10)piece(5.6,h+9,h+9.4,'#eafcff',sides);piece(3.7,h+1.6,h+2.6,'#354861',6)
+   if(lv===10)piece(5.6,h+9,h+9.4,'#eafcff',sides);
+   if(lv>=7&&atlas7.getZoom()>=17&&quality!=='low'){const top=h+10;beacons.push(feat7('Polygon',[ring7(p.xy,1.05,6)],{b:height+top,h:height+top+10+lv*2,t:col}));}piece(3.7,h+1.6,h+2.6,'#354861',6)
    for(let j=0;j<7;j++)piece(2.65-.57*Math.abs(j-3),h+3.4+j,h+4.4+j,j===3?'#efffff':col,5)
   }
   else {piece(.65,3,6,col);for(let n=0;n<7;n++)piece(Math.sqrt(13-(n-3)**2),6+n,7+n,n===3?'#ffffff':col)}
   icons.push(feat7('Point',p.xy,{t:col,k:p.sector,claimed:!!base,label:base?teams[owner]+' · LV '+base.level:'',priority:base?0:1}))
  }
- source7('build8',blocks);source7('icons8',icons);grid8()
+ source7('build8',blocks);source7('icons8',icons);source7('beacons950',beacons);grid8()
 }
 function setup8(){
- for(let id of ['arcs8','icons8','build8'])atlas7.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}})
+ for(let id of ['arcs8','icons8','build8','beacons950','energyPulse950'])atlas7.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}})
  const layer=(id,type,source,paint,extra={})=>atlas7.addLayer({id,type,source,paint,...extra},'aura')
  layer('energy8','line','arcs8',{'line-color':['get','t'],'line-width':11,'line-opacity':.6,'line-blur':7})
- layer('link8','line','arcs8',{'line-color':'#eeffff','line-width':1.9,'line-dasharray':[4,1]})
+ layer('link8','line','arcs8',{'line-color':['get','t'],'line-width':1.8,'line-opacity':.88});
+ layer('energyPulse950','circle','energyPulse950',{'circle-color':['get','t'],'circle-radius':4,'circle-opacity':.95,'circle-stroke-width':1,'circle-stroke-color':'#ffffff'},{minzoom:16.5});
  layer('halo8','circle','icons8',{'circle-color':['get','t'],'circle-radius':['case',['get','claimed'],18,10],'circle-opacity':['case',['get','claimed'],.65,.28],'circle-blur':.75})
  layer('node8','circle','icons8',{'circle-color':['get','t'],'circle-radius':['case',['get','claimed'],6,3],'circle-stroke-width':1.2,'circle-stroke-color':'white'})
  layer('spires8','fill-extrusion','build8',{'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-color':['get','t'],'fill-extrusion-opacity':1},{minzoom:15.5})
+ layer('beacon950','fill-extrusion','beacons950',{'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-color':['get','t'],'fill-extrusion-opacity':.38,'fill-extrusion-vertical-gradient':false},{minzoom:17});
  atlas7.addLayer({id:'sectorNames97',type:'symbol',source:'icons8',minzoom:17,filter:['==',['get','claimed'],true],layout:{'text-field':['get','label'],'text-font':['Noto Sans Regular'],'text-size':11,'text-offset':[0,1.3],'text-anchor':'top','text-max-width':10,'symbol-sort-key':['get','priority'],'text-pitch-alignment':'viewport'},paint:{'text-color':'#f0fbff','text-halo-color':'#071321','text-halo-width':2}});
  atlas7.on('idle',rebuild8);atlas7.on('moveend',rebuild8)
  atlas7.on('rotatestart',e=>{if(e.originalEvent)auto8=false})
@@ -904,3 +907,28 @@ function renderTactical948(){
  for(const [label,value] of x.metrics){const cell=document.createElement('div'),name=document.createElement('small'),val=document.createElement('strong');cell.className='tacticalMetric948';name.textContent=label;val.textContent=value;cell.append(name,val);stats.append(cell)}
  W7('tacticalNote948').textContent=x.note;
 }
+
+ // Cosmetic-only map enhancements. No changes to coordinates, sectors or server rules.
+var mapLinks950=[],mapStyleKey950='';
+function applyMapStyle950(pitch){
+ if(!ready7||!atlas7)return;
+ const q=window.ucPerf946?.effective()||'medium',reduced=window.ucPerf946?.reduced()||false,c=colors[faction],is3d=(pitch??atlas7.getPitch())>15,key=[q,reduced,c,is3d].join(':');
+ if(key===mapStyleKey950)return;mapStyleKey950=key;
+ const paint=(id,k,v)=>{if(atlas7.getLayer(id))atlas7.setPaintProperty(id,k,v)};
+ const visible=(id,on)=>{if(atlas7.getLayer(id))atlas7.setLayoutProperty(id,'visibility',on?'visible':'none')};
+ for(const [id,k] of [['aura','fill-color'],['edge95','line-color'],['radius','line-color'],['playerHalo97','circle-color'],['track','circle-color']])paint(id,k,c);
+ paint('roadGlow95','line-opacity',q==='high'?.16:.09);paint('energy8','line-opacity',q==='low'?.22:.58);
+ paint('sectorGlow97','line-opacity',['case',['get','claimed'],q==='low'?.18:.5,0]);
+ visible('beacon950',is3d&&q!=='low');visible('energyPulse950',q!=='low'&&!reduced);
+ if(q==='low'||reduced)source7('energyPulse950',[]);
+ signature8='';if(live7)rebuild8();
+}
+window.addEventListener('resize',()=>{if(ready7&&live7)applyMapStyle950()});
+let pulseVisible950=false;
+setInterval(()=>{
+ if(!ready7||!atlas7)return;
+ const q=window.ucPerf946?.effective()||'medium',on=live7&&!document.hidden&&!fight7&&!window.ucPerf946?.reduced()&&q!=='low'&&atlas7.getZoom()>=16.5&&mapLinks950.length>0;
+ if(!on){if(pulseVisible950){source7('energyPulse950',[]);pulseVisible950=false}return}
+ const t=(performance.now()%2800)/2800,points=mapLinks950.slice(0,q==='high'?32:14).map((f,i)=>{const a=f.geometry.coordinates[0],b=f.geometry.coordinates[1],u=(t+i*.13)%1;return feat7('Point',[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u],{t:f.properties.t})});
+ source7('energyPulse950',points);pulseVisible950=true;
+},180);
