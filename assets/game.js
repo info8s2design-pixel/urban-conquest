@@ -158,7 +158,7 @@ function header95(){
  const level=online?(p?.level??1):Math.floor(xp/300)+1
  W7('faction81').textContent=teams[faction]
  const bar=W7('level95')
- bar.firstChild.textContent='LV '+level
+ bar.firstChild.textContent='LV '+level+(typeof agentRank953==='function'?' · '+agentRank953(level)[1]:'')
  bar.querySelector('b').style.width=(online?(xp%1000)/10:(xp%300)/3)+'%'
  bar.title=xp+' XP';if(typeof syncAgentRank953==='function')syncAgentRank953(level,faction,online?p?.id:'local')
 }
