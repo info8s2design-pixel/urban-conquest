@@ -36,7 +36,7 @@ V.append(R.domElement);S.add(room,board,actor)
 R.setPixelRatio(window.ucPerf946?.ratio(1.7)??Math.min(1.7,devicePixelRatio))
 let J={},robot,angle=.2,grab=null,phase=0,last=0,tiles=[],to=new T.Vector3(),pos=to.clone(),goal='0,0',yaw=0
 function material(id){
- return new T.MeshStandardMaterial({color:id==='Signal'?colors[faction]:id==='Graphite'?0x213447:0x9ab3cf,side:T.DoubleSide,roughness:.37,metalness:.48,emissive:id==='Signal'?colors[faction]:0,emissiveIntensity:.75})
+ return new T.MeshStandardMaterial({color:id==='Signal'?colors[faction]:id==='Graphite'?0x213447:0x9ab3cf,side:T.DoubleSide,roughness:.28,metalness:.72,emissive:id==='Signal'?colors[faction]:0,emissiveIntensity:.75})
 }
 function add(g,id,v){let a=new T.BufferGeometry();a.setAttribute('position',new T.Float32BufferAttribute(v,3));a.computeVertexNormals();g.add(new T.Mesh(a,material(id)))}
 function clean(g){g.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});g.clear()}

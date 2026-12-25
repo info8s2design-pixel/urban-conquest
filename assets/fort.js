@@ -64,7 +64,7 @@ try{
  const data=catalog[teams[faction]+types[part]]
  fort.rotation.set(0,0,0);fort.scale.setScalar(1)
  for(let name in data){let mesh=new THREE.BufferGeometry();mesh.setAttribute('position',new THREE.Float32BufferAttribute(data[name],3));mesh.computeVertexNormals()
- let mat=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,color:name==='Signal'?colors[faction]:name==='Graphite'?0x1b3754:0x8aaed0,metalness:.36,roughness:.36,emissive:name==='Signal'?colors[faction]:0x000000,emissiveIntensity:.72})
+ let mat=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,color:name==='Signal'?colors[faction]:name==='Graphite'?0x1b3754:0x8aaed0,metalness:.68,roughness:.28,emissive:name==='Signal'?colors[faction]:0x000000,emissiveIntensity:.72})
  fort.add(new THREE.Mesh(mesh,mat))}
  let box=new THREE.Box3().setFromObject(fort),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3())
  for(const obj of fort.children)obj.position.sub(center)
