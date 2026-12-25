@@ -267,19 +267,20 @@ async function pollIntel919(){
  const uid=window.ucOnline91.profile().id;intelBusy919=true;
  try{const r=await window.ucOnline91.intelligence();if(window.onlineMode91&&window.ucOnline91.profile()?.id===uid)badge919(r.unread)}catch{}finally{intelBusy919=false}
 }
-function openIntel919(){
+function openNpc964(){if(!window.onlineMode91||!window.ucOnline91.profile()){flash8('NPC Intelligence disponibile nella modalità online');return}openIntel919(true)}
+function openIntel919(npcOnly=false){
  if(!window.onlineMode91||!window.ucOnline91.profile()||onlineBusy91||fight7)return;
  ++progressEpoch98;++rankEpoch915;const epoch=++intelEpoch919,box=$('detail92');box.replaceChildren();active81(0);
  const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.textContent=txt;e.className=cls;return e};
- box.append(el('h2','Intelligence Center'));
+ box.append(el('h2',npcOnly?'NPC Intelligence':'Intelligence Center'));if(npcOnly)box.append(el('p','Fazioni NPC attive ogni 30 minuti. Protezione conquista: 24 ore. Preavviso assedio: 6 ore. Rinforza la torre per respingere un assedio. Avvisi disponibili qui anche dopo la riconnessione.','npcInfo964'));
  const status=el('p','Sincronizzazione…','rankStatus915'),list=el('div','','intelList919'),controls=el('div','','rankTabs915');
- const refresh=el('button','Aggiorna'),seen=el('button','Segna come lette');controls.append(refresh,seen);box.append(controls,status,list);
+ const refresh=el('button','Aggiorna'),seen=el('button','Segna come lette');controls.append(refresh,seen);if(npcOnly){seen.hidden=true;const all=el('button','Tutti gli eventi');all.onclick=()=>openIntel919();controls.append(all)}box.append(controls,status,list);
  const valid=()=>epoch===intelEpoch919&&window.onlineMode91&&panel92.open&&!box.hidden&&list.isConnected;
  let busy=false,last=null;
  async function load(mark=false){if(busy)return;busy=true;refresh.disabled=seen.disabled=true;
  try{const r=await window.ucOnline91.intelligence(mark?last:null);if(!valid())return;badge919(r.unread);status.textContent=r.unread+' non lette · Ultimi 50 eventi';list.replaceChildren();last=r.events[0]?.id??null;
- for(const ev of r.events){const row=el('article','','intelRow919'+(ev.seen?'':' intelNew919'));const kind=({capture:'CONQUISTA',lost:'TERRITORIO PERSO',victory:'VITTORIA',attack:'ATTACCO NEMICO',battle:'BATTAGLIA',defeat:'SCONFITTA',defended:'DIFESA',upgrade:'RINFORZO',clan_join:'CLAN',clan_leave:'CLAN',clan_role:'RUOLI',clan_leader:'LEADER'})[ev.kind]||'EVENTO';row.dataset.kind=ev.kind;row.append(el('small',kind),el('strong',ev.detail),el('small',new Date(ev.created_at).toLocaleString('it-IT')));list.append(row)}
- if(!r.events.length)list.append(el('p','Nessun evento registrato.'));
+ for(const ev of r.events.filter(e=>!npcOnly||/NPC/i.test(e.detail))){const row=el('article','','intelRow919'+(ev.seen?'':' intelNew919'));const kind=({capture:'CONQUISTA',lost:'TERRITORIO PERSO',victory:'VITTORIA',attack:'ATTACCO NEMICO',battle:'BATTAGLIA',defeat:'SCONFITTA',defended:'DIFESA',upgrade:'RINFORZO',clan_join:'CLAN',clan_leave:'CLAN',clan_role:'RUOLI',clan_leader:'LEADER'})[ev.kind]||'EVENTO';row.dataset.kind=ev.kind;row.append(el('small',/Assedio NPC/i.test(ev.detail)?'ASSEDIO NPC':kind),el('strong',ev.detail),el('small',new Date(ev.created_at).toLocaleString('it-IT')));list.append(row)}
+ if(!list.childElementCount)list.append(el('p',npcOnly?'Nessun avviso NPC negli ultimi 50 eventi.':'Nessun evento registrato.'));
  }catch(e){if(valid())status.textContent='Registro non disponibile: '+e.message}finally{busy=false;refresh.disabled=false;seen.disabled=last===null}}
  refresh.onclick=()=>load();seen.onclick=()=>load(true);show92('detail92');load();
 }
