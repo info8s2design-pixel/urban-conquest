@@ -376,21 +376,31 @@ function rebuild8(){
   let h=base?12+4*base.level:8
   piece(5.2,0,2,'#181c24');piece(4.5,2,3,col)
   if(base){
-   const lv=Math.max(1,Math.min(10,Number(base.level)||1)),sides=[8,4,5,6][owner]||6,armor=['#36546c','#58343e','#284e43','#41395e'][owner]||'#354861';
-   piece(5.1,3,4,armor,sides);
-   piece(4.7,4,5,col,sides);
-   piece(4.2,3,5,'#233348',6);piece(4.35,5,5.8,col,6)
-   piece(3.4,5.8,h,'#18273c',6);piece(3.65,h-4,h-3,col,6);for(let j=1;j<=Math.floor((base.level-1)/2);j++)piece(3.9,6+j*5,7+j*5,col,6)
-   piece(4.45+(lv>=7?.5:0),h,h+1.6,col,sides);
-   const count=owner===1?4:owner===2?3:owner===3?6:4;
-   if(atlas7.getZoom()>=16&&quality!=='low'){
-    for(let j=0;j<count;j++){const a=j*Math.PI*2/count,xy=[p.xy[0]+3.7*Math.sin(a)/111195/Math.max(.05,Math.cos(p.xy[1]*rad7)),p.xy[1]+3.7*Math.cos(a)/111195];blocks.push(feat7('Polygon',[ring7(xy,owner===1?1.15:.65,owner===1?4:5)],{b:height+5,h:height+h-1,t:armor}));}
+   const lv=Math.max(1,Math.min(10,Number(base.level)||1)),stage=lv>=7?2:lv>=4?1:0,armor=['#36546c','#58343e','#284e43','#41395e'][owner]||'#354861';
+   function off(r,b,t,c,s,a,d){const xy=[p.xy[0]+d*Math.sin(a)/111195/Math.max(.05,Math.cos(p.xy[1]*rad7)),p.xy[1]+d*Math.cos(a)/111195];blocks.push(feat7('Polygon',[ring7(xy,r,s)],{b:height+b,h:height+t,t:c}))}
+   const detail=atlas7.getZoom()>=16&&quality!=='low';
+   if(owner===0){
+    piece(5.1,3,5,armor,4);piece(3.2,5,h-2,'#192b3a',4);piece(4.3,h-2,h,armor,4);piece(2.4,h+1,h+6,col,4);
+    for(let j=0;j<4;j++)off(1.05+stage*.18,5,h-3,armor,4,j*Math.PI/2,3.8);
+    if(stage>=1)piece(4.5,h+7,h+7.6,col,8);
+    if(stage===2)piece(5,h+9,h+9.7,col,8);
+   }else if(owner===1){
+    piece(5.5,3,6,armor,4);piece(4.3,6,h*.68,'#301c25',4);piece(3.4,h*.68,h,armor,4);
+    for(let j=0;j<4;j++){const a=j*Math.PI/2;off(1.5+stage*.25,5,h+stage*2,armor,3,a,4);off(.65,h+stage*2,h+4+stage*2,col,3,a,4)}
+    for(let j=0;j<5;j++)piece(2.8-.45*Math.abs(j-2),h+j,h+j+1,col,8);
+   }else if(owner===2){
+    piece(4.7,3,5,armor,7);piece(2.5,5,h,'#17352b',7);
+    for(let j=0;j<(detail?9:5);j++){const n=detail?9:5,a=j*.95;off(1.3+stage*.18,5+j*(h-5)/n,5+(j+1)*(h-5)/n+1,j%2?armor:col,7,a,3.2)}
+    for(let j=0;j<5;j++)piece(2.8-.4*Math.abs(j-2),h+j,h+j+1,col,9);
+    if(stage>=1)for(let j=0;j<3;j++)off(1.2,4,h*.48,armor,7,j*Math.PI*2/3,4);
+   }else{
+    piece(4.8,3,4.5,armor,6);piece(3.1,5,h*.62,'#242033',3);piece(2.3,h*.62,h-2,armor,3);
+    for(let j=0;j<7;j++)piece(2.9-.65*Math.abs(j-3),h+j,h+j+1,j===3?'#e9d8ff':col,4);
+    if(stage>=1)for(let j=0;j<3;j++)off(1.15,h*.55,h*.78,armor,3,j*Math.PI*2/3,4);
+    if(stage===2)for(let j=0;j<3;j++)off(.8,h+1,h+5,col,3,j*Math.PI*2/3,4.5);
    }
-   if(lv>=4)piece(4.8,h+2.7,h+3.1,armor,sides);
-   if(lv>=7)piece(5.3,h+6.6,h+7,col,sides);
-   if(lv===10)piece(5.6,h+9,h+9.4,'#eafcff',sides);
-   if(lv>=7&&atlas7.getZoom()>=17&&quality!=='low'){const top=h+10;beacons.push(feat7('Polygon',[ring7(p.xy,1.05,6)],{b:height+top,h:height+top+10+lv*2,t:col}));}piece(3.7,h+1.6,h+2.6,'#354861',6)
-   for(let j=0;j<7;j++)piece(2.65-.57*Math.abs(j-3),h+3.4+j,h+4.4+j,j===3?'#efffff':col,5)
+   if(lv===10)piece(4.5,h+10,h+10.5,'#eafcff',owner===0?4:6);
+   if(lv>=7&&atlas7.getZoom()>=17&&quality!=='low')beacons.push(feat7('Polygon',[ring7(p.xy,1.05,6)],{b:height+h+11,h:height+h+21+lv*2,t:col}));
   }
   else {piece(.65,3,6,col);for(let n=0;n<7;n++)piece(Math.sqrt(13-(n-3)**2),6+n,7+n,n===3?'#ffffff':col)}
   icons.push(feat7('Point',p.xy,{t:col,k:p.sector,claimed:!!base,label:base?teams[owner]+' · LV '+base.level:'',priority:base?0:1}))
@@ -788,17 +798,30 @@ function startTower924(){
  const enemy=owner8(goal7?.sector),color=paint8(enemy),group=new T.Group();scene.add(group);scene.add(new T.AmbientLight(0xc5e7ff,.85));const light=new T.DirectionalLight(0xffffff,1.3);light.position.set(4,8,5);scene.add(light);
  const metal=new T.MeshStandardMaterial({color:0x172b42,metalness:.65,roughness:.45}),glow=new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.75,metalness:.25,roughness:.3}),trim=new T.MeshStandardMaterial({color:0x465970,metalness:.7,roughness:.35});
  function mesh(geo,mat,x,y,z){const obj=new T.Mesh(geo,mat);obj.position.set(x,y,z);group.add(obj);return obj}
- mesh(new T.CylinderGeometry(1.3,1.65,.3,6),metal,0,.15,0);mesh(new T.CylinderGeometry(1.22,1.4,.09,6),glow,0,.34,0);mesh(new T.CylinderGeometry(.56,.92,2.6,6),metal,0,1.68,0);mesh(new T.CylinderGeometry(.65,.85,.14,6),trim,0,1,0);mesh(new T.CylinderGeometry(.62,.67,.12,6),glow,0,2.82,0);
- for(let i=0;i<6;i++){const a=i*Math.PI/3;const fin=mesh(new T.BoxGeometry(.14,1.9,.18),trim,Math.cos(a)*.7,1.55,Math.sin(a)*.7);fin.rotation.y=-a;mesh(new T.BoxGeometry(.065,1.45,.075),glow,Math.cos(a)*.8,1.55,Math.sin(a)*.8)}
- const lv=Math.max(1,Math.min(10,Number(state8.cells[goal7?.sector]?.level)||1)),armor=mesh(new T.CylinderGeometry(1.02,1.26,.23,enemy===1?4:6),trim,0,.68,0);
- for(let j=0;j<Math.floor((lv-1)/2);j++){const tier=mesh(new T.CylinderGeometry(.76,.88,.11,enemy===1?4:6),glow,0,1.05+j*.36,0);}
- const core=mesh(new T.OctahedronGeometry(.65+lv*.018),glow,0,3.65,0);core.scale.y=1.35;
- const ring=mesh(new T.TorusGeometry(1.05,.035,8,48),glow,0,3.55,0);ring.rotation.x=Math.PI/2;
- const ring2=mesh(new T.TorusGeometry(1.25,.025,8,48),glow,0,.48,0);ring2.rotation.x=Math.PI/2;
- if(enemy===1){mesh(new T.ConeGeometry(.3,.9,4),trim,0,4.7,0)}else if(enemy===2){for(let i=0;i<3;i++){const a=i*2*Math.PI/3;mesh(new T.ConeGeometry(.18,.7,5),glow,Math.cos(a)*.8,3.05,Math.sin(a)*.8)}}else if(enemy===3){ring.rotation.x=Math.PI/3}else if(enemy===0){mesh(new T.BoxGeometry(.9,.1,.9),trim,0,3,0)}
- if(lv>=4){for(let j=0;j<4;j++){const a=j*Math.PI/2;mesh(new T.CylinderGeometry(.09,.16,.85,5),trim,Math.cos(a)*1.02,.92,Math.sin(a)*1.02)}}
- if(lv>=7){const halo=mesh(new T.TorusGeometry(1.24,.045,6,36),glow,0,2.95,0);halo.rotation.x=Math.PI/2;}
- if(lv===10){const crown=mesh(new T.TorusGeometry(.92,.065,6,36),glow,0,4.35,0);crown.rotation.x=Math.PI/2;}
+ const lv=Math.max(1,Math.min(10,Number(state8.cells[goal7?.sector]?.level)||1)),stage=lv>=7?2:lv>=4?1:0;
+ const cylinder=(r1,r2,h,y,mat,sides=8,x=0,z=0)=>mesh(new T.CylinderGeometry(r1,r2,h,sides),mat,x,y,z);
+ const box=(w,h,d,x,y,z,mat)=>mesh(new T.BoxGeometry(w,h,d),mat,x,y,z);
+ const torus=(r,t,y,mat=glow)=>{const o=mesh(new T.TorusGeometry(r,t,6,32),mat,0,y,0);o.rotation.x=Math.PI/2;return o};
+ let core;
+ if(enemy===0){
+  cylinder(1.35,1.55,.28,.14,metal,4);cylinder(1.3,1.3,.07,.32,glow,4);box(1.05,2.4,1.05,0,1.55,0,metal);
+  for(let i=0;i<4;i++){const a=i*Math.PI/2;box(.32+stage*.06,2.1,.32,Math.cos(a)*.95,1.46,Math.sin(a)*.95,trim);box(.10,1.5,.1,Math.cos(a)*1.13,1.5,Math.sin(a)*1.13,glow)}
+  box(1.5,.22,1.5,0,2.85,0,trim);core=box(.85,.85,.85,0,3.65,0,glow);torus(1.08,.035,3.65);if(stage>=1)torus(1.2,.045,2.95);if(stage===2)torus(1.28,.045,4.25);
+ }else if(enemy===1){
+  cylinder(1.45,1.65,.35,.175,metal,4);cylinder(1.28,1.5,.12,.4,glow,4);cylinder(.85,1.16,2.3,1.58,metal,4);
+  for(let i=0;i<4;i++){const a=i*Math.PI/2,x=Math.cos(a)*1.05,z=Math.sin(a)*1.05;cylinder(.28,.48,2.45+stage*.32,1.6,trim,3,x,z);mesh(new T.ConeGeometry(.35,.8+stage*.16,3),glow,x,3.05+stage*.2,z)}
+  core=mesh(new T.IcosahedronGeometry(.69,1),glow,0,3.65,0);cylinder(.65,.94,.18,2.95,trim,4);if(stage>=1)cylinder(1.2,1.35,.2,.77,trim,4);
+ }else if(enemy===2){
+  cylinder(1.28,1.55,.3,.15,metal,7);cylinder(1.16,1.28,.09,.34,glow,7);cylinder(.46,.77,2.7,1.69,metal,9);
+  for(let j=0;j<3;j++){const pts=[];for(let i=0;i<=22;i++){const t=i/22,a=t*Math.PI*2.3+j*Math.PI*2/3;pts.push(new T.Vector3((.72+t*.08)*Math.cos(a),.45+t*2.8,(.72+t*.08)*Math.sin(a)))}mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),28,.10+stage*.025,6,false),j===0?glow:trim,0,0,0)}
+  core=mesh(new T.SphereGeometry(.59,16,12),glow,0,3.65,0);if(stage>=1)for(let i=0;i<3;i++){const a=i*Math.PI*2/3;mesh(new T.ConeGeometry(.22,.85,6),trim,Math.cos(a)*.9,1.2,Math.sin(a)*.9)}
+ }else{
+  cylinder(1.3,1.5,.24,.12,metal,6);torus(1.15,.045,.28);cylinder(.38,.93,2.25,1.45,metal,3);cylinder(.28,.45,.47,2.9,trim,3);
+  core=mesh(new T.OctahedronGeometry(.65),glow,0,3.65,0);core.scale.y=1.48;
+  const halo=torus(1.02,.025,3.65);halo.rotation.x=Math.PI/3;
+  for(let i=0;i<3+stage*2;i++){const a=i*Math.PI*2/(3+stage*2);const f=mesh(new T.OctahedronGeometry(.22+stage*.05),i%2?trim:glow,Math.cos(a)*1.02,2.1+i%3*.45,Math.sin(a)*1.02);f.scale.y=2.2}
+ }
+ if(lv===10)torus(1.25,.04,4.55);
  host.append(renderer.domElement);host.classList.add('webgl924');tower924={renderer,scene,host};towerPulse924=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=0;const energyMat=new T.MeshBasicMaterial({color,transparent:true,opacity:.24,depthWrite:false});const shield=mesh(new T.TorusGeometry(1.45,.025,6,40),energyMat,0,2.25,0);shield.rotation.x=Math.PI/2;
  function frame(t){if(!tower924||tower924.renderer!==renderer||!fight7||document.hidden){stopTower924();return}towerFrame924=requestAnimationFrame(frame);if(t-last<1000/(window.ucPerf946?.fps()||30)-1)return;last=t;const pulse=Math.abs(towerPulse924);if(!reduced){group.rotation.y=t*.00045;core.rotation.y=t*.0015;core.position.y=3.65+Math.sin(t*.002)*.07;group.scale.setScalar(1-pulse*.035)}const health=fight7?Math.max(0,1-fight7.h/fight7.needed):1;energyMat.opacity=.12+.18*health+(reduced?0:pulse*.28);if(!reduced){shield.rotation.y=Math.sin(t*.001)*.35;shield.scale.setScalar(1+(1-health)*.15+pulse*.12);}glow.emissiveIntensity=.65+health*.35+(reduced?0:pulse*2);towerPulse924*=.83;renderer.render(scene,camera)}
