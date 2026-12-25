@@ -367,18 +367,26 @@ function setupTowerLayer967(){
  if(!atlas7||mapTower967||typeof THREE==='undefined')return;
  const T=THREE;
  const layer={id:'realTowers967',type:'custom',renderingMode:'3d',
- onAdd(map,gl){this.map=map;this.camera=new T.Camera();this.scene=new T.Scene();this.scene.add(new T.HemisphereLight(0xeaf4ff,0x8392a5,2.1));const l=new T.DirectionalLight(0xffffff,2.1);l.position.set(3,5,4);this.scene.add(l);this.renderer=new T.WebGLRenderer({canvas:map.getCanvas(),context:gl,antialias:true});this.renderer.autoClear=false;this.renderer.setPixelRatio(1);this.models=[];this.matrix=new T.Matrix4();this.ready=true;},
- clear(){for(const o of this.models||[]){this.scene.remove(o);o.traverse(m=>{m.geometry?.dispose();m.material?.dispose()})}this.models=[];},
- update(points){if(!this.ready)return;this.clear();const quality=window.ucPerf946?.effective()||'medium';if(!this.projectionReady||quality==='low'||this.map.getZoom()<15.5)return;const limit=quality==='medium'?20:quality==='ultra'?55:35;for(const p of points.filter(p=>state8.cells[p.sector]).slice(0,limit)){const t=state8.cells[p.sector],model=realisticTower967(T,t.owner,t.level,quality==='medium'?1:2).group;const coord=maplibregl.MercatorCoordinate.fromLngLat(p.xy,p.alt967||0);const unit=coord.meterInMercatorCoordinateUnits(),scale=(12+4*t.level)/4.3*unit;model.userData.mapTransform968=new T.Matrix4().compose(new T.Vector3(coord.x,coord.y,coord.z),new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2),new T.Vector3(scale,scale,-scale));model.visible=false;this.scene.add(model);this.models.push(model);p.render967=true;}},
- render(gl,input){if(!this.ready)return;const matrix=Array.isArray(input)||ArrayBuffer.isView(input)?input:input?.defaultProjectionData?.mainMatrix||input?.modelViewProjectionMatrix;if(!matrix)return;if(!this.projectionReady){this.projectionReady=true;signature8='';}if(!this.models.length)return;if(this.map.getPitch()<15)return;this.matrix.fromArray(matrix);this.renderer.resetState();this.renderer.setViewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);for(const model of this.models){model.visible=true;this.camera.projectionMatrix.multiplyMatrices(this.matrix,model.userData.mapTransform968);this.camera.projectionMatrixInverse.copy(this.camera.projectionMatrix).invert();this.renderer.render(this.scene,this.camera);model.visible=false;}},
- onRemove(){this.clear();this.renderer?.dispose();this.ready=false;mapTower967=null;}
+ onAdd(map,gl){this.map=map;this.camera=new T.Camera();this.scene=new T.Scene();this.renderer=new T.WebGLRenderer({canvas:map.getCanvas(),context:gl,antialias:true});this.renderer.autoClear=false;this.renderer.setPixelRatio(1);this.models=[];this.matrix=new T.Matrix4();this.ready=true;},
+ clear(){for(const o of this.models||[]){this.scene.remove(o);o.traverse(m=>{if(!m.geometry?.userData.shared969)m.geometry?.dispose();m.material?.dispose()})}this.models=[];},
+ update(points){if(!this.ready)return;this.clear();const quality=window.ucPerf946?.effective()||'medium';if(!this.projectionReady||this.map.getPitch()<15||this.map.getZoom()<15.5)return;const limit=quality==='low'?6:quality==='medium'?20:quality==='ultra'?55:35;for(const p of points.filter(p=>state8.cells[p.sector]).slice(0,limit)){const t=state8.cells[p.sector],model=towers969.create(T,t.owner,t.level).group;const coord=maplibregl.MercatorCoordinate.fromLngLat(p.xy,p.alt967||0);const unit=coord.meterInMercatorCoordinateUnits(),scale=(11+2.6*t.level)/4.3*unit;model.userData.mapTransform968=new T.Matrix4().compose(new T.Vector3(coord.x,coord.y,coord.z),new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2),new T.Vector3(scale,scale,-scale));model.visible=false;this.scene.add(model);this.models.push(model);p.render967=true;}},
+ render(gl,input){if(!this.ready)return;const matrix=Array.isArray(input)||ArrayBuffer.isView(input)?input:input?.defaultProjectionData?.mainMatrix||input?.modelViewProjectionMatrix;if(!matrix)return;if(!this.projectionReady){this.projectionReady=true;signature8='';}if(!this.models.length)return;if(this.map.getPitch()<15)return;this.matrix.fromArray(matrix);this.renderer.resetState();this.renderer.setViewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);const frustum=new T.Frustum();
+ for(const model of this.models){
+ const now=performance.now(),a=this.map.getBearing()*Math.PI/180,p=this.map.getPitch()*Math.PI/180;
+ model.material.uniforms.eye.value.set(-Math.sin(a)*Math.sin(p),Math.cos(p),Math.cos(a)*Math.sin(p));
+ model.userData.tick969(now);
+ this.camera.projectionMatrix.multiplyMatrices(this.matrix,model.userData.mapTransform968);if(!frustum.setFromProjectionMatrix(this.camera.projectionMatrix).intersectsSphere(model.geometry.boundingSphere))continue;
+ model.visible=true;this.camera.projectionMatrixInverse.copy(this.camera.projectionMatrix).invert();this.renderer.render(this.scene,this.camera);model.visible=false;}
+ if(!towers969.quiet&&window.ucPerf946?.effective()!=='low'&&!this.timer969&&!document.hidden&&!fight7)this.timer969=setTimeout(()=>{this.timer969=0;if(this.ready&&live7&&!document.hidden&&!fight7)this.map.triggerRepaint()},125);
+ },
+ onRemove(){clearTimeout(this.timer969);this.clear();this.renderer?.dispose();this.ready=false;mapTower967=null;}
  };
  try{atlas7.addLayer(layer);mapTower967=layer}catch(e){mapTower967=null}
 }
 function rebuild8(){
  if(!ready7||!live7)return
  const points=atlas7.getZoom()>=14.6?targets8(atlas7.getCenter().toArray()).slice(0,70):[]
- const sig=(atlas7.getZoom()>=17?'close:':atlas7.getZoom()>=16?'detail:':'base:')+(window.ucPerf946?.effective()||'medium')+':'+points.map(p=>p.key+'~'+owner8(p.sector)+'~'+(state8.cells[p.sector]?.level||0)).sort().join(';')
+ const sig=[atlas7.getPitch()>=15,atlas7.getZoom()>=15.5].join('/')+(atlas7.getZoom()>=17?'close:':atlas7.getZoom()>=16?'detail:':'base:')+(window.ucPerf946?.effective()||'medium')+':'+points.map(p=>p.key+'~'+owner8(p.sector)+'~'+(state8.cells[p.sector]?.level||0)).sort().join(';')
  if(sig===signature8)return
  signature8=sig;const blocks=[],icons=[],beacons=[],quality=window.ucPerf946?.effective()||'medium';
  for(let p of points){
@@ -391,30 +399,10 @@ function rebuild8(){
   let h=base?12+4*base.level:8
   piece(5.2,0,2,'#292f38',16);piece(4.5,2,3,col,16)
   if(base){
-   const lv=Math.max(1,Math.min(10,Number(base.level)||1)),stage=lv>=7?2:lv>=4?1:0,armor=['#36546c','#58343e','#284e43','#41395e'][owner]||'#354861';
-   function off(r,b,t,c,s,a,d){const xy=[p.xy[0]+d*Math.sin(a)/111195/Math.max(.05,Math.cos(p.xy[1]*rad7)),p.xy[1]+d*Math.cos(a)/111195];blocks.push(feat7('Polygon',[ring7(xy,r,s)],{b:height+b,h:height+t,t:c}))}
-   const detail=atlas7.getZoom()>=16&&quality!=='low';
-   if(owner===0){
-    piece(5.1,3,5,armor,4);piece(3.2,5,h-2,'#192b3a',4);piece(4.3,h-2,h,armor,4);piece(2.4,h+1,h+6,col,4);
-    for(let j=0;j<4;j++)off(1.05+stage*.18,5,h-3,armor,4,j*Math.PI/2,3.8);
-    if(stage>=1)piece(4.5,h+7,h+7.6,col,8);
-    if(stage===2)piece(5,h+9,h+9.7,col,8);
-   }else if(owner===1){
-    piece(5.5,3,6,armor,4);piece(4.3,6,h*.68,'#301c25',4);piece(3.4,h*.68,h,armor,4);
-    for(let j=0;j<4;j++){const a=j*Math.PI/2;off(1.5+stage*.25,5,h+stage*2,armor,3,a,4);off(.65,h+stage*2,h+4+stage*2,col,3,a,4)}
-    for(let j=0;j<5;j++)piece(2.8-.45*Math.abs(j-2),h+j,h+j+1,col,8);
-   }else if(owner===2){
-    piece(4.7,3,5,armor,7);piece(2.5,5,h,'#17352b',7);
-    for(let j=0;j<(detail?9:5);j++){const n=detail?9:5,a=j*.95;off(1.3+stage*.18,5+j*(h-5)/n,5+(j+1)*(h-5)/n+1,j%2?armor:col,7,a,3.2)}
-    for(let j=0;j<5;j++)piece(2.8-.4*Math.abs(j-2),h+j,h+j+1,col,9);
-    if(stage>=1)for(let j=0;j<3;j++)off(1.2,4,h*.48,armor,7,j*Math.PI*2/3,4);
-   }else{
-    piece(4.8,3,4.5,armor,6);piece(3.1,5,h*.62,'#242033',3);piece(2.3,h*.62,h-2,armor,3);
-    for(let j=0;j<7;j++)piece(2.9-.65*Math.abs(j-3),h+j,h+j+1,j===3?'#e9d8ff':col,4);
-    if(stage>=1)for(let j=0;j<3;j++)off(1.15,h*.55,h*.78,armor,3,j*Math.PI*2/3,4);
-    if(stage===2)for(let j=0;j<3;j++)off(.8,h+1,h+5,col,3,j*Math.PI*2/3,4.5);
-   }
-   if(lv===10)piece(4.5,h+10,h+10.5,'#eafcff',owner===0?4:6);
+   const lv=Math.max(1,Math.min(10,Number(base.level)||1));
+   // Distant sectors and plan view use low-cost circular beacons.
+   piece(3.75,3,4.5,'#182635',20);piece(3.3,4.5,5,col,20);
+   piece(1.55,5,7,'#46546a',16);piece(1.2,7,8,col,16);
    if(lv>=7&&atlas7.getZoom()>=17&&quality!=='low')beacons.push(feat7('Polygon',[ring7(p.xy,1.05,6)],{b:height+h+11,h:height+h+21+lv*2,t:col}));
   }
   else {piece(.8,3,6,'#697780',12);piece(2.4,6,6.8,'#74828b',16);piece(1.7,6.8,8.2,'#b1bbc0',16);piece(1.1,8.2,9,'#d7e1e4',16)}
@@ -806,59 +794,23 @@ function impactCombat924(hit,won=false){
 }
 function stopTower924(){
  cancelAnimationFrame(towerFrame924);towerFrame924=0;
- if(tower924){const {renderer,scene,host}=tower924;scene.traverse(o=>{o.geometry?.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose()}});renderer.dispose();renderer.forceContextLoss?.();renderer.domElement.remove();host.classList.remove('webgl924');tower924=null}
+ if(tower924){const {renderer,scene,host}=tower924;scene.traverse(o=>{if(!o.geometry?.userData.shared969)o.geometry?.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose()}});renderer.dispose();renderer.forceContextLoss?.();renderer.domElement.remove();host.classList.remove('webgl924');tower924=null}
 }
 // Shared smooth faction architecture, in metres relative to a normalized local origin.
-function realisticTower967(T,enemy,lv,detail=2){
- const group=new T.Group(),color=paint8(enemy),stage=lv>=7?2:lv>=4?1:0,n=detail===0?8:detail===1?16:24;
- const metal=new T.MeshPhongMaterial({color:[0x4d6374,0x655057,0x45675a,0x56506d][enemy]||0x4d6374,emissive:0x101419,emissiveIntensity:.3,specular:0x667789,shininess:28,side:T.DoubleSide});
- const trim=new T.MeshPhongMaterial({color:[0x8097a8,0x967b7e,0x739c84,0x9384ae][enemy]||0x8097a8,specular:0xaaaaaa,shininess:36,side:T.DoubleSide});
- const glow=new T.MeshPhongMaterial({color:new T.Color(color).multiplyScalar(.65),emissive:color,emissiveIntensity:.22,specular:0xbac7d3,shininess:42,side:T.DoubleSide});
- function mesh(geo,mat,x=0,y=0,z=0){const o=new T.Mesh(geo,mat);o.position.set(x,y,z);group.add(o);return o}
- function lathe(profile,mat=metal){return mesh(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),n),mat)}
- function ring(r,t,y,mat=glow){const o=mesh(new T.TorusGeometry(r,t,6,n*2),mat,0,y,0);o.rotation.x=Math.PI/2;return o}
- function tube(points,r,mat=trim){return mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),detail===0?12:28,r,detail===0?5:8,false),mat)}
- lathe([[0,0],[1.35,0],[1.5,.12],[1.49,.22],[1.28,.34],[1.08,.38],[0,.38]]);ring(1.33,.045,.24);ring(1.13,.025,.38,trim);
- let core;
- if(enemy===0){
- lathe([[0,.35],[.88,.35],[.95,.52],[.68,.78],[.52,1.3],[.58,2.4],[.86,2.8],[.87,2.95],[.6,3.05],[0,3.05]]);
- for(let i=0;i<4;i++){const a=i*Math.PI/2,cs=Math.cos(a),sn=Math.sin(a);tube([[cs*1.03,.42,sn*1.03],[cs*.92,1.15,sn*.92],[cs*.75,2.45,sn*.75],[cs*1.0,2.95,sn*1.0]],.12+stage*.045);tube([[cs*1.13,.48,sn*1.13],[cs*1.02,1.15,sn*1.02],[cs*.87,2.45,sn*.87]],.025,glow)}
- core=mesh(new T.SphereGeometry(.55,n,n/2),glow,0,3.65,0);for(let i=0;i<2+stage;i++){let o=ring(.82+i*.11,.035,3.65, i===1?trim:glow);o.rotation.set(Math.PI/2+i*.55,i*.5,0)}
- }else if(enemy===1){
- lathe([[0,.35],[1.18,.35],[1.25,.58],[.99,.84],[1.05,1.17],[.78,1.75],[.69,2.5],[.92,2.85],[.82,3.02],[0,3.02]]);
- for(let i=0;i<4;i++){const a=i*Math.PI/2,c=Math.cos(a),s=Math.sin(a);tube([[c*1.16,.45,s*1.16],[c*1.05,1.4,s*1.05],[c*.98,2.65,s*.98],[c*.75,3.5+stage*.2,s*.75]],.23+stage*.03);tube([[c*1.38,.6,s*1.38],[c*1.26,1.4,s*1.26],[c*1.15,2.35,s*1.15]],.04,glow)}
- core=mesh(new T.SphereGeometry(.63,n,n/2),glow,0,3.65,0);ring(.77,.08,3.42,trim);ring(.77,.05,3.89);if(stage>0)ring(1.08,.08,1.1,trim);
- }else if(enemy===2){
- lathe([[0,.35],[.85,.35],[.65,.75],[.37,1.4],[.45,2.15],[.7,2.8],[.46,3.05],[0,3.05]]);
- for(let j=0;j<3+stage;j++){const pts=[];for(let i=0;i<=24;i++){const t=i/24,a=t*7.7+j*Math.PI*2/(3+stage);pts.push([(.92-.16*t)*Math.cos(a),.43+t*2.85,(.92-.16*t)*Math.sin(a)])}tube(pts,.115+stage*.025,j%2?trim:glow)}
- core=mesh(new T.SphereGeometry(.58,n,n/2),glow,0,3.65,0);core.scale.y=1.16;
- }else{
- lathe([[0,.35],[.96,.35],[.82,.52],[.56,1.0],[.4,1.9],[.25,2.75],[.42,3.04],[0,3.04]]);
- for(let i=0;i<3+stage*2;i++){const a=i*Math.PI*2/(3+stage*2),c=Math.cos(a),s=Math.sin(a);tube([[c*.92,.66,s*.92],[c*1.0,1.65,s*1.0],[c*.74,2.7,s*.74]],.12,trim);const f=mesh(new T.SphereGeometry(.19,n,8),i%2?trim:glow,c*1.05,2.3+i%3*.34,s*1.05);f.scale.y=2.2}
- core=mesh(new T.IcosahedronGeometry(.63,detail===0?0:1),glow,0,3.65,0);core.scale.y=1.48;const o=ring(.96,.025,3.65);o.rotation.x=1.0;
- }
- if(stage>=1)ring(1.03,.035,2.75,trim);if(lv===10)ring(1.21,.04,4.55);
- return {group,core,glow,mesh};
-}
-
 function startTower924(){
  stopTower924();const host=W7('ar914').querySelector('.target914');if(!window.THREE&&typeof THREE==='undefined')return;
  let renderer=null,scene=null;
  try{
  const T=THREE;renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(window.ucPerf946?.ratio(1.5)??Math.min(1.5,devicePixelRatio||1));renderer.setSize(240,290,false);scene=new T.Scene();const camera=new T.PerspectiveCamera(36,240/290,.1,80);camera.position.set(5,3.8,8);camera.lookAt(0,2.4,0);
- const enemy=owner8(goal7?.sector),color=paint8(enemy),group=new T.Group();scene.add(group);scene.add(new T.AmbientLight(0xc5e7ff,.85));const light=new T.DirectionalLight(0xffffff,1.3);light.position.set(4,8,5);scene.add(light);
- const metal=new T.MeshStandardMaterial({color:0x172b42,metalness:.65,roughness:.45}),glow=new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.75,metalness:.25,roughness:.3}),trim=new T.MeshStandardMaterial({color:0x465970,metalness:.7,roughness:.35});
- function mesh(geo,mat,x,y,z){const obj=new T.Mesh(geo,mat);obj.position.set(x,y,z);group.add(obj);return obj}
+ const enemy=owner8(goal7?.sector),color=paint8(enemy);
  const lv=Math.max(1,Math.min(10,Number(state8.cells[goal7?.sector]?.level)||1));
- scene.remove(group);metal.dispose();glow.dispose();trim.dispose();
- const model=realisticTower967(T,enemy,lv,window.ucPerf946?.effective()==='low'?0:2);scene.add(model.group);
- const actualGroup=model.group,core=model.core,actualGlow=model.glow;
- const actualMesh=model.mesh;
+ const model=towers969.create(T,enemy,lv),actualGroup=model.group;scene.add(actualGroup);
+ const actualMesh=(geo,mat,x,y,z)=>{const obj=new T.Mesh(geo,mat);obj.position.set(x,y,z);actualGroup.add(obj);return obj};
  host.append(renderer.domElement);host.classList.add('webgl924');tower924={renderer,scene,host};towerPulse924=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=0;const energyMat=new T.MeshBasicMaterial({color,transparent:true,opacity:.24,depthWrite:false});const shield=actualMesh(new T.TorusGeometry(1.45,.025,6,40),energyMat,0,2.25,0);shield.rotation.x=Math.PI/2;
- function frame(t){if(!tower924||tower924.renderer!==renderer||!fight7||document.hidden){stopTower924();return}towerFrame924=requestAnimationFrame(frame);if(t-last<1000/(window.ucPerf946?.fps()||30)-1)return;last=t;const pulse=Math.abs(towerPulse924);if(!reduced){actualGroup.rotation.y=t*.00045;core.rotation.y=t*.0015;core.position.y=3.65+Math.sin(t*.002)*.07;actualGroup.scale.setScalar(1-pulse*.035)}const health=fight7?Math.max(0,1-fight7.h/fight7.needed):1;energyMat.opacity=.12+.18*health+(reduced?0:pulse*.28);if(!reduced){shield.rotation.y=Math.sin(t*.001)*.35;shield.scale.setScalar(1+(1-health)*.15+pulse*.12);}actualGlow.emissiveIntensity=.15+health*.15+(reduced?0:pulse*.5);towerPulse924*=.83;renderer.render(scene,camera)}
+ function frame(t){if(!tower924||tower924.renderer!==renderer||!fight7||document.hidden){stopTower924();return}towerFrame924=requestAnimationFrame(frame);if(t-last<1000/(window.ucPerf946?.fps()||30)-1)return;last=t;const pulse=Math.abs(towerPulse924);if(!reduced){actualGroup.rotation.y=t*.00045;model.uniforms.eye.value.set(5,1.4,8).applyAxisAngle(actualGroup.up,-actualGroup.rotation.y);actualGroup.scale.setScalar(1-pulse*.035)}const health=fight7?Math.max(0,1-fight7.h/fight7.needed):1;energyMat.opacity=.12+.18*health+(reduced?0:pulse*.28);if(!reduced){shield.rotation.y=Math.sin(t*.001)*.35;shield.scale.setScalar(1+(1-health)*.15+pulse*.12);}actualGroup.userData.tick969(t,pulse+health*.2);towerPulse924*=.83;renderer.render(scene,camera)}
  towerFrame924=requestAnimationFrame(frame);
- }catch(e){if(scene)scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()});renderer?.dispose();host.classList.remove('webgl924');renderer?.domElement.remove();tower924=null}
+ }catch(e){if(scene)scene.traverse(o=>{if(!o.geometry?.userData.shared969)o.geometry?.dispose();o.material?.dispose?.()});renderer?.dispose();host.classList.remove('webgl924');renderer?.domElement.remove();tower924=null}
 }
 
 function syncSectorPanel931(){

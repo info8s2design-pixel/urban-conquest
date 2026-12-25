@@ -1,4 +1,5 @@
 'use strict';
+let rankArtSeq953=0;
 const launcher92=$('launch92'), panel92=$('panel92'), gps92=$('gps92');
 const panes92=['settings92','online90','appSettings85','detail92'];
 function alignPanels12(){
@@ -577,7 +578,6 @@ function agentRanks953(){return [[1,'Recluta'],[3,'Cadetto'],[5,'Operativo'],[8,
 function agentRank953(lv){return agentRanks953().filter(r=>Number(lv)>=r[0]).at(-1)||agentRanks953()[0]}
 
 // Original scalable rank artwork, with faction-tinted enamel and unique central symbols.
-let rankArtSeq953=0;
 function rankBadge953(rank,f,compact=false){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),i=rank[2],tier=Math.floor(i/5),step=i%5,c=colors[f]||'#b9d1df',uid='rankArt'+(++rankArtSeq953),metal='url(#'+uid+'m)',enamel='url(#'+uid+'e)';
  svg.setAttribute('viewBox','0 0 128 128');svg.setAttribute('class','rankBadge953'+(compact?' compactRank953':''));svg.setAttribute('aria-hidden','true');
