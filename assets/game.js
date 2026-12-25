@@ -81,7 +81,7 @@ function enter7(){
  atlas7.on('dragstart',()=>{clearTimeout(timer82);track7=false})
  atlas7.on('dragend',pause82)
  atlas7.on('moveend',()=>{clearTimeout(window.geoSync925);if(window.onlineMode91)window.geoSync925=setTimeout(refreshOnline91,900)})
- atlas7.on('click',e=>{if(fight7)return
+ atlas7.on('click',e=>{if(fight7)return;if(atlas7.getLayer('supplyIcon956')&&atlas7.queryRenderedFeatures(e.point,{layers:['supplyIcon956']}).length)return;
    const poi=all8().map(p=>({...p,d:atlas7.project(p.xy).dist(e.point)})).sort((a,b)=>a.d-b.d)[0]
    if(poi&&poi.d<25)target7(poi);else target7({name:'Punto osservato',xy:e.lngLat.toArray(),inspect:true})
  })
@@ -949,7 +949,7 @@ function territoryNetwork954(cells,team){
  return {own,groups,expansion,links:groups.reduce((n,x)=>n+x.links,0),isolated:groups.filter(x=>x.keys.length===1).length};
 }
 function sectorCenter954(k){const [q,r]=k.split(':').map(Number);return [side8*Math.sqrt(3)*(q+r/2)/earth8/rad7,Math.atan(Math.sinh(1.5*side8*r/earth8))/rad7]}
-function networkFocus954(k){if(!ready7||!live7||fight7)return;const xy=state8.cells[k]?.xy||sectorCenter954(k);if(!xy.every(Number.isFinite)||Math.abs(xy[1])>85.05113)return;if($('panel92').open)$('panel92').close();$('radar8').hidden=true;active81(0);pause82();target7({sector:k,xy,key:xy.map(n=>n.toFixed(5)).join(','),name:state8.cells[k]?.name||'Settore '+k});atlas7.easeTo({center:xy,zoom:Math.max(16.7,atlas7.getZoom())})}
+function networkFocus954(k){if(!ready7||!live7||fight7)return;const xy=state8.cells[k]?.xy||sectorCenter954(k);if(!xy.every(Number.isFinite)||Math.abs(xy[1])>85.05113)return;if($('panel92').open)$('panel92').close();$('radar8').hidden=true;active81(0);clearTimeout(timer82);track7=false;target7({sector:k,xy,key:xy.map(n=>n.toFixed(5)).join(','),name:state8.cells[k]?.name||'Settore '+k});atlas7.easeTo({center:xy,zoom:Math.max(16.7,atlas7.getZoom())})}
 
 // Defense Center: descriptive assessment of existing tower levels and known neighbors.
 function defenseState955(cells,team,online,uid){
@@ -967,7 +967,7 @@ function defenseState955(cells,team,online,uid){
 // Offline timed drops; online uses the existing server-authoritative allied collection.
 function supplyHash956(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0}
 function supplyWindow956(){return Math.floor(Date.now()/21600000)}
-function supplyLocal956(){const day=new Date().toISOString().slice(0,10);if(state8.supply956?.day!==day)state8.supply956={day,claimed:[]};return state8.supply956}
+function supplyLocal956(){const day=new Date().toISOString().slice(0,10);if(state8.supply956?.day!==day||!Array.isArray(state8.supply956.claimed))state8.supply956={day,claimed:[]};return state8.supply956}
 function supplyDrops956(){
  if(!ready7||!atlas7)return [];
  const online=!!window.onlineMode91,center=atlas7.getCenter().toArray(),windowId=supplyWindow956(),rows=[];
@@ -979,8 +979,8 @@ function supplyDrops956(){
 }
 function claimSupply956(key){
  if(window.onlineMode91||fight7||!fresh7()||key8(fix7.xy)!==key)return false;
- const drop=supplyDrops956().find(x=>x.key===key&&!x.online),data=supplyLocal956();if(!drop||data.claimed.length>=3||data.claimed.includes(drop.id))return false;
- data.claimed.push(drop.id);store8();d.ti+=drop.reward;save();recordBattle952('resource',key,'Supply Drop recuperato',drop.reward,0);read7();flash8('SUPPLY DROP · +'+drop.reward+' Ti');return true
+ const data=supplyLocal956(),id=supplyWindow956()+'|'+key;if(supplyHash956(id)%19!==0||data.claimed.length>=3||data.claimed.includes(id))return false;
+ data.claimed.push(id);try{localStorage.setItem('uc.territory8',JSON.stringify(state8))}catch{data.claimed.pop();flash8('Salvataggio non disponibile');return false}d.ti+=50;save();recordBattle952('resource',key,'Supply Drop recuperato',50,0);read7();flash8('SUPPLY DROP · +50 Ti');return true
 }
 function setupSupply956(){
  atlas7.addSource('supply956',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
@@ -989,5 +989,5 @@ function setupSupply956(){
  atlas7.addLayer({id:'supplyLabel956',type:'symbol',source:'supply956',minzoom:16,layout:{'text-field':['get','label'],'text-font':['Noto Sans Regular'],'text-size':10,'text-offset':[0,1.4]},paint:{'text-color':'#ffe6a1','text-halo-color':'#080a10','text-halo-width':1}});
  atlas7.on('click','supplyIcon956',e=>{const key=e.features?.[0]?.properties?.key;if(key&&!fight7)openSupply956(key)});
 }
-var supplySignature956='';
-function renderSupply956(){if(!ready7||!atlas7?.getSource('supply956'))return;const rows=supplyDrops956(),sig=rows.map(x=>x.key+':'+x.reward+':'+(x.id||'online')).join(';');if(sig===supplySignature956)return;supplySignature956=sig;source7('supply956',rows.map(x=>feat7('Point',x.xy,{key:x.key,label:x.online?'25 Ti':'SUPPLY +50 Ti'})))}
+var supplySignature956='',supplyRenderAt958=0;
+function renderSupply956(){if(!ready7||!atlas7?.getSource('supply956')||document.hidden||!live7)return;const now=Date.now();if(now-supplyRenderAt958<1000)return;supplyRenderAt958=now;const rows=atlas7.getZoom()<14.6?[]:supplyDrops956(),sig=rows.map(x=>x.key+':'+x.reward+':'+(x.id||'online')).join(';');if(sig===supplySignature956)return;supplySignature956=sig;source7('supply956',rows.map(x=>feat7('Point',x.xy,{key:x.key,label:x.online?'25 Ti':'SUPPLY +50 Ti'})))}
