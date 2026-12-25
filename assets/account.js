@@ -105,6 +105,7 @@ $('onlineLogout90').onclick=()=>action(async()=>{if(onlineBusy91)throw Error('Co
 form.addEventListener('submit',e=>{e.preventDefault();$('onlineLogin90').click()});
 if(location.hash.includes('access_token=')||location.hash.includes('error_description=')){window.authReturn93=true;history.replaceState(null,'',location.pathname+location.search);message('Conferma email: accedi con le tue credenziali.')}
 window.ucOnline91={
+ arsenal:async(p_action='read',p_item='pulse')=>{const uid=profile?.id;if(!uid)throw Error('Profilo richiesto');const r=await request('/rest/v1/rpc/arsenal_971','POST',{p_action,p_item},await token());if(uid!==profile?.id||!Array.isArray(r?.owned))throw Error('Arsenale non disponibile');profile.titanium=r.titanium;render();return r},
  saved:()=>!!session,
  active(on){active=on;schedule()},
  resume(){entering=true;if(session){message('Accesso in corso…');return action(load)}else message('Accedi o crea un account per giocare online.')},
