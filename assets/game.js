@@ -248,7 +248,7 @@ function hit7(){
  if(fight7?.online)return fireOnline913();
  if(!fight7||Date.now()<stamp7)return
  if(!allowed7())return end7('Sfida sospesa. Verifica distanza e precisione GPS.')
- stamp7=Date.now()+400;let g=fight7;g.n--
+ stamp7=Date.now()+400;window.ucSound936?.laser();let g=fight7;g.n--
  const hit=Math.abs(g.x-50)<=radius()
  if(hit)g.h++
  updateCombat924();impactCombat924(hit,g.h===g.needed);
@@ -702,7 +702,7 @@ async function beginOnline913(){
 async function fireOnline913(){
  const f=fight7;if(!f?.online||onlineBusy91||Date.now()<stamp7)return;
  if(!inSector913(f.sector))return end7('Sfida sospesa: verifica GPS');
- stamp7=Date.now()+450;onlineBusy91=true;W7('hit7').disabled=true;
+ stamp7=Date.now()+450;window.ucSound936?.laser();onlineBusy91=true;W7('hit7').disabled=true;
  try{const r=await window.ucOnline91.fireCombat(f.id,fix913());if(fight7!==f)return;
  f.h=r.hits;f.n=r.shots;updateCombat924();impactCombat924(r.hit,r.status==='won');const point=W7('arena96').querySelector('i');point.style.background=r.hit?'#8fffff':'#ff793d';
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)point.animate?.([{opacity:1,transform:'scale(.4)'},{opacity:0,transform:'scale(2.6)'}],{duration:340});
