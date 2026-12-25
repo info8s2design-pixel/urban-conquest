@@ -1,4 +1,4 @@
-const CACHE='urban-conquest-0.9.56';
+const CACHE='urban-conquest-0.9.57';
 const RESOURCES=["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./assets/performance946.js", "./assets/art96.js", "./assets/badge-art933.js", "./assets/story-art929.js", "./assets/audio-art936.js", "./assets/sound936.js", "./assets/desktop940.js", "./assets/core940.js", "./assets/menu.js", "./assets/app.js", "./assets/account.js", "./assets/avatar-models.js", "./assets/avatar.js", "./assets/faction-poster.png", "./assets/fort-models.js", "./assets/fort.js", "./assets/game.js", "./assets/maplibre.js", "./assets/three.js"];
 const ALLOWED=new Set(RESOURCES.map(p=>new URL(p,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(RESOURCES.filter(p=>p!=="./assets/audio-art936.js")).then(()=>self.skipWaiting()))));
