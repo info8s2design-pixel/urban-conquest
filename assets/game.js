@@ -661,22 +661,22 @@ window.readOnline91=function(){
  const p=window.ucOnline91?.profile(),b=W7('pick7'),earn=W7('earn8'),k=goal7?.sector,tower=state8.cells[k];
  W7('balance8').textContent=(p?.titanium??0)+' Ti';W7('total8').textContent='ONLINE · '+(p?teams[p.faction]:'Account richiesto');W7('total8').style.color=colors[faction];
  earn.hidden=true;b.hidden=!!fight7||!k;if(fight7||!k)return;
- const allied=tower?.owner===faction,own=tower?.ownerId===p?.id,cost=towerPrice935(tower?.level||1),ok=!!p&&onlineReady91&&!onlineBusy91&&inSector913(k);
- b.disabled=!ok||(allied&&(!own||tower.level>=10||p.titanium<cost));
- b.textContent=onlineBusy91?'Operazione in corso…':!p?'Accedi per giocare':!onlineReady91?'Sincronizzazione online…':gpsBlock94()||(!inSector913(k)?'Entra nel settore':!tower?'Conquista settore':!allied?'Attacca · '+label8(tower.owner):!own?'Torre alleata':tower.level>=10?'Difesa massima · LV 10':p.titanium<cost?'Servono '+cost+' Ti':'Rinforza · '+cost+' Ti');
+ const allied=tower?.owner===faction,own=!!p&&tower?.ownerId===p.id,cost=towerPrice935(tower?.level||1),ok=!!p&&onlineReady91&&!onlineBusy91&&inSector913(k),remote=!!p&&onlineReady91&&!onlineBusy91&&allied&&own;
+ b.disabled=remote?tower.level>=10||p.titanium<cost:!ok||allied;
+ b.textContent=onlineBusy91?'Operazione in corso…':!p?'Accedi per giocare':!onlineReady91?'Sincronizzazione online…':(allied&&own?(tower.level>=10?'Difesa massima · LV 10':p.titanium<cost?'Servono '+cost+' Ti':'Rinforza · '+cost+' Ti'):allied?'Torre alleata':gpsBlock94()||(!inSector913(k)?'Entra nel settore':!tower?'Conquista settore':'Attacca · '+label8(tower.owner)));
  earn.hidden=!allied||!inSector913(k)||collected913.has(collectionKey913(k));earn.disabled=!ok;
 };
 function onlineAction913(){
- if(fight7||onlineBusy91||!onlineReady91||!inSector913(goal7?.sector))return;
- const t=state8.cells[goal7.sector];if(!t)return window.captureOnline91();if(t.owner===faction)return towerOnline913('upgrade');return beginOnline913();
+ if(fight7||onlineBusy91||!onlineReady91||!goal7?.sector)return;
+ const t=state8.cells[goal7.sector];if(t?.owner===faction)return towerOnline913('upgrade');if(!inSector913(goal7.sector))return;if(!t)return window.captureOnline91();return beginOnline913();
 }
-async function towerOnline913(action){
- const k=goal7?.sector,t=state8.cells[k],p=window.ucOnline91.profile();
- if(!p||fight7||onlineBusy91||!onlineReady91||!inSector913(k)||!t||t.owner!==faction)return;
+async function towerOnline913(action,k=goal7?.sector){
+ const t=state8.cells[k],p=window.ucOnline91.profile();
+ if(!p||fight7||onlineBusy91||!onlineReady91||(action!=='upgrade'&&!inSector913(k))||!t||t.owner!==faction)return;
  if(action==='upgrade'&&(t.ownerId!==p.id||t.level>=10||p.titanium<towerPrice935(t.level)))return;
  if(action==='collect'&&collected913.has(collectionKey913(k)))return;
  const epoch=onlineEpoch91;onlineBusy91=true;read7();
- try{await window.ucOnline91.towerAction(action,k,fix913());if(epoch!==onlineEpoch91)return;
+ try{await window.ucOnline91.towerAction(action,k,action==='upgrade'?null:fix913());if(epoch!==onlineEpoch91)return;
  if(action==='collect')collected913.add(collectionKey913(k));
  flash8(action==='collect'?'Raccolti 25 Ti':'Torre rinforzata');await refreshOnline91();
  }catch(e){if(epoch===onlineEpoch91){if(action==='collect'&&/già raccolte/i.test(e.message))collected913.add(collectionKey913(k));flash8(e.message)}}
