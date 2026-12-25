@@ -776,7 +776,7 @@ function impactCombat924(hit,won=false){
  towerPulse924=hit?1:-1;
  cinematicImpact938(hit,won);
  const impact=W7('impact924');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&impact.animate){impact.style.color=hit?'#8fffff':'#ff793d';impact.animate([{opacity:.95,transform:'translate(-50%,-50%) scale(.25)'},{opacity:0,transform:'translate(-50%,-50%) scale(2.4)'}],{duration:380})}
- if(window.ucSound936?.vibration()){try{navigator.vibrate?.(won?[55,45,95]:hit?45:15)}catch{}}if(effects924()){try{if(audio924?.state==='running'){const t=audio924.currentTime,o=audio924.createOscillator(),v=audio924.createGain();o.type=hit?'triangle':'sine';o.frequency.setValueAtTime(won?760:hit?430:180,t);o.frequency.exponentialRampToValueAtTime(won?1100:hit?170:85,t+.16);v.gain.setValueAtTime(.0001+.055*(window.ucSound936?.effectVolume()??1),t);v.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(v);v.connect(audio924.destination);o.start(t);o.stop(t+.21)}}catch{}}
+ if(window.ucSound936?.vibration()){try{navigator.vibrate?.(won?[55,45,95]:hit?45:15)}catch{}}
 }
 function stopTower924(){
  cancelAnimationFrame(towerFrame924);towerFrame924=0;
