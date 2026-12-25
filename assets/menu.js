@@ -621,3 +621,19 @@ function rankBadge953(rank,f,compact=false){
  return svg
 }
 function syncAgentRank953(lv,f,key){const rank=agentRank953(lv),host=$('rankHud953');if(!host)return;const sig=rank[2]+':'+f;if(host.dataset.rank!==sig){host.replaceChildren(rankBadge953(rank,f,true));host.dataset.rank=sig;host.title=rank[1];host.setAttribute('aria-label',rank[1])}if(!key)return;try{const k='uc.rank953.'+key,prev=localStorage.getItem(k);localStorage.setItem(k,String(rank[2]));if(prev!==null&&Number(prev)<rank[2]){host.animate?.([{scale:1},{scale:1.55},{scale:1}],{duration:850});flash8('NUOVO GRADO · '+rank[1])}}catch{}}
+
+function openNetwork954(){
+ if(fight7||onlineBusy91||!live7||!ready7)return;
+ const box=$('detail92'),online=!!window.onlineMode91;active81(0);$('radar8').hidden=true;box.replaceChildren();++intelEpoch919;++rankEpoch915;++progressEpoch98;
+ const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
+ const title=el('h2','Territory Network'),status=el('p','','rankStatus915'),summary=el('div','','battleSummary952'),controls=el('div','','rankTabs915'),refresh=el('button','Aggiorna rete'),scope=el('select'),list=el('div','','networkList954');
+ for(const [v,t] of [['all','Tutta la fazione'],['connected','Reti connesse'],['isolated','Torri isolate'],['expansion','Espansione strategica']]){const o=el('option',t);o.value=v;scope.append(o)}scope.setAttribute('aria-label','Filtro rete territoriale');controls.append(scope,refresh);box.append(title,status,summary,controls,list);show92('detail92');
+ const valid=()=>list.isConnected&&panel92.open&&!box.hidden&&online===!!window.onlineMode91;
+ function render(){if(!valid())return;const data=territoryNetwork954(state8.cells,faction);summary.replaceChildren();list.replaceChildren();status.textContent=online?(onlineReady91?'Online · Territori caricati nell’area, non classifica globale':'Online · Dati non sincronizzati: visualizzazione indicativa'):'Offline · Torri costruite nella partita locale';
+ for(const [n,v] of [['Torri',data.own.size],['Collegamenti',data.links],['Reti connesse',data.groups.filter(g=>g.keys.length>1).length],['Torri isolate',data.isolated]]){const cell=el('div');cell.append(el('strong',String(v)),el('small',n));summary.append(cell)}
+ const mode=scope.value;if(mode==='expansion'){list.append(el('p','Settori adiacenti senza torre, da verificare sulla mappa. I collegamenti sono potenziali e non attribuiscono bonus.'));
+ for(const x of data.expansion.slice(0,30)){const row=el('article','','networkRow954'),go=el('button','Mostra sulla mappa');row.append(el('strong',x.networks>1?'Ponte strategico':'Estensione rete'),el('small','Settore '+x.key+' · '+x.links+' torri adiacenti · '+x.networks+' reti'),go);go.onclick=()=>networkFocus954(x.key);list.append(row)}if(!data.expansion.length)list.append(el('p','Conquista una torre per individuare nuove connessioni.'));return}
+ const groups=data.groups.filter(g=>mode==='all'||(mode==='connected'?g.keys.length>1:g.keys.length===1));for(const [i,g] of groups.entries()){const row=el('article','','networkRow954'),go=el('button','Mostra sulla mappa');row.append(el('strong',g.keys.length===1?'Torre isolata':'Rete '+(data.groups.indexOf(g)+1)),el('small',g.keys.length+' torri · '+g.links+' collegamenti · Somma livelli '+g.power),go);go.onclick=()=>networkFocus954(g.keys[0]);list.append(row)}if(!groups.length)list.append(el('p','Nessuna rete per questo filtro.'));
+ }
+ scope.onchange=render;refresh.onclick=async()=>{refresh.disabled=true;try{if(online)await refreshOnline91();render()}finally{refresh.disabled=false}};render();
+}

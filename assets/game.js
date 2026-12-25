@@ -936,3 +936,17 @@ setInterval(()=>{
 // Local operation history, independent of online server events.
 function localBattle952(){try{const a=JSON.parse(localStorage.getItem('uc.battle952')||'[]');return Array.isArray(a)?a:[]}catch{return []}}
 function recordBattle952(kind,sector,detail,ti,xp){try{const rows=localBattle952();rows.unshift({kind,sector:String(sector||''),detail,ti,xp,created_at:new Date().toISOString()});localStorage.setItem('uc.battle952',JSON.stringify(rows.slice(0,200)))}catch{}}
+
+// Territory Network: topology derived from confirmed towers, never from unbuilt sectors.
+function neighbors954(k){const [q,r]=k.split(':').map(Number);return [[1,0],[0,1],[1,-1],[-1,0],[0,-1],[-1,1]].map(([x,y])=>(q+x)+':'+(r+y))}
+function territoryNetwork954(cells,team){
+ const own=new Map(Object.entries(cells).filter(([k,v])=>/^-?\d+:-?\d+$/.test(k)&&v.owner===team&&Array.isArray(v.xy)&&v.xy.length===2&&v.xy.every(Number.isFinite))),seen=new Set(),groups=[];
+ for(const k of own.keys()){if(seen.has(k))continue;const queue=[k];seen.add(k);let links=0,power=0;for(let i=0;i<queue.length;i++){const id=queue[i];power+=Number(own.get(id).level)||1;for(const n of neighbors954(id)){if(!own.has(n))continue;links++;if(!seen.has(n)){seen.add(n);queue.push(n)}}}groups.push({keys:queue,links:links/2,power})}
+ groups.sort((a,b)=>b.keys.length-a.keys.length||b.links-a.links);const candidates=new Map();
+ for(const k of own.keys())for(const n of neighbors954(k)){if(cells[n])continue;if(!candidates.has(n))candidates.set(n,new Set());candidates.get(n).add(k)}
+ const groupOf=new Map();groups.forEach((v,i)=>v.keys.forEach(k=>groupOf.set(k,i)));
+ const expansion=[...candidates].map(([key,adj])=>({key,links:adj.size,networks:new Set([...adj].map(k=>groupOf.get(k))).size})).sort((a,b)=>b.networks-a.networks||b.links-a.links||a.key.localeCompare(b.key));
+ return {own,groups,expansion,links:groups.reduce((n,x)=>n+x.links,0),isolated:groups.filter(x=>x.keys.length===1).length};
+}
+function sectorCenter954(k){const [q,r]=k.split(':').map(Number);return [side8*Math.sqrt(3)*(q+r/2)/earth8/rad7,Math.atan(Math.sinh(1.5*side8*r/earth8))/rad7]}
+function networkFocus954(k){if(!ready7||!live7||fight7)return;const xy=state8.cells[k]?.xy||sectorCenter954(k);if(!xy.every(Number.isFinite)||Math.abs(xy[1])>85.05113)return;if($('panel92').open)$('panel92').close();$('radar8').hidden=true;active81(0);pause82();target7({sector:k,xy,key:xy.map(n=>n.toFixed(5)).join(','),name:state8.cells[k]?.name||'Settore '+k});atlas7.easeTo({center:xy,zoom:Math.max(16.7,atlas7.getZoom())})}
