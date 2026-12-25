@@ -50,7 +50,7 @@ function setup7(){
  layer('captureWave97','circle','capture97',{'circle-radius':20,'circle-color':'#fff','circle-opacity':0,'circle-stroke-width':3,'circle-stroke-color':['get','t'],'circle-stroke-opacity':.9})
  layer('pulse','circle','target',{'circle-radius':23,'circle-color':'#17fcff','circle-opacity':.28,'circle-blur':.43})
  layer('point','circle','target',{'circle-radius':9,'circle-color':'#10d7e9','circle-stroke-color':'#fff','circle-stroke-width':2})
- setup8();applyMapStyle950();if(fix7&&!goal7)nearby83();pin7();atlas7.on('moveend',grid7)
+ setup8();setupSupply956();applyMapStyle950();if(fix7&&!goal7)nearby83();pin7();atlas7.on('moveend',grid7);atlas7.on('moveend',renderSupply956)
 }
 function check7(){
  if(!ready7||!atlas7.isSourceLoaded('planet'))return
@@ -163,7 +163,7 @@ function header95(){
  bar.title=xp+' XP';if(typeof syncAgentRank953==='function')syncAgentRank953(level,faction,online?p?.id:'local')
 }
 function read7(){
- syncSectorPanel931();renderTactical948();
+ syncSectorPanel931();renderTactical948();renderSupply956();
  if(!goal7?.sector)W7('sectorCode97').textContent='';
  header95()
  sectorDetail94()
@@ -963,3 +963,31 @@ function defenseState955(cells,team,online,uid){
  const order={high:0,medium:1,low:2};
  return rows.sort((a,b)=>order[a.risk]-order[b.risk]||b.enemies-a.enemies||a.level-b.level||a.key.localeCompare(b.key));
 }
+
+// Offline timed drops; online uses the existing server-authoritative allied collection.
+function supplyHash956(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0}
+function supplyWindow956(){return Math.floor(Date.now()/21600000)}
+function supplyLocal956(){const day=new Date().toISOString().slice(0,10);if(state8.supply956?.day!==day)state8.supply956={day,claimed:[]};return state8.supply956}
+function supplyDrops956(){
+ if(!ready7||!atlas7)return [];
+ const online=!!window.onlineMode91,center=atlas7.getCenter().toArray(),windowId=supplyWindow956(),rows=[];
+ if(online){if(!onlineReady91)return [];for(const [key,t] of Object.entries(state8.cells))if(t.owner===faction&&Array.isArray(t.xy)&&dist7(center,t.xy)<1400&&!collected913.has(collectionKey913(key)))rows.push({key,xy:t.xy,reward:25,online:true});return rows.sort((a,b)=>dist7(center,a.xy)-dist7(center,b.xy)).slice(0,24)}
+ const data=supplyLocal956();if(data.claimed.length>=3)return [];
+ const [q,r]=axial8(center);
+ for(let x=-7;x<=7;x++)for(let y=-7;y<=7;y++){const key=(q+x)+':'+(r+y),id=windowId+'|'+key,hash=supplyHash956(id);if(hash%19!==0||data.claimed.includes(id))continue;const xy=sectorCenter954(key);if(Math.abs(xy[1])>85.05113||dist7(center,xy)>1100)continue;rows.push({key,xy,id,reward:50,online:false})}
+ return rows.sort((a,b)=>dist7(center,a.xy)-dist7(center,b.xy)).slice(0,24)
+}
+function claimSupply956(key){
+ if(window.onlineMode91||fight7||!fresh7()||key8(fix7.xy)!==key)return false;
+ const drop=supplyDrops956().find(x=>x.key===key&&!x.online),data=supplyLocal956();if(!drop||data.claimed.length>=3||data.claimed.includes(drop.id))return false;
+ data.claimed.push(drop.id);store8();d.ti+=drop.reward;save();recordBattle952('resource',key,'Supply Drop recuperato',drop.reward,0);read7();flash8('SUPPLY DROP · +'+drop.reward+' Ti');return true
+}
+function setupSupply956(){
+ atlas7.addSource('supply956',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+ atlas7.addLayer({id:'supplyGlow956',type:'circle',source:'supply956',minzoom:14.6,paint:{'circle-radius':15,'circle-color':'#ffc95c','circle-opacity':.18,'circle-blur':.5}});
+ atlas7.addLayer({id:'supplyIcon956',type:'circle',source:'supply956',minzoom:14.6,paint:{'circle-radius':7,'circle-color':'#e9b64c','circle-stroke-width':2,'circle-stroke-color':'#fff1c8'}});
+ atlas7.addLayer({id:'supplyLabel956',type:'symbol',source:'supply956',minzoom:16,layout:{'text-field':['get','label'],'text-font':['Noto Sans Regular'],'text-size':10,'text-offset':[0,1.4]},paint:{'text-color':'#ffe6a1','text-halo-color':'#080a10','text-halo-width':1}});
+ atlas7.on('click','supplyIcon956',e=>{const key=e.features?.[0]?.properties?.key;if(key&&!fight7)openSupply956(key)});
+}
+var supplySignature956='';
+function renderSupply956(){if(!ready7||!atlas7?.getSource('supply956'))return;const rows=supplyDrops956(),sig=rows.map(x=>x.key+':'+x.reward+':'+(x.id||'online')).join(';');if(sig===supplySignature956)return;supplySignature956=sig;source7('supply956',rows.map(x=>feat7('Point',x.xy,{key:x.key,label:x.online?'25 Ti':'SUPPLY +50 Ti'})))}

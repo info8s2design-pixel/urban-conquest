@@ -660,3 +660,24 @@ function openDefense955(){
  async function loadEvents(){events.replaceChildren(el('p','Caricamento eventi…'));try{const data=online?(await window.ucOnline91.intelligence()).events:localBattle952();if(!valid())return;events.replaceChildren();const names={attack:'Attacco ricevuto',lost:'Territorio perso',defended:'Difesa riuscita',upgrade:'Rinforzo'};for(const ev of data.filter(e=>Object.prototype.hasOwnProperty.call(names,e.kind)).slice(0,20)){const row=el('article','','intelRow919');row.dataset.kind=ev.kind;row.append(el('small',names[ev.kind]+(online&&!ev.seen?' · Non letto':'')),el('strong',ev.detail),el('small',new Date(ev.created_at).toLocaleString('it-IT')));events.append(row)}if(!events.childElementCount)events.append(el('p','Nessun evento difensivo recente.'))}catch(e){if(valid())events.replaceChildren(el('p','Eventi non disponibili.'))}}
  filter.onchange=render;refresh.onclick=async()=>{refresh.disabled=true;try{if(online)await refreshOnline91();render();if(valid())await loadEvents()}finally{refresh.disabled=false}};render();loadEvents();
 }
+
+function openSupply956(selected=null){
+ if(fight7||onlineBusy91||!live7||!ready7)return;
+ const online=!!window.onlineMode91,box=$('detail92');++intelEpoch919;++rankEpoch915;++progressEpoch98;active81(0);$('radar8').hidden=true;box.replaceChildren();
+ const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
+ const title=el('h2','Supply Drop'),status=el('p','','rankStatus915'),summary=el('div','','battleSummary952'),refresh=el('button','Aggiorna rifornimenti'),list=el('div','','networkList954');
+ box.append(title,status,summary,refresh,list);show92('detail92');
+ const valid=()=>list.isConnected&&panel92.open&&!box.hidden&&online===!!window.onlineMode91;
+ function render(){if(!valid())return;const rows=supplyDrops956();summary.replaceChildren();list.replaceChildren();
+ const minutes=Math.ceil(((supplyWindow956()+1)*21600000-Date.now())/60000);
+ status.textContent=online?'Online · Rifornimenti alleati esistenti, 25 Ti per settore al giorno. Nessuna nuova ricompensa server.':'Offline · Casse temporanee · Rotazione ogni 6 ore · Massimo 3 riscatti al giorno';
+ for(const [n,v] of [['Disponibili in zona',rows.length],[online?'Ricompensa':'Riscatti residui',online?'25 Ti':3-supplyLocal956().claimed.length],...[!online?['Prossima rotazione',Math.floor(minutes/60)+'h '+minutes%60+'m']:null].filter(Boolean)]){const cell=el('div');cell.append(el('strong',String(v)),el('small',n));summary.append(cell)}
+ list.append(el('p','Raggiungi il settore solo da fermo, in un luogo pubblico e accessibile. È necessario un GPS preciso.'));
+ if(selected)rows.sort((a,b)=>Number(b.key===selected)-Number(a.key===selected));
+ for(const r of rows){const row=el('article','','networkRow954 supplyRow956'),head=el('div','','defenseHead955'),reward=el('strong','+'+r.reward+' Ti'),go=el('button','Mostra sulla mappa');head.append(el('strong',online?'Rifornimento alleato':'Cassa di rifornimenti'),reward);row.append(head,el('small','Settore '+r.key+(fix7?' · '+Math.round(dist7(fix7.xy,r.xy))+' m':'')),go);go.onclick=()=>networkFocus954(r.key);
+ if(!online){const claim=el('button','Recupera cassa');claim.disabled=!fresh7()||key8(fix7.xy)!==r.key;claim.onclick=()=>{if(!claimSupply956(r.key))flash8('Rifornimento non disponibile o GPS fuori settore');render()};row.append(claim)}else row.append(el('small','Usa il pulsante di raccolta titanio del settore.'));
+ list.append(row)}
+ if(!rows.length)list.append(el('p','Nessun rifornimento disponibile nella zona. Sposta la mappa o aggiorna.'));
+ }
+ refresh.onclick=async()=>{refresh.disabled=true;try{if(online)await refreshOnline91();renderSupply956();render()}finally{refresh.disabled=false}};render();
+}
