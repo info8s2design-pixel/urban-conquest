@@ -950,3 +950,16 @@ function territoryNetwork954(cells,team){
 }
 function sectorCenter954(k){const [q,r]=k.split(':').map(Number);return [side8*Math.sqrt(3)*(q+r/2)/earth8/rad7,Math.atan(Math.sinh(1.5*side8*r/earth8))/rad7]}
 function networkFocus954(k){if(!ready7||!live7||fight7)return;const xy=state8.cells[k]?.xy||sectorCenter954(k);if(!xy.every(Number.isFinite)||Math.abs(xy[1])>85.05113)return;if($('panel92').open)$('panel92').close();$('radar8').hidden=true;active81(0);pause82();target7({sector:k,xy,key:xy.map(n=>n.toFixed(5)).join(','),name:state8.cells[k]?.name||'Settore '+k});atlas7.easeTo({center:xy,zoom:Math.max(16.7,atlas7.getZoom())})}
+
+// Defense Center: descriptive assessment of existing tower levels and known neighbors.
+function defenseState955(cells,team,online,uid){
+ const rows=[];
+ for(const [key,t] of Object.entries(cells)){
+  if(!/^-?\d+:-?\d+$/.test(key)||t.owner!==team||(online&&t.ownerId!==uid))continue;
+  const level=Math.min(10,Math.max(1,Number(t.level)||1)),near=neighbors954(key).map(k=>cells[k]).filter(Boolean),allies=near.filter(x=>x.owner===team).length,enemies=near.filter(x=>x.owner!==team&&x.owner>=0).length;
+  const risk=level<=3&&(enemies>0||allies===0)?'high':level<=5||enemies>allies||allies===0?'medium':'low';
+  rows.push({key,level,allies,enemies,risk,cost:towerPrice935(level),hits:2+level});
+ }
+ const order={high:0,medium:1,low:2};
+ return rows.sort((a,b)=>order[a.risk]-order[b.risk]||b.enemies-a.enemies||a.level-b.level||a.key.localeCompare(b.key));
+}

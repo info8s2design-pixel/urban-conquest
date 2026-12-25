@@ -637,3 +637,26 @@ function openNetwork954(){
  }
  scope.onchange=render;refresh.onclick=async()=>{refresh.disabled=true;try{if(online)await refreshOnline91();render()}finally{refresh.disabled=false}};render();
 }
+
+function openDefense955(){
+ if(fight7||onlineBusy91||!live7||!ready7)return;
+ const online=!!window.onlineMode91,uid=online?window.ucOnline91.profile()?.id:null;if(online&&!uid)return;
+ ++intelEpoch919;++rankEpoch915;++progressEpoch98;active81(0);$('radar8').hidden=true;
+ const box=$('detail92');box.replaceChildren();
+ const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
+ const title=el('h2','Defense Center'),status=el('p','','rankStatus915'),summary=el('div','','battleSummary952'),controls=el('div','','rankTabs915'),filter=el('select'),refresh=el('button','Aggiorna'),list=el('div','','networkList954'),events=el('div','','intelList919');
+ for(const [v,t] of [['all','Tutte le torri'],['high','Vulnerabilità alta'],['medium','Vulnerabilità media'],['low','Vulnerabilità bassa'],['isolated','Torri isolate'],['max','Difesa massima']]){const o=el('option',t);o.value=v;filter.append(o)}
+ filter.setAttribute('aria-label','Filtro difese');controls.append(filter,refresh);box.append(title,status,summary,controls,list,el('h3','Eventi difensivi recenti'),events);show92('detail92');
+ const valid=()=>list.isConnected&&panel92.open&&!box.hidden&&online===!!window.onlineMode91&&(!online||window.ucOnline91.profile()?.id===uid);
+ const labels={high:'Alta',medium:'Media',low:'Bassa'};
+ function render(){if(!valid())return;const rows=defenseState955(state8.cells,faction,online,uid),balance=online?(window.ucOnline91.profile()?.titanium??0):d.ti;status.textContent=online?(onlineReady91?'Online · Le tue torri nell’area caricata':'Online · Dati non sincronizzati, analisi indicativa'):'Offline · Torri locali della tua fazione';
+ summary.replaceChildren();list.replaceChildren();for(const [n,v] of [['Torri',rows.length],['Priorità alta',rows.filter(r=>r.risk==='high').length],['Isolate',rows.filter(r=>!r.allies).length],['Difesa LV 10',rows.filter(r=>r.level===10).length]]){const cell=el('div');cell.append(el('strong',String(v)),el('small',n));summary.append(cell)}
+ list.append(el('p','Vulnerabilità stimata da livello e torri confinanti note. La barra indica il livello difensivo, non punti vita o energia residua.'));
+ const selected=rows.filter(r=>filter.value==='all'||(filter.value==='isolated'?!r.allies:filter.value==='max'?r.level===10:r.risk===filter.value));
+ for(const r of selected){const row=el('article','','networkRow954 defenseRow955');row.dataset.risk=r.risk;const heading=el('div','','defenseHead955'),risk=el('small','Priorità '+labels[r.risk],'defenseRisk955'),bar=el('progress');bar.max=10;bar.value=r.level;bar.setAttribute('aria-label','Livello difensivo');heading.append(el('strong','Torre · LV '+r.level+'/10'),risk);row.append(heading,el('small','Settore '+r.key),bar,el('small',r.allies+' torri alleate · '+r.enemies+' torri nemiche adiacenti note'),el('small',r.hits+' centri richiesti per espugnarla'),el('small',r.level===10?'Difesa massima':(balance>=r.cost?'Prossimo rinforzo: ':'Titanio insufficiente · costo ')+r.cost+' Ti'));
+ const go=el('button',r.level===10?'Mostra sulla mappa':'Mostra e rinforza sulla mappa');go.onclick=()=>networkFocus954(r.key);row.append(go);list.append(row)}
+ if(!selected.length)list.append(el('p','Nessuna torre per questo filtro.'));
+ }
+ async function loadEvents(){events.replaceChildren(el('p','Caricamento eventi…'));try{const data=online?(await window.ucOnline91.intelligence()).events:localBattle952();if(!valid())return;events.replaceChildren();const names={attack:'Attacco ricevuto',lost:'Territorio perso',defended:'Difesa riuscita',upgrade:'Rinforzo'};for(const ev of data.filter(e=>Object.prototype.hasOwnProperty.call(names,e.kind)).slice(0,20)){const row=el('article','','intelRow919');row.dataset.kind=ev.kind;row.append(el('small',names[ev.kind]+(online&&!ev.seen?' · Non letto':'')),el('strong',ev.detail),el('small',new Date(ev.created_at).toLocaleString('it-IT')));events.append(row)}if(!events.childElementCount)events.append(el('p','Nessun evento difensivo recente.'))}catch(e){if(valid())events.replaceChildren(el('p','Eventi non disponibili.'))}}
+ filter.onchange=render;refresh.onclick=async()=>{refresh.disabled=true;try{if(online)await refreshOnline91();render();if(valid())await loadEvents()}finally{refresh.disabled=false}};render();loadEvents();
+}
