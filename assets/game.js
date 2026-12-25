@@ -231,7 +231,7 @@ function reward96(text){
  }
  rewardTimer96=setTimeout(()=>panel.hidden=true,2600)
 }
-function end7(msg){if(fight7&&!fight7.online){const kind=msg.startsWith('Tentativi finiti')?'defeat':msg.startsWith('Settore conquistato')?null:'interrupted';if(kind)recordBattle952(kind,goal7?.sector,msg,0,0);}stopCamera914();W7('hit7').disabled=false;W7('arena96').hidden=true;W7('world').classList.remove('fight96');if(fight7)active81(0);fight7=null;cancelAnimationFrame(raf7);W7('gpsgame').hidden=true;W7('scan7').style.display='flex';info7(msg);read7()}
+function end7(msg){if(fight7&&!fight7.online){const kind=msg.startsWith('Tentativi finiti')?'defeat':msg.startsWith('Settore conquistato')?null:'interrupted';if(kind)recordBattle952(kind,goal7?.sector,msg,0,0);}stopAim961();stopCamera914();W7('hit7').disabled=false;W7('arena96').hidden=true;W7('world').classList.remove('fight96');if(fight7)active81(0);fight7=null;cancelAnimationFrame(raf7);W7('gpsgame').hidden=true;W7('scan7').style.display='flex';info7(msg);read7()}
 function play7(){
  if(window.onlineMode91){onlineAction913();return;}
  if(!allowed7()||fight7)return
@@ -240,16 +240,14 @@ function play7(){
  if(goal7.sector&&owner8(goal7.sector)===faction){state8.cells[goal7.sector]={xy:goal7.xy,name:goal7.name,owner:faction,level:1};record83('capture',goal7.sector);recordBattle952('capture',goal7.sector,'Presidio alleato costruito',0,0);store8();signature8='';gridState8='';grid8();rebuild8();read7();info7('Presidio alleato · Torre LV 1 costruita');return}
  let needed=2+(tower?.level||1)
  let rail=W7('rail7').querySelector('i');rail.style.left=(50-radius())+'%';rail.style.width=(2*radius())+'%'
- W7('arena96').hidden=false;W7('world').classList.add('fight96');W7('reward96').hidden=true;active81(1);fight7={n:ammo()+needed-3,h:0,x:0,needed};W7('gpsgame').hidden=false;W7('scan7').style.display='none';W7('hit7').textContent='Fuoco · '+fight7.n;info7('Colpisci '+needed+' volte quando la linea è nella fascia azzurra.');read7()
- function tick(t){if(!fight7)return;fight7.x=50+48*Math.sin(t/410);W7('pin7').style.left=fight7.x+'%';raf7=requestAnimationFrame(tick)}
- tick(performance.now());setupCombat924();startPreferredCamera914()
+ W7('arena96').hidden=false;W7('world').classList.add('fight96');W7('reward96').hidden=true;active81(1);fight7={n:ammo()+needed-3,h:0,x:0,needed};W7('gpsgame').hidden=false;W7('scan7').style.display='none';W7('hit7').textContent='Fuoco · '+fight7.n;info7('Inquadra la torre e premi Fuoco.');read7();setupCombat924();startAim961();startPreferredCamera914()
 }
 function hit7(){
  if(fight7?.online)return fireOnline913();
  if(!fight7||Date.now()<stamp7)return
  if(!allowed7())return end7('Sfida sospesa. Verifica distanza e precisione GPS.')
  stamp7=Date.now()+400;window.ucSound936?.laser();let g=fight7;g.n--
- const hit=Math.abs(g.x-50)<=radius()
+ const hit=aim961Hit(aim961Angles(),Math.max(3,radius()/3))
  if(hit)g.h++
  updateCombat924();impactCombat924(hit,g.h===g.needed);
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -257,7 +255,7 @@ function hit7(){
  point.style.background=hit?'#8fffff':'#ff793d'
  point.animate?.([{opacity:1,transform:'scale(.4)'},{opacity:0,transform:'scale(2.6)'}],{duration:340})
  }
- W7('hit7').textContent=g.h+'/'+g.needed+' centri · '+g.n+' impulsi'
+ W7('hit7').textContent='FUOCO · '+g.n
  if(g.h===g.needed){
  return win8()
  }else if(!g.n)end7('Tentativi finiti. Riprova.')
@@ -693,9 +691,9 @@ async function beginOnline913(){
  const f={online:true,id:b.battle_id,sector:k,needed:b.needed,n:b.shots,h:0,tolerance:b.tolerance,origin:performance.now()-age-rtt/2,latency:rtt/2};fight7=f;
  const rail=W7('rail7').querySelector('i');rail.style.left=(50-f.tolerance)+'%';rail.style.width=2*f.tolerance+'%';
  W7('radar8').hidden=true;W7('arena96').hidden=false;W7('world').classList.add('fight96');W7('reward96').hidden=true;active81(1);W7('gpsgame').hidden=false;W7('scan7').style.display='none';W7('hit7').textContent='Fuoco · '+f.n;W7('hit7').disabled=false;
- info7('Colpisci '+f.needed+' volte nella fascia azzurra. Esito verificato dal server.');
- function tick(now){if(fight7!==f)return;if(now-f.origin>60000)return end7('Tempo esaurito');W7('pin7').style.left=(50+48*Math.sin((now-f.origin+f.latency)/410))+'%';raf7=requestAnimationFrame(tick)}
- raf7=requestAnimationFrame(tick);setupCombat924();startPreferredCamera914();
+ info7('Inquadra la torre · Esito verificato dal server.');
+ function tick(now){if(fight7!==f)return;if(now-f.origin>60000)return end7('Tempo esaurito');raf7=requestAnimationFrame(tick)}
+ raf7=requestAnimationFrame(tick);setupCombat924();startAim961();startPreferredCamera914();
  }catch(e){if(epoch===onlineEpoch91)flash8(e.message)}
  finally{onlineBusy91=false;if(epoch===onlineEpoch91)read7()}
 }
@@ -703,10 +701,10 @@ async function fireOnline913(){
  const f=fight7;if(!f?.online||onlineBusy91||Date.now()<stamp7)return;
  if(!inSector913(f.sector))return end7('Sfida sospesa: verifica GPS');
  stamp7=Date.now()+450;window.ucSound936?.laser();onlineBusy91=true;W7('hit7').disabled=true;
- try{const r=await window.ucOnline91.fireCombat(f.id,fix913());if(fight7!==f)return;
+ try{const r=await window.ucOnline91.fireCombat(f.id,fix913(),aim961Angles());if(fight7!==f)return;
  f.h=r.hits;f.n=r.shots;updateCombat924();impactCombat924(r.hit,r.status==='won');const point=W7('arena96').querySelector('i');point.style.background=r.hit?'#8fffff':'#ff793d';
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)point.animate?.([{opacity:1,transform:'scale(.4)'},{opacity:0,transform:'scale(2.6)'}],{duration:340});
- W7('hit7').textContent=f.h+'/'+f.needed+' centri · '+f.n+' impulsi';
+ W7('hit7').textContent='FUOCO · '+f.n;
  if(r.status==='won'){end7('Territorio conquistato');wave97(fix7?.xy);reward96(r.reward>0?'+100 XP · +'+r.reward+' Ti':'Territorio conquistato');await refreshOnline91()}
  else if(r.status==='lost')end7('Tentativi finiti. Riprova.');
  }catch(e){if(fight7===f)end7(e.message);await refreshOnline91()}
@@ -728,7 +726,7 @@ function stopCamera914(){
  cameraEpoch914++;cameraPending914=false;
  if(cameraStream914){cameraStream914.getTracks().forEach(t=>t.stop());cameraStream914=null}
  const video=W7('camera914');video.pause();video.srcObject=null;video.hidden=true;
- W7('ar914').hidden=true;W7('arena96').classList.remove('camera914');W7('cameraToggle914').textContent='AR';
+ W7('ar914').hidden=!fight7;W7('arena96').classList.remove('camera914');W7('cameraToggle914').textContent='AR';
 }
 async function toggleCamera914(){
  if(!fight7||!live7)return;
@@ -746,7 +744,7 @@ async function toggleCamera914(){
  }catch(e){if(epoch===cameraEpoch914){stopCamera914();flash8('Fotocamera non disponibile o permesso negato. Continua in modalità classica.')}}
  finally{if(epoch===cameraEpoch914)cameraPending914=false}
 }
-function startPreferredCamera914(){if(combatMode914()==='camera')toggleCamera914()}
+function startPreferredCamera914(){if(combatMode914()==='camera')toggleCamera914();else W7('ar914').hidden=false}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!cameraPending914)stopCamera914()});
 window.addEventListener('pagehide',stopCamera914);
 
@@ -764,7 +762,7 @@ document.addEventListener('pointerdown',primeAudio924,{passive:true});
 function setupCombat924(){
  const enemy=owner8(goal7?.sector),arena=W7('arena96');
  arena.style.setProperty('--enemy924',paint8(enemy));W7('enemyName924').textContent=(enemy>=0?teams[enemy]:'NEUTRALE')+' · Torre LV '+(state8.cells[goal7?.sector]?.level||1);
- W7('combatFeedback938').textContent='BERSAGLIO AGGANCIATO';
+ W7('combatFeedback938').textContent='CERCA IL BERSAGLIO';
  updateCombat924();
 }
 function updateCombat924(){
@@ -803,7 +801,7 @@ function startTower924(){
  if(lv===10){const crown=mesh(new T.TorusGeometry(.92,.065,6,36),glow,0,4.35,0);crown.rotation.x=Math.PI/2;}
  host.append(renderer.domElement);host.classList.add('webgl924');tower924={renderer,scene,host};towerPulse924=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=0;const energyMat=new T.MeshBasicMaterial({color,transparent:true,opacity:.24,depthWrite:false});const shield=mesh(new T.TorusGeometry(1.45,.025,6,40),energyMat,0,2.25,0);shield.rotation.x=Math.PI/2;
- function frame(t){if(!tower924||tower924.renderer!==renderer||!cameraStream914||!fight7||document.hidden){stopTower924();return}towerFrame924=requestAnimationFrame(frame);if(t-last<1000/(window.ucPerf946?.fps()||30)-1)return;last=t;const pulse=Math.abs(towerPulse924);if(!reduced){group.rotation.y=t*.00045;core.rotation.y=t*.0015;core.position.y=3.65+Math.sin(t*.002)*.07;group.scale.setScalar(1-pulse*.035)}const health=fight7?Math.max(0,1-fight7.h/fight7.needed):1;energyMat.opacity=.12+.18*health+(reduced?0:pulse*.28);if(!reduced){shield.rotation.y=Math.sin(t*.001)*.35;shield.scale.setScalar(1+(1-health)*.15+pulse*.12);}glow.emissiveIntensity=.65+health*.35+(reduced?0:pulse*2);towerPulse924*=.83;renderer.render(scene,camera)}
+ function frame(t){if(!tower924||tower924.renderer!==renderer||!fight7||document.hidden){stopTower924();return}towerFrame924=requestAnimationFrame(frame);if(t-last<1000/(window.ucPerf946?.fps()||30)-1)return;last=t;const pulse=Math.abs(towerPulse924);if(!reduced){group.rotation.y=t*.00045;core.rotation.y=t*.0015;core.position.y=3.65+Math.sin(t*.002)*.07;group.scale.setScalar(1-pulse*.035)}const health=fight7?Math.max(0,1-fight7.h/fight7.needed):1;energyMat.opacity=.12+.18*health+(reduced?0:pulse*.28);if(!reduced){shield.rotation.y=Math.sin(t*.001)*.35;shield.scale.setScalar(1+(1-health)*.15+pulse*.12);}glow.emissiveIntensity=.65+health*.35+(reduced?0:pulse*2);towerPulse924*=.83;renderer.render(scene,camera)}
  towerFrame924=requestAnimationFrame(frame);
  }catch(e){if(scene)scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()});renderer?.dispose();host.classList.remove('webgl924');renderer?.domElement.remove();tower924=null}
 }
@@ -991,3 +989,16 @@ function setupSupply956(){
 }
 var supplySignature956='',supplyRenderAt958=0;
 function renderSupply956(){if(!ready7||!atlas7?.getSource('supply956')||document.hidden||!live7)return;const now=Date.now();if(now-supplyRenderAt958<1000)return;supplyRenderAt958=now;const rows=atlas7.getZoom()<14.6?[]:supplyDrops956(),sig=rows.map(x=>x.key+':'+x.reward+':'+(x.id||'online')).join(';');if(sig===supplySignature956)return;supplySignature956=sig;source7('supply956',rows.map(x=>feat7('Point',x.xy,{key:x.key,label:x.online?'25 Ti':'SUPPLY +50 Ti'})))}
+
+// 0.9.61 relative manual aiming: no automatic lock; calibration establishes a local virtual heading.
+let aim961=null;
+const clamp961=(v,min,max)=>Math.max(min,Math.min(max,v));
+const wrap961=v=>((v+180)%360+360)%360-180;
+function aim961Angles(){return aim961?{yaw:aim961.x,pitch:aim961.y}:{yaw:90,pitch:90}}
+function aim961Hit(a,t){return Math.hypot(a.yaw,a.pitch)<=t}
+function renderAim961(){if(!aim961||!fight7)return;const a=aim961,arena=W7('arena96'),target=arena.querySelector('.target914'),tol=fight7.online?Math.max(3,fight7.tolerance/3):Math.max(3,radius()/3),dist=Math.hypot(a.x,a.y);target.style.left=(50-a.x/70*100)+'%';target.style.top=(50-a.y/70*100)+'%';target.style.visibility=Math.abs(a.x)>42||Math.abs(a.y)>42?'hidden':'visible';arena.dataset.aim=dist<=tol?'locked':dist<=tol*3?'near':'search';W7('aimStatus961').textContent=dist<=tol?'BERSAGLIO IN MIRA':dist<=tol*3?'ALLINEA IL MIRINO':'CERCA LA TORRE '+(Math.abs(a.x)>tol?(a.x>0?'←':'→'):(a.y>0?'↑':'↓'));W7('aimMode961').textContent=a.sensor?'SENSORI · MIRA MANUALE':'TRASCINA PER MIRARE';W7('aimDirection961').textContent='Δ '+Math.round(a.x)+'° / '+Math.round(a.y)+'°';}
+function orientation961(e){if(!aim961||!Number.isFinite(e.alpha)||!Number.isFinite(e.beta))return;const a=aim961;if(a.alpha===null){a.alpha=e.alpha;a.beta=e.beta;a.baseX=a.x;a.baseY=a.y}a.sensor=true;a.x=clamp961(a.baseX-wrap961(e.alpha-a.alpha),-180,180);a.y=clamp961(a.baseY+(e.beta-a.beta),-90,90);renderAim961()}
+async function calibrate961(){if(!aim961)return;const a=aim961;try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const result=await DeviceOrientationEvent.requestPermission();if(result!=='granted')return flash8('Sensori negati · trascina per mirare')}}catch{return flash8('Sensori non disponibili · trascina per mirare')}if(aim961!==a)return;a.alpha=null;a.beta=null;a.sensor=false;a.x=22;a.y=-10;renderAim961();flash8('Calibrato · ruota il dispositivo verso la torre')}
+function stopAim961(){window.removeEventListener('deviceorientation',orientation961);aim961=null;const a=W7('arena96');if(a){delete a.dataset.aim;a.classList.remove('manual961')}}
+function startAim961(){stopAim961();aim961={x:22,y:-10,alpha:null,beta:null,sensor:false,drag:null};const a=W7('arena96');a.classList.add('manual961');W7('ar914').hidden=false;W7('ar914').style.setProperty('--enemy914',paint8(owner8(goal7?.sector)));window.addEventListener('deviceorientation',orientation961);startTower924();renderAim961()}
+(function(){const arena=W7('arena96');arena.addEventListener('pointerdown',e=>{if(!aim961||e.target.closest('button'))return;aim961.drag={id:e.pointerId,x:e.clientX,y:e.clientY};arena.setPointerCapture?.(e.pointerId)});arena.addEventListener('pointermove',e=>{const a=aim961;if(!a||!a.drag||a.drag.id!==e.pointerId)return;a.x=clamp961(a.x+(e.clientX-a.drag.x)*70/arena.clientWidth,-180,180);a.y=clamp961(a.y+(e.clientY-a.drag.y)*70/arena.clientHeight,-90,90);a.drag.x=e.clientX;a.drag.y=e.clientY;a.alpha=null;a.beta=null;renderAim961()});for(const ev of ['pointerup','pointercancel','lostpointercapture'])arena.addEventListener(ev,()=>{if(aim961)aim961.drag=null})})();
