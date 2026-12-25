@@ -240,7 +240,7 @@ function play7(){
  if(goal7.sector&&owner8(goal7.sector)===faction){state8.cells[goal7.sector]={xy:goal7.xy,name:goal7.name,owner:faction,level:1};record83('capture',goal7.sector);recordBattle952('capture',goal7.sector,'Presidio alleato costruito',0,0);store8();signature8='';gridState8='';grid8();rebuild8();read7();info7('Presidio alleato · Torre LV 1 costruita');return}
  let needed=2+(tower?.level||1)
  let rail=W7('rail7').querySelector('i');rail.style.left=(50-radius())+'%';rail.style.width=(2*radius())+'%'
- W7('arena96').hidden=false;W7('world').classList.add('fight96');W7('reward96').hidden=true;active81(1);fight7={n:ammo()+needed-3,h:0,x:0,needed};W7('gpsgame').hidden=false;W7('scan7').style.display='none';W7('hit7').textContent='Fuoco · '+fight7.n;info7('Inquadra la torre e premi Fuoco.');read7();setupCombat924();startAim961();startPreferredCamera914()
+ W7('arena96').hidden=false;W7('world').classList.add('fight96');W7('reward96').hidden=true;active81(1);fight7={defense970:bonus970(goal7.sector)?.defense||0,n:ammo()+needed-3,h:0,x:0,needed};W7('gpsgame').hidden=false;W7('scan7').style.display='none';W7('hit7').textContent='Fuoco · '+fight7.n;info7('Inquadra la torre e premi Fuoco.');read7();setupCombat924();startAim961();startPreferredCamera914()
 }
 function hit7(){
  if(fight7?.online)return fireOnline913();
@@ -271,7 +271,7 @@ try{let stored=JSON.parse(localStorage.getItem('uc.territory8'));if(stored&&stor
 const paint8=n=>n<0?'#e1e9f4':colors[n]
 const label8=n=>n<0?'Neutrale':teams[n]
 function flash8(msg){clearTimeout(toast8);W7('noti8').hidden=false;W7('noti8').textContent=msg;toast8=setTimeout(()=>W7('noti8').hidden=true,3400)}
-function store8(){if(window.onlineMode91)return;try{localStorage.setItem('uc.territory8',JSON.stringify(state8))}catch{flash8('Spazio insufficiente per salvare i territori')}}
+function store8(){if(window.onlineMode91)return;resetEnergy970();try{localStorage.setItem('uc.territory8',JSON.stringify(state8))}catch{flash8('Spazio insufficiente per salvare i territori')}}
 const side8=61,earth8=6378137
 function axial8(xy){
  const x=xy[0]*rad7*earth8/side8,z=Math.asinh(Math.tan(xy[1]*rad7))*earth8/side8
@@ -414,11 +414,10 @@ function rebuild8(){
  source7('build8',blocks.filter(b=>!modeled967.has(b.properties.sector967)));source7('icons8',icons);source7('beacons950',beacons);grid8()
 }
 function setup8(){
- for(let id of ['arcs8','icons8','build8','beacons950','energyPulse950'])atlas7.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}})
+ for(let id of ['arcs8','icons8','build8','beacons950'])atlas7.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}})
  const layer=(id,type,source,paint,extra={})=>atlas7.addLayer({id,type,source,paint,...extra},'aura')
  layer('energy8','line','arcs8',{'line-color':['get','t'],'line-width':11,'line-opacity':.6,'line-blur':7})
  layer('link8','line','arcs8',{'line-color':['get','t'],'line-width':1.8,'line-opacity':.88});
- layer('energyPulse950','circle','energyPulse950',{'circle-color':['get','t'],'circle-radius':4,'circle-opacity':.95,'circle-stroke-width':1,'circle-stroke-color':'#ffffff'},{minzoom:16.5});
  layer('halo8','circle','icons8',{'circle-color':['get','t'],'circle-radius':['case',['get','claimed'],18,10],'circle-opacity':['case',['get','claimed'],.65,.28],'circle-blur':.75})
  layer('node8','circle','icons8',{'circle-color':['get','t'],'circle-radius':['case',['get','claimed'],6,3],'circle-stroke-width':1.2,'circle-stroke-color':'white'})
  layer('spires8','fill-extrusion','build8',{'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-color':['get','t'],'fill-extrusion-opacity':1},{minzoom:15.5})
@@ -434,7 +433,9 @@ function collect8(){
  let now=day8(),k=goal7.sector
  if(state8.day!==now){state8.day=now;state8.collected={}}
  if(state8.collected[k])return
- state8.collected[k]=1;recordBattle952('resource',k,'Titanio raccolto',25,0);record83("resource",k);d.ti+=25;save();store8();read7();flash8('Raccolti 25 Ti · Un prelievo per settore al giorno')
+ const {amount,carry,allied}=income970(k);
+ if(allied)state8.carry970=carry;
+ state8.collected[k]=1;recordBattle952('resource',k,'Titanio raccolto',amount,0);record83("resource",k);d.ti+=amount;save();store8();read7();flash8('Raccolti '+amount+' Ti · Un prelievo per settore al giorno')
 }
 function radar8(){
  if(typeof alignPanels12==='function')alignPanels12();
@@ -476,7 +477,7 @@ function read8(){
  let cost=friendly?towerPrice935(c.level):0
  b.hidden=false;b.disabled=!allowed7()||!!(friendly&&(c.level>=10||cost>d.ti))
  b.textContent=gpsBlock94()||(!allowed7()?'Entra nel settore o avvicinati a 40 m':friendly?c.level>=10?'Difesa massima · LV 10':cost>d.ti?'Servono '+cost+' Ti per rinforzare':'Rinforza · '+cost+' Ti':o===-1?'Conquista settore':o===faction?'Costruisci torre':'Attacca settore · '+label8(o))
- earn.hidden=!allowed7()||!!(state8.day===day8()&&state8.collected[k])
+ earn.textContent='Raccogli '+income970(k).amount+' Ti';earn.hidden=!allowed7()||!!(state8.day===day8()&&state8.collected[k])
 }
 function win8(){
  let p=goal7,k=p.sector,c=state8.cells[k]
@@ -660,11 +661,18 @@ async function refreshOnline91(){
  if(onlineSync91){syncAgain93=true;return}
  const epoch=onlineEpoch91;onlineSync91=true;
  try{
-  const c=atlas7.getCenter(),rows=await window.ucOnline91.nearby(c.lat,c.lng);
+  const c=atlas7.getCenter(),snapshot=await window.ucOnline91.nearby(c.lat,c.lng),rows=snapshot.rows;
   if(!window.onlineMode91||epoch!==onlineEpoch91)return;
   if(!Array.isArray(rows))throw Error('Dati non disponibili');
   const cells={};for(const t of rows){if(typeof t.id==='string'&&/^-?\d+:-?\d+$/.test(t.id))cells[t.id]={xy:[t.longitude,t.latitude],owner:t.faction,ownerId:t.owner_id,level:t.tower_level,name:'Settore '+t.id}}
-  const changed=Object.keys(cells).length!==Object.keys(state8.cells).length||Object.entries(cells).some(([k,v])=>{const old=state8.cells[k];return !old||old.owner!==v.owner||old.ownerId!==v.ownerId||old.level!==v.level});window.onlineCells91=cells;state8.cells=cells;onlineReady91=true;window.ucPerf946?.server('ok');if(changed){signature8='';gridState8='';grid8();rebuild8()}read7();
+  const changed=Object.keys(cells).length!==Object.keys(state8.cells).length||Object.entries(cells).some(([k,v])=>{const old=state8.cells[k];return !old||old.owner!==v.owner||old.ownerId!==v.ownerId||old.level!==v.level});const extra=JSON.stringify(snapshot.extensions),rebuild=changed||state8.extra970!==extra;
+  state8.carry970=snapshot.carry||0;
+  if(rebuild){
+   const all={...cells};
+   for(const [k,owner,level] of snapshot.extensions)all[k]={owner,level,xy:sectorCenter954(k)};
+   state8.extra970=extra;state8.energyCells=all;resetEnergy970();
+  }
+  window.onlineCells91=cells;state8.cells=cells;onlineReady91=true;window.ucPerf946?.server('ok');if(rebuild){signature8='';gridState8='';grid8();rebuild8()}read7();
   if(!W7('radar8').hidden)list8();
  }catch(e){if(epoch===onlineEpoch91){onlineReady91=false;window.ucPerf946?.server('error');info7('Sincronizzazione online non disponibile. Riprovo automaticamente.');read7()}}
  finally{onlineSync91=false;if(syncAgain93){syncAgain93=false;refreshOnline91()}}
@@ -680,7 +688,7 @@ window.readOnline91=function(){
  const allied=tower?.owner===faction,own=!!p&&tower?.ownerId===p.id,cost=towerPrice935(tower?.level||1),ok=!!p&&onlineReady91&&!onlineBusy91&&inSector913(k),remote=!!p&&onlineReady91&&!onlineBusy91&&allied&&own;
  b.disabled=remote?tower.level>=10||p.titanium<cost:!ok||allied;
  b.textContent=onlineBusy91?'Operazione in corso…':!p?'Accedi per giocare':!onlineReady91?'Sincronizzazione online…':(allied&&own?(tower.level>=10?'Difesa massima · LV 10':p.titanium<cost?'Servono '+cost+' Ti':'Rinforza · '+cost+' Ti'):allied?'Torre alleata':gpsBlock94()||(!inSector913(k)?'Entra nel settore':!tower?'Conquista settore':'Attacca · '+label8(tower.owner)));
- earn.hidden=!allied||!inSector913(k)||collected913.has(collectionKey913(k));earn.disabled=!ok;
+ earn.textContent='Raccogli '+income970(k).amount+' Ti';earn.hidden=!allied||!inSector913(k)||collected913.has(collectionKey913(k));earn.disabled=!ok;
 };
 function onlineAction913(){
  if(fight7||onlineBusy91||!onlineReady91||!goal7?.sector)return;
@@ -692,9 +700,9 @@ async function towerOnline913(action,k=goal7?.sector){
  if(action==='upgrade'&&(t.ownerId!==p.id||t.level>=10||p.titanium<towerPrice935(t.level)))return;
  if(action==='collect'&&collected913.has(collectionKey913(k)))return;
  const epoch=onlineEpoch91;onlineBusy91=true;read7();
- try{await window.ucOnline91.towerAction(action,k,action==='upgrade'?null:fix913());if(epoch!==onlineEpoch91)return;
- if(action==='collect')collected913.add(collectionKey913(k));
- flash8(action==='collect'?'Raccolti 25 Ti':'Torre rinforzata');await refreshOnline91();
+ try{const result=await window.ucOnline91.towerAction(action,k,action==='upgrade'?null:fix913());if(epoch!==onlineEpoch91)return;
+ if(action==='collect'){collected913.add(collectionKey913(k));state8.carry970=result.carry970}
+ flash8(action==='collect'?'Raccolti '+result.reward970+' Ti':'Torre rinforzata');await refreshOnline91();
  }catch(e){if(epoch===onlineEpoch91){if(action==='collect'&&/già raccolte/i.test(e.message))collected913.add(collectionKey913(k));flash8(e.message)}}
  finally{onlineBusy91=false;if(epoch===onlineEpoch91)read7()}
 }
@@ -704,7 +712,7 @@ async function beginOnline913(){
  try{const b=await window.ucOnline91.beginCombat(k,fix913()),rtt=performance.now()-start;
  if(epoch!==onlineEpoch91||!live7||!inSector913(k)||document.hidden)return;
  const age=Date.parse(b.server_now)-Date.parse(b.started_at);if(!Number.isFinite(age)||!Number.isFinite(b.tolerance)||!b.battle_id)throw Error('Sessione battaglia non valida');
- const f={online:true,id:b.battle_id,sector:k,needed:b.needed,n:b.shots,h:0,tolerance:b.tolerance,origin:performance.now()-age-rtt/2,latency:rtt/2};fight7=f;
+ const f={online:true,defense970:bonus970(k)?.defense||0,id:b.battle_id,sector:k,needed:b.needed,n:b.shots,h:0,tolerance:b.tolerance,origin:performance.now()-age-rtt/2,latency:rtt/2};fight7=f;
  const rail=W7('rail7').querySelector('i');rail.style.left=(50-f.tolerance)+'%';rail.style.width=2*f.tolerance+'%';
  W7('radar8').hidden=true;W7('arena96').hidden=false;W7('world').classList.add('fight96');W7('reward96').hidden=true;active81(1);W7('gpsgame').hidden=false;W7('scan7').style.display='none';W7('hit7').textContent='Fuoco · '+f.n;W7('hit7').disabled=false;
  info7('Inquadra la torre · Esito verificato dal server.');
@@ -718,7 +726,7 @@ async function fireOnline913(){
  if(!inSector913(f.sector))return end7('Sfida sospesa: verifica GPS');
  stamp7=Date.now()+450;window.ucSound936?.laser();onlineBusy91=true;W7('hit7').disabled=true;
  try{const r=await window.ucOnline91.fireCombat(f.id,fix913(),aim961Angles(),Math.max(0,performance.now()-f.origin));if(fight7!==f)return;
- f.h=r.hits;f.n=r.shots;updateCombat924();impactCombat924(r.hit,r.status==='won');const point=W7('arena96').querySelector('i');point.style.background=r.hit?'#8fffff':'#ff793d';
+ f.defense970=r.defense970??f.defense970;f.h=r.hits;f.n=r.shots;updateCombat924();impactCombat924(r.hit,r.status==='won');const point=W7('arena96').querySelector('i');point.style.background=r.hit?'#8fffff':'#ff793d';
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)point.animate?.([{opacity:1,transform:'scale(.4)'},{opacity:0,transform:'scale(2.6)'}],{duration:340});
  W7('hit7').textContent='FUOCO · '+f.n;
  if(r.status==='won'){end7('Territorio conquistato');wave97(fix7?.xy);reward96(r.reward>0?'+100 XP · +'+r.reward+' Ti':'Territorio conquistato');await refreshOnline91()}
@@ -876,7 +884,7 @@ function tacticalData948(p){
  const fmt=n=>n===null?'Da sincronizzare':n+' Ti';
  let type=allied?'Alleato':o<0?'Neutrale':'Nemico',note=online?'Valori indicativi · Verifica finale del server.':'Valori della partita locale.';
  if(allied){
-  if(t){metrics.push(['Difesa','LV '+lv],['Rinforzo',!own?'Solo proprietario':lv>=10?'MAX':towerPrice935(lv)+' Ti']);note='Raccolta: 25 Ti al giorno, se disponibile.'}
+  if(t){metrics.push(['Difesa','LV '+lv],['Rinforzo',!own?'Solo proprietario':lv>=10?'MAX':towerPrice935(lv)+' Ti']);note='Raccolta prevista · '+income970(k).amount+' Ti, se disponibile.'}
   else {metrics.push(['Azione','Costruisci torre'],['Difesa iniziale','LV 1']);note='Presidio alleato · Nessun combattimento.'}
  }else if(online&&!t){
   metrics.push(['Azione','Conquista diretta'],['Ricompensa max',fmt(base)]);note='Nessun combattimento · Ricompensa soggetta alla verifica del server.';
@@ -886,6 +894,12 @@ function tacticalData948(p){
   metrics.push(['Difesa',t?'LV '+lv:'Nucleo'],['Colpi a segno',String(need)],['Impulsi',shots===null?'Da sincronizzare':String(shots)],['Ricompensa max',fmt(reward)]);
   if(levels)metrics.push(['Aggancio',coreRadar934(levels[2]).toLocaleString('it')+'%']);
   note=online?'Ricompensa massima, non garantita · Una volta al giorno per settore.':'Ricompensa locale prevista · Solo prima conquista valida.';
+ }
+ const net=bonus970(k);
+ if(net?.defense){
+  metrics.push(['Rete',net.keys.length+' torri'],['Scudo','+'+net.defense+'%']);
+  if(allied)metrics.push(['Produzione','+'+net.production+'%']);
+  if(network970(o).strategic.has(k))note='Torre strategica · '+note;
  }
  return {type,color:paint8(o),metrics,note};
 }
@@ -924,19 +938,11 @@ function applyMapStyle950(pitch){
  for(const [id,k] of [['aura','fill-color'],['edge95','line-color'],['radius','line-color'],['playerHalo97','circle-color'],['track','circle-color']])paint(id,k,c);
  paint('roadGlow95','line-opacity',q==='high'?.12:.07);paint('energy8','line-opacity',q==='low'?.22:.58);
  paint('sectorGlow97','line-opacity',['case',['get','claimed'],q==='low'?.18:.5,0]);
- visible('beacon950',is3d&&q!=='low');visible('energyPulse950',q!=='low'&&!reduced);
- if(q==='low'||reduced)source7('energyPulse950',[]);
+ visible('beacon950',is3d&&q!=='low');
  signature8='';if(live7)rebuild8();
 }
 window.addEventListener('resize',()=>{if(ready7&&live7)applyMapStyle950()});
-let pulseVisible950=false;
-setInterval(()=>{
- if(!ready7||!atlas7)return;
- const q=window.ucPerf946?.effective()||'medium',on=live7&&!document.hidden&&!fight7&&!window.ucPerf946?.reduced()&&q!=='low'&&atlas7.getZoom()>=16.5&&mapLinks950.length>0;
- if(!on){if(pulseVisible950){source7('energyPulse950',[]);pulseVisible950=false}return}
- const t=(performance.now()%2800)/2800,points=mapLinks950.slice(0,q==='high'?32:14).map((f,i)=>{const a=f.geometry.coordinates[0],b=f.geometry.coordinates[1],u=(t+i*.13)%1;return feat7('Point',[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u],{t:f.properties.t})});
- source7('energyPulse950',points);pulseVisible950=true;
-},180);
+setInterval(drawFlow970,66);
 
 // Local operation history, independent of online server events.
 function localBattle952(){try{const a=JSON.parse(localStorage.getItem('uc.battle952')||'[]');return Array.isArray(a)?a:[]}catch{return []}}
@@ -951,7 +957,13 @@ function territoryNetwork954(cells,team){
  for(const k of own.keys())for(const n of neighbors954(k)){if(cells[n])continue;if(!candidates.has(n))candidates.set(n,new Set());candidates.get(n).add(k)}
  const groupOf=new Map();groups.forEach((v,i)=>v.keys.forEach(k=>groupOf.set(k,i)));
  const expansion=[...candidates].map(([key,adj])=>({key,links:adj.size,networks:new Set([...adj].map(k=>groupOf.get(k))).size})).sort((a,b)=>b.networks-a.networks||b.links-a.links||a.key.localeCompare(b.key));
- return {own,groups,expansion,links:groups.reduce((n,x)=>n+x.links,0),isolated:groups.filter(x=>x.keys.length===1).length};
+ const strategic=articulation970(own),lookup=new Map();
+ for(const g of groups){
+  Object.assign(g,rates970(g.keys.length));
+  g.bridges=g.keys.filter(k=>strategic.has(k));
+  for(const k of g.keys)lookup.set(k,g)
+ }
+ return {own,groups,strategic,lookup,expansion,links:groups.reduce((n,x)=>n+x.links,0),isolated:groups.filter(x=>x.keys.length===1).length};
 }
 function sectorCenter954(k){const [q,r]=k.split(':').map(Number);return [side8*Math.sqrt(3)*(q+r/2)/earth8/rad7,Math.atan(Math.sinh(1.5*side8*r/earth8))/rad7]}
 function networkFocus954(k){if(!ready7||!live7||fight7)return;const xy=state8.cells[k]?.xy||sectorCenter954(k);if(!xy.every(Number.isFinite)||Math.abs(xy[1])>85.05113)return;if($('panel92').open)$('panel92').close();$('radar8').hidden=true;active81(0);clearTimeout(timer82);track7=false;target7({sector:k,xy,key:xy.map(n=>n.toFixed(5)).join(','),name:state8.cells[k]?.name||'Settore '+k});atlas7.easeTo({center:xy,zoom:Math.max(16.7,atlas7.getZoom())})}
@@ -976,7 +988,7 @@ function supplyLocal956(){const day=new Date().toISOString().slice(0,10);if(stat
 function supplyDrops956(){
  if(!ready7||!atlas7)return [];
  const online=!!window.onlineMode91,center=atlas7.getCenter().toArray(),windowId=supplyWindow956(),rows=[];
- if(online){if(!onlineReady91)return [];for(const [key,t] of Object.entries(state8.cells))if(t.owner===faction&&Array.isArray(t.xy)&&dist7(center,t.xy)<1400&&!collected913.has(collectionKey913(key)))rows.push({key,xy:t.xy,reward:25,online:true});return rows.sort((a,b)=>dist7(center,a.xy)-dist7(center,b.xy)).slice(0,24)}
+ if(online){if(!onlineReady91)return [];for(const [key,t] of Object.entries(state8.cells))if(t.owner===faction&&Array.isArray(t.xy)&&dist7(center,t.xy)<1400&&!collected913.has(collectionKey913(key)))rows.push({key,xy:t.xy,reward:income970(key).amount,online:true});return rows.sort((a,b)=>dist7(center,a.xy)-dist7(center,b.xy)).slice(0,24)}
  const data=supplyLocal956();if(data.claimed.length>=3)return [];
  const [q,r]=axial8(center);
  for(let x=-7;x<=7;x++)for(let y=-7;y<=7;y++){const key=(q+x)+':'+(r+y),id=windowId+'|'+key,hash=supplyHash956(id);if(hash%19!==0||data.claimed.includes(id))continue;const xy=sectorCenter954(key);if(Math.abs(xy[1])>85.05113||dist7(center,xy)>1100)continue;rows.push({key,xy,id,reward:50,online:false})}
@@ -995,7 +1007,7 @@ function setupSupply956(){
  atlas7.on('click','supplyIcon956',e=>{const key=e.features?.[0]?.properties?.key;if(key&&!fight7)openSupply956(key)});
 }
 var supplySignature956='',supplyRenderAt958=0;
-function renderSupply956(){if(!ready7||!atlas7?.getSource('supply956')||document.hidden||!live7)return;const now=Date.now();if(now-supplyRenderAt958<1000)return;supplyRenderAt958=now;const rows=atlas7.getZoom()<14.6?[]:supplyDrops956(),sig=rows.map(x=>x.key+':'+x.reward+':'+(x.id||'online')).join(';');if(sig===supplySignature956)return;supplySignature956=sig;source7('supply956',rows.map(x=>feat7('Point',x.xy,{key:x.key,label:x.online?'25 Ti':'SUPPLY +50 Ti'})))}
+function renderSupply956(){if(!ready7||!atlas7?.getSource('supply956')||document.hidden||!live7)return;const now=Date.now();if(now-supplyRenderAt958<1000)return;supplyRenderAt958=now;const rows=atlas7.getZoom()<14.6?[]:supplyDrops956(),sig=rows.map(x=>x.key+':'+x.reward+':'+(x.id||'online')).join(';');if(sig===supplySignature956)return;supplySignature956=sig;source7('supply956',rows.map(x=>feat7('Point',x.xy,{key:x.key,label:x.online?x.reward+' Ti':'SUPPLY +50 Ti'})))}
 
 // 0.9.61 relative manual aiming: no automatic lock; calibration establishes a local virtual heading.
 let aim961=null;
@@ -1004,8 +1016,8 @@ const wrap961=v=>((v+180)%360+360)%360-180;
 function aim961Angles(){return aim961?{yaw:aim961.x,pitch:aim961.y}:{yaw:90,pitch:90}}
 function aim961Hit(a,t){return Math.hypot(a.yaw,a.pitch)<=t}
 function hybrid963Point(ms,lv){const t=ms*(.0015+lv*.00012);return {x:4*Math.sin(t),y:lv<3?0:3*Math.cos(t*(lv>=5?1.45:1))}}
-function hybrid963Hit(a,t,p){return Math.hypot(a.yaw,a.pitch)<=t+5&&Math.hypot(a.yaw-p.x,a.pitch-p.y)<=Math.max(1.7,t*.65)}
-function renderAim961(){if(!aim961||!fight7)return;const a=aim961,arena=W7('arena96'),target=arena.querySelector('.target914'),tol=fight7.online?Math.max(3,fight7.tolerance/3):Math.max(3,radius()/3),dist=Math.hypot(a.x,a.y);target.style.left=(50-a.x/70*100)+'%';target.style.top=(50+a.y/70*100)+'%';target.style.visibility=Math.abs(a.x)>42||Math.abs(a.y)>42?'hidden':'visible';const point=hybrid963Point(performance.now()-(fight7.online?fight7.origin:a.started),a.level),weak=W7('weak963'),hit=hybrid963Hit(aim961Angles(),tol,point),near=dist<=tol+5;weak.style.left=(50+(point.x-a.x)/70*100)+'%';weak.style.top=(50+(a.y-point.y)/70*100)+'%';weak.style.visibility=target.style.visibility;arena.dataset.aim=hit?'locked':near?'near':'search';W7('aimStatus961').textContent=hit?'NUCLEO IN MIRA':near?'CENTRA IL NUCLEO':'CERCA LA TORRE '+(Math.abs(a.x)>tol?(a.x>0?'←':'→'):(a.y>0?'↓':'↑'));W7('aimMode961').textContent=a.sensor?'MIRA MANUALE · ALTEZZA OCCHI':'TRASCINA PER MIRARE';W7('aimDirection961').textContent='AZ '+Math.round(a.x)+'° · EL '+Math.round(a.y)+'°';}
+function hybrid963Hit(a,t,p){return Math.hypot(a.yaw,a.pitch)<=t+5&&Math.hypot(a.yaw-p.x,a.pitch-p.y)<=Math.max(1.7,t*.65)/(1+(fight7?.defense970||0)/100)}
+function renderAim961(){if(!aim961||!fight7)return;const a=aim961,arena=W7('arena96'),target=arena.querySelector('.target914'),tol=fight7.online?Math.max(3,fight7.tolerance/3):Math.max(3,radius()/3),dist=Math.hypot(a.x,a.y);target.style.left=(50-a.x/70*100)+'%';target.style.top=(50+a.y/70*100)+'%';target.style.visibility=Math.abs(a.x)>42||Math.abs(a.y)>42?'hidden':'visible';const point=hybrid963Point(performance.now()-(fight7.online?fight7.origin:a.started),a.level),weak=W7('weak963'),hit=hybrid963Hit(aim961Angles(),tol,point),near=dist<=tol+5;weak.style.width=weak.style.height=(24/(1+(fight7.defense970||0)/100))+'px';weak.style.left=(50+(point.x-a.x)/70*100)+'%';weak.style.top=(50+(a.y-point.y)/70*100)+'%';weak.style.visibility=target.style.visibility;arena.dataset.aim=hit?'locked':near?'near':'search';W7('aimStatus961').textContent=hit?'NUCLEO IN MIRA':near?'CENTRA IL NUCLEO':'CERCA LA TORRE '+(Math.abs(a.x)>tol?(a.x>0?'←':'→'):(a.y>0?'↓':'↑'));W7('aimMode961').textContent=(a.sensor?'MIRA MANUALE':'TRASCINA PER MIRARE')+(fight7.defense970?' · DIF +'+fight7.defense970+'%':'');W7('aimDirection961').textContent='AZ '+Math.round(a.x)+'° · EL '+Math.round(a.y)+'°';}
 function orientation961(e){if(!aim961||![e.alpha,e.beta,e.gamma].every(Number.isFinite))return;const a=aim961,R=Math.PI/180,A=e.alpha*R,B=e.beta*R,G=e.gamma*R;
  const east=-(Math.cos(A)*Math.sin(G)+Math.sin(A)*Math.sin(B)*Math.cos(G)),north=-(Math.sin(A)*Math.sin(G)-Math.cos(A)*Math.sin(B)*Math.cos(G)),up=-Math.cos(B)*Math.cos(G);
  const heading=Math.atan2(east,north)/R,elevation=Math.atan2(up,Math.hypot(east,north))/R;

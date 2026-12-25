@@ -125,9 +125,7 @@ window.ucOnline91={
  trackWalk:async(fix)=>{const uid=profile?.id;if(!uid)throw Error('Profilo richiesto');const r=await request('/rest/v1/rpc/track_walk_922','POST',gpsArgs913(fix),await token(),false);if(uid!==profile?.id)throw Error('Account cambiato');return r},
  badges:async(showcase=null)=>{const uid=profile?.id;if(!uid)throw Error('Profilo richiesto');const r=await request('/rest/v1/rpc/badges_923','POST',{p_showcase:showcase},await token());if(uid!==profile?.id||!Array.isArray(r?.badges))throw Error('Medaglie non disponibili');return r},
  nearby:async(lat,lon)=>{
-  const dy=0.018,dx=Math.min(0.25,dy/Math.max(0.08,Math.cos(lat*Math.PI/180)));
-  const query='/rest/v1/territories?select=id,latitude,longitude,faction,tower_level,owner_id&latitude=gte.'+(lat-dy)+'&latitude=lte.'+(lat+dy)+'&longitude=gte.'+(lon-dx)+'&longitude=lte.'+(lon+dx)+'&limit=1000';
-  return await request(query,'GET',undefined,await token());
+  return request('/rest/v1/rpc/energy_area_970','POST',{p_lat:lat,p_lon:lon},await token());
  },
  capture:async(fix)=>{const result=await request('/rest/v1/rpc/capture_neutral','POST',{p_lat:fix.xy[1],p_lon:fix.xy[0],p_accuracy:fix.acc,p_fix_time:new Date(fix.t).toISOString(),p_speed:fix.speed??null},await token());if(profile){Object.assign(profile,{titanium:result.titanium,xp:result.xp,level:result.level});render();progression98=null}return result}
 };

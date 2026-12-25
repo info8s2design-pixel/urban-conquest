@@ -398,14 +398,14 @@ $('sound924').onchange=()=>{try{localStorage.setItem('uc.effects924',$('sound924
 const tutorialSteps925=[
  ['Benvenuto agente','Scegli una delle quattro fazioni. Online salvi il profilo e competi con altri agenti; offline giochi localmente. I progressi delle due modalità sono separati.'],
  ['Esplora la mappa','Attiva il GPS preciso. Sposta la mappa per esplorare, usa il pulsante di centratura per tornare alla posizione reale. Per conquistare devi essere fisicamente nel settore.'],
- ['Conquista e risorse','In modalità online, raggiungi un settore neutrale con GPS preciso e seleziona Conquista settore. Le torri alleate permettono di raccogliere 25 Ti una volta al giorno per settore; le tue torri possono essere rinforzate.'],
+ ['Conquista e risorse','In modalità online, raggiungi un settore neutrale con GPS preciso e seleziona Conquista settore. Le torri alleate permettono di raccogliere 25 Ti più il bonus di rete una volta al giorno per settore, le tue torri possono essere rinforzate.'],
  ['Combattimento','Raggiungi un settore nemico e avvia la battaglia. Premi Fuoco quando il cursore entra nella fascia azzurra. Il server determina i colpi online. La modalità AR Camera è opzionale e non usa ancoraggio spaziale.'],
  ['Nucleo e missioni','Potenzia Estrattore, Scudo e Radar usando titanio. Le missioni giornaliere e settimanali si riscattano dal pannello Missioni. I progressi e i premi online sono verificati dal server.'],
  ['Clan e classifiche','Crea o raggiungi un clan con tag o invito. Consulta le classifiche globali, nazionali e locali; le zone locali hanno raggio di 25 km dal centro della mappa.'],
  ['Profilo e notifiche','Consulta i badge nel Profilo agente. I chilometri validati si accumulano durante il gioco online. La campanella mostra gli eventi personali registrati sul server.'],
  ['Agent Evolution','25 gradi fino al livello 200; il prestigio successivo è cosmetico. I livelli online e offline usano progressioni separate.'],
  ['Centro operativo','In Battaglia trovi Battle History, Territory Network e Defense Center. Le vulnerabilità sono stime: i livelli difensivi non rappresentano punti vita.'],
- ['Supply Drop','Offline: casse da 50 Ti, massimo tre al giorno, rotazione ogni sei ore. Online: raccolta alleata esistente da 25 Ti per settore al giorno.'],
+ ['Supply Drop','Offline: casse da 50 Ti, massimo tre al giorno, rotazione ogni sei ore. Online: 25 Ti di base più il bonus di produzione della rete.'],
  ['Faction War','Un punto per torre controllata. Online consulta la competizione mondiale, nazionale o locale; offline solo la tua partita. Non sono previsti premi stagionali.'],
  ['Gioca in sicurezza','Gioca da fermo in luoghi pubblici accessibili. Non giocare guidando, attraversando strade o entrando in proprietà private. Non falsificare il GPS, automatizzare i colpi o condividere credenziali. La fotocamera non registra né invia immagini.']
 ];
@@ -551,7 +551,8 @@ function openBattle952(){
  const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.textContent=txt;e.className=cls;return e};
  const names={capture:'Conquista',victory:'Vittoria',defeat:'Sconfitta',lost:'Territorio perso',attack:'Attacco ricevuto',battle:'Attacco avviato',defended:'Difesa riuscita',upgrade:'Rinforzo',resource:'Raccolta',interrupted:'Interruzione'};
  const title=el('h2','Battle History'),status=el('p','','rankStatus915'),summary=el('div','','battleSummary952'),controls=el('div','','rankTabs915'),select=el('select'),refresh=el('button','Aggiorna'),list=el('div','','intelList919');
- select.setAttribute('aria-label','Filtra operazioni');for(const [v,t] of [['all','Tutte le operazioni'],...Object.entries(names)]){const o=el('option',t);o.value=v;select.append(o)}controls.append(select,refresh);box.append(title,status,summary,controls,list);show92('detail92');
+ select.setAttribute('aria-label','Filtra operazioni');for(const [v,t] of [['all','Tutte le operazioni'],...Object.entries(names)]){const o=el('option',t);o.value=v;select.append(o)}controls.append(select,refresh);const hero=el('div','','energy970');
+ box.append(title,status,hero,summary,controls,list);show92('detail92');
  let rows=[],busy=false;const valid=()=>list.isConnected&&panel92.open&&!box.hidden&&online===!!window.onlineMode91&&(!online||window.ucOnline91.profile()?.id===uid);
  function render(){if(!valid())return;summary.replaceChildren();for(const [label,k] of [['Vittorie','victory'],['Conquiste','capture'],['Sconfitte','defeat'],['Difese','defended']]){const cell=el('div');cell.append(el('strong',String(rows.filter(r=>r.kind===k).length)),el('small',label));summary.append(cell)}list.replaceChildren();const filtered=rows.filter(r=>select.value==='all'||r.kind===select.value);for(const r of filtered){const row=el('article','','intelRow919');row.dataset.kind=r.kind;row.append(el('small',names[r.kind]),el('strong',r.detail),el('small',new Date(r.created_at).toLocaleString('it-IT')));if(r.sector)row.append(el('small','Settore: '+r.sector));if(Number.isFinite(r.ti)&&Number.isFinite(r.xp))row.append(el('small',(r.ti>0?'+':'')+r.ti+' Ti · +'+r.xp+' XP'));list.append(row)}if(!filtered.length)list.append(el('p','Nessuna operazione per questo filtro.'))}
  async function load(){if(busy)return;busy=true;refresh.disabled=true;status.textContent='Caricamento…';try{const r=online?(await window.ucOnline91.intelligence()).events:localBattle952();if(!valid())return;rows=r.filter(e=>Object.prototype.hasOwnProperty.call(names,e.kind));status.textContent=online?'Online · Operazioni negli ultimi 50 eventi server · Ricompense non disponibili nel registro':'Offline · Ultime 200 operazioni locali';render()}catch(e){if(valid())status.textContent='Registro non disponibile: '+e.message}finally{busy=false;refresh.disabled=false}}
@@ -632,14 +633,32 @@ function openNetwork954(){
  const box=$('detail92'),online=!!window.onlineMode91;active81(0);$('radar8').hidden=true;box.replaceChildren();++intelEpoch919;++rankEpoch915;++progressEpoch98;
  const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
  const title=el('h2','Territory Network'),status=el('p','','rankStatus915'),summary=el('div','','battleSummary952'),controls=el('div','','rankTabs915'),refresh=el('button','Aggiorna rete'),scope=el('select'),list=el('div','','networkList954');
- for(const [v,t] of [['all','Tutta la fazione'],['connected','Reti connesse'],['isolated','Torri isolate'],['expansion','Espansione strategica']]){const o=el('option',t);o.value=v;scope.append(o)}scope.setAttribute('aria-label','Filtro rete territoriale');controls.append(scope,refresh);box.append(title,status,summary,controls,list);show92('detail92');
+ for(const [v,t] of [['all','Tutta la fazione'],['connected','Reti connesse'],['bridges','Torri strategiche'],['isolated','Torri isolate'],['expansion','Espansione strategica']]){const o=el('option',t);o.value=v;scope.append(o)}scope.setAttribute('aria-label','Filtro rete territoriale');controls.append(scope,refresh);const hero=el('div','','energy970');
+ box.append(title,status,hero,summary,controls,list);show92('detail92');
  const valid=()=>list.isConnected&&panel92.open&&!box.hidden&&online===!!window.onlineMode91;
- function render(){if(!valid())return;const data=territoryNetwork954(state8.cells,faction);summary.replaceChildren();list.replaceChildren();status.textContent=online?(onlineReady91?'Online · Territori caricati nell’area, non classifica globale':'Online · Dati non sincronizzati: visualizzazione indicativa'):'Offline · Torri costruite nella partita locale';
+ function render(){if(!valid())return;const data=network970(faction),top=data.groups[0];
+ hero.replaceChildren(el('strong','⚡ ENERGY NETWORK'),el('small',top?'Rete maggiore · '+top.keys.length+' '+(top.keys.length===1?'torre':'torri')+' · '+data.strategic.size+' strategiche':'Costruisci la prima torre per iniziare.'));
+ if(top)hero.append(el('small','Difesa +'+top.defense+'%　·　Titanio +'+top.production+'%','energyRates970'));
+ const help=el('details');help.append(el('summary','Come funzionano i bonus'),el('small','Collega torri alleate su esagoni adiacenti. Ogni rete applica una sola fascia. Lo scudo riduce il raggio utile del nucleo. Il titanio extra si accumula anche in frazioni.'));
+ for(const n of [2,3,5,10,20]){const v=rates970(n);help.append(el('small','Da '+n+' torri　·　Difesa +'+v.defense+'%　·　Ti +'+v.production+'%'))}
+ hero.append(help);summary.replaceChildren();list.replaceChildren();status.textContent=online?(onlineReady91?'Online · Reti che attraversano la zona':'Online · Dati non sincronizzati: visualizzazione indicativa'):'Offline · Torri costruite nella partita locale';
  for(const [n,v] of [['Torri',data.own.size],['Collegamenti',data.links],['Reti connesse',data.groups.filter(g=>g.keys.length>1).length],['Torri isolate',data.isolated]]){const cell=el('div');cell.append(el('strong',String(v)),el('small',n));summary.append(cell)}
  const mode=scope.value;if(mode==='expansion'){list.append(el('p','Settori adiacenti senza torre, da verificare sulla mappa. I collegamenti sono potenziali e non attribuiscono bonus.'));
  for(const x of data.expansion.slice(0,30)){const row=el('article','','networkRow954'),go=el('button','Mostra sulla mappa');row.append(el('strong',x.networks>1?'Ponte strategico':'Estensione rete'),el('small','Settore '+x.key+' · '+x.links+' torri adiacenti · '+x.networks+' reti'),go);go.onclick=()=>networkFocus954(x.key);list.append(row)}if(!data.expansion.length)list.append(el('p','Conquista una torre per individuare nuove connessioni.'));return}
- const groups=data.groups.filter(g=>mode==='all'||(mode==='connected'?g.keys.length>1:g.keys.length===1));for(const [i,g] of groups.entries()){const row=el('article','','networkRow954'),go=el('button','Mostra sulla mappa');row.append(el('strong',g.keys.length===1?'Torre isolata':'Rete '+(data.groups.indexOf(g)+1)),el('small',g.keys.length+' torri · '+g.links+' collegamenti · Somma livelli '+g.power),go);go.onclick=()=>networkFocus954(g.keys[0]);list.append(row)}if(!groups.length)list.append(el('p','Nessuna rete per questo filtro.'));
+ const groups=data.groups.filter(g=>mode==='all'||(mode==='bridges'?g.bridges.length>0:mode==='connected'?g.keys.length>1:g.keys.length===1));for(const [i,g] of groups.entries()){const row=el('article','','networkRow954'),go=el('button','Mostra sulla mappa');row.append(el('strong',g.keys.length===1?'Torre isolata':'Rete '+(data.groups.indexOf(g)+1)),el('small',g.keys.length+' torri · '+g.links+' collegamenti · Somma livelli '+g.power),go);go.onclick=()=>networkFocus954(g.keys[0]);
+ if(g.keys.length>1){
+  row.insertBefore(el('strong','Difesa +'+g.defense+'%　·　Produzione +'+g.production+'%','energyRates970'),go);
+  if(g.bridges.length){
+   const links=el('details');links.open=mode==='bridges';
+   links.append(el('summary','Torri strategiche · '+g.bridges.length),el('small','La perdita di una di queste torri divide la rete. Selezionala per localizzarla.'));
+   for(const k of g.bridges){const btn=el('button',k+'　·　LV '+data.own.get(k).level+'　↗','bridge970');btn.onclick=()=>networkFocus954(k);links.append(btn)}
+   row.insertBefore(links,go)
+  }else row.insertBefore(el('small','Nessuna torre strategica'),go);
  }
+ list.append(row)}if(!groups.length)list.append(el('p','Nessuna rete per questo filtro.'));
+ }
+ panelUpdate970=render;
+ panel92.addEventListener('close',()=>{if(panelUpdate970===render)panelUpdate970=null},{once:true});
  scope.onchange=render;refresh.onclick=async()=>{refresh.disabled=true;try{if(online)await refreshOnline91();render()}finally{refresh.disabled=false}};render();
 }
 
@@ -675,8 +694,8 @@ function openSupply956(selected=null){
  const valid=()=>list.isConnected&&panel92.open&&!box.hidden&&online===!!window.onlineMode91;
  function render(){if(!valid())return;const rows=supplyDrops956();summary.replaceChildren();list.replaceChildren();
  const minutes=Math.ceil(((supplyWindow956()+1)*21600000-Date.now())/60000);
- status.textContent=online?'Online · Rifornimenti alleati esistenti, 25 Ti per settore al giorno. Nessuna nuova ricompensa server.':'Offline · Casse temporanee · Rotazione ogni 6 ore · Massimo 3 riscatti al giorno';
- for(const [n,v] of [['Disponibili in zona',rows.length],[online?'Ricompensa':'Riscatti residui',online?'25 Ti':3-supplyLocal956().claimed.length],...[!online?['Prossima rotazione',Math.floor(minutes/60)+'h '+minutes%60+'m']:null].filter(Boolean)]){const cell=el('div');cell.append(el('strong',String(v)),el('small',n));summary.append(cell)}
+ status.textContent=online?'Online · Una raccolta per settore al giorno. Importi stimati con bonus di rete e frazioni residue.':'Offline · Casse temporanee · Rotazione ogni 6 ore · Massimo 3 riscatti al giorno';
+ for(const [n,v] of [['Disponibili in zona',rows.length],[online?'Ricompensa':'Riscatti residui',online?'25–32 Ti':3-supplyLocal956().claimed.length],...[!online?['Prossima rotazione',Math.floor(minutes/60)+'h '+minutes%60+'m']:null].filter(Boolean)]){const cell=el('div');cell.append(el('strong',String(v)),el('small',n));summary.append(cell)}
  list.append(el('p','Raggiungi il settore solo da fermo, in un luogo pubblico e accessibile. È necessario un GPS preciso.'));
  if(selected)rows.sort((a,b)=>Number(b.key===selected)-Number(a.key===selected));
  for(const r of rows){const row=el('article','','networkRow954 supplyRow956'),head=el('div','','defenseHead955'),reward=el('strong','+'+r.reward+' Ti'),go=el('button','Mostra sulla mappa');head.append(el('strong',online?'Rifornimento alleato':'Cassa di rifornimenti'),reward);row.append(head,el('small','Settore '+r.key+(fix7?' · '+Math.round(dist7(fix7.xy,r.xy))+' m':'')),go);go.onclick=()=>networkFocus954(r.key);
