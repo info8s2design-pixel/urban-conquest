@@ -19,13 +19,13 @@ function style7(){
  const roadFilter=['all',['==',['geometry-type'],'LineString'],['!=',['get','class'],'rail'],['!=',['get','brunnel'],'tunnel']]
  lay('roadGlow95','line','transportation',{'line-color':'#88c4dc','line-width':width(2.4),'line-opacity':.12,'line-blur':3},{minzoom:14,filter:roadFilter})
  line('outer','transportation','#496576',width(1.38),{filter:roadFilter})
- line('roads','transportation',['match',['get','class'],['primary','secondary','trunk','motorway'],'#bce4f2',['path','service','track'],'#788f9d','#9abccc'],width(1),{filter:roadFilter})
+ line('roads','transportation',['match',['get','class'],['primary','secondary','trunk','motorway'],'#97aeb9',['path','service','track'],'#677b83','#859da8'],width(1),{filter:roadFilter})
  line('rail','transportation','#88735f',1.5,{filter:['==',['get','class'],'rail']})
  lay('tunnels','line','transportation',{'line-color':'#566675','line-width':1.4,'line-dasharray':[2,3]},{filter:['==',['get','brunnel'],'tunnel']})
  lay('plots','fill','building',{'fill-color':'#344653'}, {minzoom:13})
  line('footprints','building','#617b8c',.72,{minzoom:14})
  const height=['max',0,['to-number',['get','render_height'],7]]
- lay('blocks','fill-extrusion','building',{'fill-extrusion-color':['interpolate',['linear'],height,0,'#344653',11,'#405565',25,'#4d6576',43,'#597486',75,'#708b9b'],'fill-extrusion-height':height,'fill-extrusion-base':['max',0,['to-number',['get','render_min_height'],0]],'fill-extrusion-opacity':1,'fill-extrusion-vertical-gradient':true},{minzoom:14,filter:['!=',['get','hide_3d'],true]})
+ lay('blocks','fill-extrusion','building',{'fill-extrusion-color':['interpolate',['linear'],height,0,'#41494f',11,'#535e65',25,'#626d74',43,'#717c83',75,'#89949b'],'fill-extrusion-height':height,'fill-extrusion-base':['max',0,['to-number',['get','render_min_height'],0]],'fill-extrusion-opacity':1,'fill-extrusion-vertical-gradient':true},{minzoom:14,filter:['!=',['get','hide_3d'],true]})
  lay('names','symbol','transportation_name',{'text-color':'#e4edf4','text-halo-color':'#080a0e','text-halo-width':1.6},{minzoom:14,layout:{'symbol-placement':'line','text-field':['coalesce',['get','name:it'],['get','name'],''],'text-font':['Noto Sans Regular'],'text-size':['interpolate',['linear'],['zoom'],14,11,17,13,19,15],'text-pitch-alignment':'viewport','symbol-spacing':320}})
  lay('places','symbol','place',{'text-color':'#e0e9f1','text-halo-color':'#080a0e','text-halo-width':2},{maxzoom:15,layout:{'text-field':['coalesce',['get','name:it'],['get','name'],''],'text-font':['Noto Sans Regular'],'text-size':14}})
  return {version:8,light:{anchor:'viewport',color:'#e0e9ff',intensity:.78,position:[1.2,225,38]},glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{planet:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers}
@@ -353,7 +353,7 @@ function grid8(){
    let r=b+j,q=a+i-Math.round(j/2),x=side8*Math.sqrt(3)*(q+r*.5),y=1.5*side8*r,points=[],k=q+':'+r,own=owner8(k),tower=state8.cells[k]
    for(let h=0;h<6;h++)points.push(proj(x+side8*Math.sin(h*Math.PI/3),y+side8*Math.cos(h*Math.PI/3)))
    points.push(points[0])
-   data.push(feat7('Polygon',[points],{t:own<0?'#abb9c5':paint8(own),alpha:tower?.26:own<0?.012:.045,claimed:!!tower}))
+   data.push(feat7('Polygon',[points],{t:own<0?'#abb9c5':paint8(own),alpha:tower?.15:own<0?.008:.032,claimed:!!tower}))
    if(tower)for(let [dx,dy] of [[1,0],[0,1],[1,-1]]){
     const second=state8.cells[(q+dx)+':'+(r+dy)]
     if(second&&second.owner===own)paths.push(feat7('LineString',[tower.xy,second.xy],{t:paint8(own)}))
@@ -367,10 +367,10 @@ function setupTowerLayer967(){
  if(!atlas7||mapTower967||typeof THREE==='undefined')return;
  const T=THREE;
  const layer={id:'realTowers967',type:'custom',renderingMode:'3d',
- onAdd(map,gl){this.map=map;this.camera=new T.Camera();this.scene=new T.Scene();this.scene.add(new T.HemisphereLight(0xe5f2ff,0x334155,1.4));const l=new T.DirectionalLight(0xffffff,2);l.position.set(3,5,4);this.scene.add(l);this.renderer=new T.WebGLRenderer({canvas:map.getCanvas(),context:gl,antialias:true});this.renderer.autoClear=false;this.models=[];this.matrix=new T.Matrix4();this.ready=true;},
+ onAdd(map,gl){this.map=map;this.camera=new T.Camera();this.scene=new T.Scene();this.scene.add(new T.HemisphereLight(0xeaf4ff,0x8392a5,2.1));const l=new T.DirectionalLight(0xffffff,2.1);l.position.set(3,5,4);this.scene.add(l);this.renderer=new T.WebGLRenderer({canvas:map.getCanvas(),context:gl,antialias:true});this.renderer.autoClear=false;this.renderer.setPixelRatio(1);this.models=[];this.matrix=new T.Matrix4();this.ready=true;},
  clear(){for(const o of this.models||[]){this.scene.remove(o);o.traverse(m=>{m.geometry?.dispose();m.material?.dispose()})}this.models=[];},
- update(points){if(!this.ready)return;this.clear();const quality=window.ucPerf946?.effective()||'medium';if(!this.projectionReady||quality==='low'||this.map.getZoom()<15.5)return;const limit=quality==='medium'?20:quality==='ultra'?55:35;for(const p of points.filter(p=>state8.cells[p.sector]).slice(0,limit)){const t=state8.cells[p.sector],model=realisticTower967(T,t.owner,t.level,quality==='medium'?1:2).group;const coord=maplibregl.MercatorCoordinate.fromLngLat(p.xy,p.alt967||0);const unit=coord.meterInMercatorCoordinateUnits(),scale=(12+4*t.level)/4.3*unit;model.matrixAutoUpdate=false;model.matrix.compose(new T.Vector3(coord.x,coord.y,coord.z),new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2),new T.Vector3(scale,scale,-scale));this.scene.add(model);this.models.push(model);p.render967=true;}},
- render(gl,input){if(!this.ready)return;const matrix=Array.isArray(input)||ArrayBuffer.isView(input)?input:input?.defaultProjectionData?.mainMatrix||input?.modelViewProjectionMatrix;if(!matrix)return;if(!this.projectionReady){this.projectionReady=true;signature8='';}if(!this.models.length)return;this.camera.projectionMatrix.fromArray(matrix);this.renderer.resetState();this.renderer.render(this.scene,this.camera);},
+ update(points){if(!this.ready)return;this.clear();const quality=window.ucPerf946?.effective()||'medium';if(!this.projectionReady||quality==='low'||this.map.getZoom()<15.5)return;const limit=quality==='medium'?20:quality==='ultra'?55:35;for(const p of points.filter(p=>state8.cells[p.sector]).slice(0,limit)){const t=state8.cells[p.sector],model=realisticTower967(T,t.owner,t.level,quality==='medium'?1:2).group;const coord=maplibregl.MercatorCoordinate.fromLngLat(p.xy,p.alt967||0);const unit=coord.meterInMercatorCoordinateUnits(),scale=(12+4*t.level)/4.3*unit;model.userData.mapTransform968=new T.Matrix4().compose(new T.Vector3(coord.x,coord.y,coord.z),new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2),new T.Vector3(scale,scale,-scale));model.visible=false;this.scene.add(model);this.models.push(model);p.render967=true;}},
+ render(gl,input){if(!this.ready)return;const matrix=Array.isArray(input)||ArrayBuffer.isView(input)?input:input?.defaultProjectionData?.mainMatrix||input?.modelViewProjectionMatrix;if(!matrix)return;if(!this.projectionReady){this.projectionReady=true;signature8='';}if(!this.models.length)return;if(this.map.getPitch()<15)return;this.matrix.fromArray(matrix);this.renderer.resetState();this.renderer.setViewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);for(const model of this.models){model.visible=true;this.camera.projectionMatrix.multiplyMatrices(this.matrix,model.userData.mapTransform968);this.camera.projectionMatrixInverse.copy(this.camera.projectionMatrix).invert();this.renderer.render(this.scene,this.camera);model.visible=false;}},
  onRemove(){this.clear();this.renderer?.dispose();this.ready=false;mapTower967=null;}
  };
  try{atlas7.addLayer(layer);mapTower967=layer}catch(e){mapTower967=null}
@@ -389,7 +389,7 @@ function rebuild8(){
   p.alt967=height;
   function piece(radius,bottom,top,color,sides=8){blocks.push(feat7('Polygon',[ring7(p.xy,radius,sides)],{b:height+bottom,h:height+top,t:color}))}
   let h=base?12+4*base.level:8
-  piece(5.2,0,2,'#181c24');piece(4.5,2,3,col)
+  piece(5.2,0,2,'#292f38',16);piece(4.5,2,3,col,16)
   if(base){
    const lv=Math.max(1,Math.min(10,Number(base.level)||1)),stage=lv>=7?2:lv>=4?1:0,armor=['#36546c','#58343e','#284e43','#41395e'][owner]||'#354861';
    function off(r,b,t,c,s,a,d){const xy=[p.xy[0]+d*Math.sin(a)/111195/Math.max(.05,Math.cos(p.xy[1]*rad7)),p.xy[1]+d*Math.cos(a)/111195];blocks.push(feat7('Polygon',[ring7(xy,r,s)],{b:height+b,h:height+t,t:c}))}
@@ -417,7 +417,7 @@ function rebuild8(){
    if(lv===10)piece(4.5,h+10,h+10.5,'#eafcff',owner===0?4:6);
    if(lv>=7&&atlas7.getZoom()>=17&&quality!=='low')beacons.push(feat7('Polygon',[ring7(p.xy,1.05,6)],{b:height+h+11,h:height+h+21+lv*2,t:col}));
   }
-  else {piece(.65,3,6,col);for(let n=0;n<7;n++)piece(Math.sqrt(13-(n-3)**2),6+n,7+n,n===3?'#ffffff':col)}
+  else {piece(.8,3,6,'#697780',12);piece(2.4,6,6.8,'#74828b',16);piece(1.7,6.8,8.2,'#b1bbc0',16);piece(1.1,8.2,9,'#d7e1e4',16)}
   for(let i=blockStart967;i<blocks.length;i++)blocks[i].properties.sector967=p.sector;
   icons.push(feat7('Point',p.xy,{t:col,k:p.sector,claimed:!!base,label:base?teams[owner]+' · LV '+base.level:'',priority:base?0:1}))
  }
@@ -811,9 +811,9 @@ function stopTower924(){
 // Shared smooth faction architecture, in metres relative to a normalized local origin.
 function realisticTower967(T,enemy,lv,detail=2){
  const group=new T.Group(),color=paint8(enemy),stage=lv>=7?2:lv>=4?1:0,n=detail===0?8:detail===1?16:24;
- const metal=new T.MeshStandardMaterial({color:[0x253746,0x38252a,0x203b31,0x272235][enemy]||0x253746,metalness:.78,roughness:.36});
- const trim=new T.MeshStandardMaterial({color:[0x71899a,0x735154,0x547e69,0x65577c][enemy]||0x71899a,metalness:.82,roughness:.28});
- const glow=new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.1,metalness:.18,roughness:.24});
+ const metal=new T.MeshPhongMaterial({color:[0x4d6374,0x655057,0x45675a,0x56506d][enemy]||0x4d6374,emissive:0x101419,emissiveIntensity:.3,specular:0x667789,shininess:28,side:T.DoubleSide});
+ const trim=new T.MeshPhongMaterial({color:[0x8097a8,0x967b7e,0x739c84,0x9384ae][enemy]||0x8097a8,specular:0xaaaaaa,shininess:36,side:T.DoubleSide});
+ const glow=new T.MeshPhongMaterial({color:new T.Color(color).multiplyScalar(.65),emissive:color,emissiveIntensity:.22,specular:0xbac7d3,shininess:42,side:T.DoubleSide});
  function mesh(geo,mat,x=0,y=0,z=0){const o=new T.Mesh(geo,mat);o.position.set(x,y,z);group.add(o);return o}
  function lathe(profile,mat=metal){return mesh(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),n),mat)}
  function ring(r,t,y,mat=glow){const o=mesh(new T.TorusGeometry(r,t,6,n*2),mat,0,y,0);o.rotation.x=Math.PI/2;return o}
@@ -856,7 +856,7 @@ function startTower924(){
  const actualMesh=model.mesh;
  host.append(renderer.domElement);host.classList.add('webgl924');tower924={renderer,scene,host};towerPulse924=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=0;const energyMat=new T.MeshBasicMaterial({color,transparent:true,opacity:.24,depthWrite:false});const shield=actualMesh(new T.TorusGeometry(1.45,.025,6,40),energyMat,0,2.25,0);shield.rotation.x=Math.PI/2;
- function frame(t){if(!tower924||tower924.renderer!==renderer||!fight7||document.hidden){stopTower924();return}towerFrame924=requestAnimationFrame(frame);if(t-last<1000/(window.ucPerf946?.fps()||30)-1)return;last=t;const pulse=Math.abs(towerPulse924);if(!reduced){actualGroup.rotation.y=t*.00045;core.rotation.y=t*.0015;core.position.y=3.65+Math.sin(t*.002)*.07;actualGroup.scale.setScalar(1-pulse*.035)}const health=fight7?Math.max(0,1-fight7.h/fight7.needed):1;energyMat.opacity=.12+.18*health+(reduced?0:pulse*.28);if(!reduced){shield.rotation.y=Math.sin(t*.001)*.35;shield.scale.setScalar(1+(1-health)*.15+pulse*.12);}actualGlow.emissiveIntensity=.65+health*.35+(reduced?0:pulse*2);towerPulse924*=.83;renderer.render(scene,camera)}
+ function frame(t){if(!tower924||tower924.renderer!==renderer||!fight7||document.hidden){stopTower924();return}towerFrame924=requestAnimationFrame(frame);if(t-last<1000/(window.ucPerf946?.fps()||30)-1)return;last=t;const pulse=Math.abs(towerPulse924);if(!reduced){actualGroup.rotation.y=t*.00045;core.rotation.y=t*.0015;core.position.y=3.65+Math.sin(t*.002)*.07;actualGroup.scale.setScalar(1-pulse*.035)}const health=fight7?Math.max(0,1-fight7.h/fight7.needed):1;energyMat.opacity=.12+.18*health+(reduced?0:pulse*.28);if(!reduced){shield.rotation.y=Math.sin(t*.001)*.35;shield.scale.setScalar(1+(1-health)*.15+pulse*.12);}actualGlow.emissiveIntensity=.15+health*.15+(reduced?0:pulse*.5);towerPulse924*=.83;renderer.render(scene,camera)}
  towerFrame924=requestAnimationFrame(frame);
  }catch(e){if(scene)scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()});renderer?.dispose();host.classList.remove('webgl924');renderer?.domElement.remove();tower924=null}
 }
