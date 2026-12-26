@@ -12,6 +12,8 @@ import re
 import sys
 import unicodedata
 from pathlib import Path
+from collections import defaultdict, Counter, deque
+import hashlib
 
 BONUSES = {
     "historic": ("titanium", (10, 15, 20)),
@@ -61,7 +63,7 @@ def normalize(raw):
     links = int(raw.get("sitelinks", 0))
     if links < 0:
         raise ValueError("negative sitelinks")
-    rarity = "legendary" if links >= 80 else "rare" if links >= 15 else "common"
+    rarity = "legendary" if links >= 30 else "rare" if links >= 3 else "common"
     kind, rates = BONUSES[category]
     source = ("https://www.openstreetmap.org/"+osm if osm
               else "https://www.wikidata.org/wiki/"+wd)
@@ -73,6 +75,57 @@ def normalize(raw):
         city=clean(raw.get("city") or country, 200), country_code=country,
         rarity=rarity, wikidata_id=wd or None, osm_id=osm or None,
         source_url=source, source_license=license_, active=False)
+
+def select_balanced(candidates, limit):
+    # Preserve high-rarity candidates within each municipality, then allocate
+    # one candidate per municipality per round; no city can dominate a round.
+    # Unknown municipalities use geographic buckets instead of country names.
+    def place(r):
+        city=r["city"].casefold().strip()
+        if city==r["country_code"].casefold():
+            city=f'grid:{math.floor(r["latitude"]*4)}:{math.floor(r["longitude"]*4)}'
+        return (r["country_code"],city)
+    def score(r):
+        return (-RARITIES.index(r["rarity"]),r["id"],r["sector"])
+    pools=defaultdict(deque)
+    for r in sorted(candidates,key=score):
+        pools[place(r)].append(r)
+    seen={k:set() for k in ("id","sector","wikidata_id","osm_id")}
+    rows=[]
+    # Stable hash avoids alphabetical preference when the limit is smaller
+    # than the number of municipalities.
+    order=sorted(pools,key=lambda k:hashlib.sha256(repr(k).encode()).hexdigest())
+    # First reserve verified high-rarity landmarks, still round-robin by place.
+    # At most 20% of slots are reserved; no rarity quotas or artificial upgrades.
+    reserve=limit//5
+    def accept(r):
+        if any(r[k] is not None and r[k] in seen[k] for k in seen): return False
+        for k in seen:
+            if r[k] is not None: seen[k].add(r[k])
+        rows.append(r)
+        return True
+    while len(rows)<reserve:
+        progressed=False
+        for key in order:
+            pool=pools[key]
+            if pool and pool[0]["rarity"]!="common":
+                accept(pool.popleft()); progressed=True
+                if len(rows)>=reserve: break
+        if not progressed: break
+    # Give places not yet represented first choice in every subsequent round.
+    counts=Counter(place(r) for r in rows)
+    while len(rows)<limit:
+        progressed=False
+        for key in sorted(order,key=lambda k:counts[k]):
+            pool=pools[key]
+            while pool:
+                progressed=True
+                if accept(pool.popleft()):
+                    counts[key]+=1
+                    break
+            if len(rows)>=limit: break
+        if not progressed: break
+    return rows
 
 def literal(value):
     if value is None: return "NULL"
@@ -97,15 +150,7 @@ def main():
     for row in raw:
         try: candidates.append(normalize(row))
         except (ValueError, KeyError, TypeError, OverflowError): rejected += 1
-    candidates.sort(key=lambda r: (-RARITIES.index(r["rarity"]), r["id"], r["sector"]))
-    seen = {key: set() for key in ("id","sector","wikidata_id","osm_id")}
-    rows = []
-    for row in candidates:
-        if any(row[k] is not None and row[k] in seen[k] for k in seen): continue
-        for k in seen:
-            if row[k] is not None: seen[k].add(row[k])
-        rows.append(row)
-        if len(rows) >= args.limit: break
+    rows = select_balanced(candidates,args.limit)
     with args.output.open("x", encoding="utf-8") as f:
         f.write("BEGIN;\nSET LOCAL standard_conforming_strings = on;\n")
         for i in range(0,len(rows),250):
@@ -117,6 +162,9 @@ def main():
         f.write("COMMIT;\n")
     print(json.dumps({"input":len(raw),"rejected":rejected,
         "valid_unique_selected":len(rows),"active":False,
+        "rarities":dict(Counter(r["rarity"] for r in rows)),
+        "known_municipalities":len({(r["country_code"],r["city"]) for r in rows if r["city"]!=r["country_code"]}),
+        "unknown_municipality":sum(r["city"]==r["country_code"] for r in rows),
         "note":"SQL generated only; database not modified"}))
 
 if __name__ == "__main__":
