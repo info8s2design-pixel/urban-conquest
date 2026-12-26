@@ -36,7 +36,7 @@ function main92(){
  if(live7)leave7();
  if(window.onlineMode91)window.closeOnline91();
  P6.hidden=old6.hidden=dock81.hidden=$('join81').hidden=$('clan81').hidden=true;
- page81=-1;launcher92.hidden=false;launcher92.scrollTop=0;
+ page81=-1;window.startGPS979=false;launcher92.hidden=false;launcher92.scrollTop=0;
  settingsGPS92();
 }
 function onlinePanel92(i){
@@ -56,11 +56,20 @@ function enterOnline92(){
  if(!panel92.open||$('online90').hidden||!window.ucOnline91.profile())return;
  panel92.close();
  if(window.onlineMode91)return;
- settingsGPS92();launcher92.hidden=true;window.openOnline91();
+ settingsGPS92();launcher92.hidden=true;window.startGPS979=true;window.openOnline91();
 }
-$('net92').onclick=()=>{show92('online90');window.ucOnline91.resume()};
+let startupEpoch979=0;
+$('startupCancel979').onclick=()=>{++startupEpoch979;window.ucOnline91.cancel();panel92.classList.remove('loading93');$('startupSync979').hidden=true;if(panel92.open)panel92.close();launcher92.hidden=false};
+$('net92').onclick=async()=>{
+ if(!window.ucOnline91.saved()){show92('online90');window.ucOnline91.resume();return}
+ const epoch=++startupEpoch979;
+ try{const cached=localStorage.getItem('uc.onlineFaction979');if(cached!==null&&/^[0-3]$/.test(cached))theme95(Number(cached))}catch{}
+ panel92.classList.add('loading93');$('startupSync979').hidden=false;show92('online90');
+ try{await window.ucOnline91.resume()}
+ finally{if(epoch===startupEpoch979){panel92.classList.remove('loading93');$('startupSync979').hidden=true;if(!window.onlineMode91){launcher92.hidden=false;}}}
+};
 $('account92').onclick=()=>show92('online90');
-$('solo92').onclick=()=>{launcher92.hidden=true;offline92()};
+$('solo92').onclick=()=>{launcher92.hidden=true;window.startGPS979=true;offline92()};
 $('options92').onclick=settings93;
 $('check92').onclick=()=>{$('options92').click();$('update85').click()};
 $('back92').onclick=$('resume99').onclick=()=>panel92.close();
@@ -98,26 +107,15 @@ $('online93').onclick=()=>switch93(true);
 $('offline93').onclick=()=>switch93(false);
 panel92.addEventListener('close',()=>{
  if(panel92.open)return;
+ ++startupEpoch979;panel92.classList.remove('loading93');$('startupSync979').hidden=true;
  $('onlinePassword90').value='';window.ucOnline91.cancel();
  if(page81===-1&&$('join81').hidden)launcher92.hidden=false;
  else if(window.onlineMode91&&live7&&(page81>1||(page81===1&&$('radar8').hidden)))active81(0);
 });
 async function launch93(){
- settingsGPS92();
- let mode;
- try{mode=localStorage.getItem('uc.mode93')}catch{}
- if(window.authReturn93){launcher92.hidden=false;show92('online90');return}
- if(!mode&&window.ucOnline91.saved())mode='online';
- if((mode==='offline'||!mode)&&locked81())return offline92();
- if(mode!=='online'){main92();return}
- if(!window.ucOnline91.saved()){main92();$('net92').click();return}
- panel92.classList.add('loading93');
- show92('online90');
- try{await window.ucOnline91.resume()}
- finally{
-  panel92.classList.remove('loading93');
-  if(!window.onlineMode91&&page81===-1&&$('join81').hidden)launcher92.hidden=false;
- }
+ settingsGPS92();launcher92.hidden=false;old6.hidden=true;P6.hidden=true;
+ // The last mode is recorded for compatibility, but never launched automatically.
+ if(window.authReturn93){show92('online90');return}
 }
 let progressBusy98=false,progressView98='',progressEpoch98=0;
 function openProgress98(view){
@@ -482,8 +480,7 @@ function storyGraphic926(i){
  else {foreground='<path d="M500 110L645 170V350Q620 450 500 505Q380 450 355 350V170Z" stroke="'+c+'" stroke-width="5" fill="url(#metal926)"/><path d="M500 150L610 195V345Q580 420 500 460Q420 420 390 345V195Z" stroke="'+c+'" fill="none"/>'+hex(500,290,70,'#c387ff33',c)+[170,830].map(x=>'<path d="M500 290L'+x+' 180V420L500 290" stroke="'+c+'" stroke-dasharray="8 8" fill="none"/>'+hex(x,180,35,'#13283d',c)+hex(x,420,35,'#13283d',c)).join('')}
  return '<svg viewBox="0 0 1000 650" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="sky926"><stop stop-color="#213c58"/><stop offset="1" stop-color="#030a17"/></radialGradient><radialGradient id="globe926"><stop stop-color="#25456b"/><stop offset="1" stop-color="#071829"/></radialGradient><linearGradient id="metal926"><stop stop-color="#435b71"/><stop offset=".5" stop-color="#152a40"/><stop offset="1" stop-color="#081222"/></linearGradient></defs><rect width="1000" height="650" fill="url(#sky926)"/>'+Array.from({length:35},(_,j)=>'<circle cx="'+((j*137+59)%1000)+'" cy="'+((j*79+19)%540)+'" r="'+(1+j%2)+'" fill="'+c+'" opacity=".4"/>').join('')+foreground+'<path d="M0 610H1000M0 635H1000" stroke="'+c+'" opacity=".18"/></svg>';
 }
-if(!storySeen926()&&!existingPlayer926()&&!window.authReturn93){openStory926(true)}
-else launch93().catch(e=>{console.error(e);launcher92.hidden=false;if(panel92.open)panel92.close()});
+launch93().catch(e=>{console.error(e);launcher92.hidden=false;if(panel92.open)panel92.close()});
 
 function medalGraphic927(b){
  const color={bronze:'#c79362',silver:'#c5d9ec',gold:'#ffd36f',legendary:'#c98cff'}[b.rarity]||'#c5d9ec';

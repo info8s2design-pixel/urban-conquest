@@ -70,6 +70,12 @@ function pin7(){
  locate7()
 }
 function hideGPSStartup9461(){W7('gpsStartup9461').hidden=true}
+function revealMap979(token){
+ if(W7('gpsStartup9461').hidden)return;
+ W7('gpsStartupStatus9461').textContent='Posizione acquisita · Caricamento mappa…';
+ let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(timer);atlas7?.off('idle',finish);if(token===serial7&&live7&&fix7){hideGPSStartup9461();atlas7?.resize();if(window.onlineMode91)refreshOnline91()}};
+ const timer=setTimeout(finish,4500);atlas7.once('idle',finish);
+}
 function showGPSStartup9461(){W7('gpsStartupStatus9461').textContent='Ricerca del segnale satellitare…';W7('gpsStartup9461').hidden=false}
 function cancelGPSStartup9461(){if(watch7!==null)stop7();hideGPSStartup9461();if(atlas7&&!fix7)atlas7.jumpTo({center:[0,20],zoom:2,pitch:0,bearing:0});remember81();info7('Esplora la mappa · Attiva GPS per giocare.')}
 function enter7(){
@@ -191,7 +197,7 @@ function gps7(){
   let first=!fix7;window.lastMotion7=fix7&&dist7(fix7.xy,[c.longitude,c.latitude])>Math.max(1.7,c.accuracy*.33)?performance.now():0
   if(fix7&&window.lastMotion7){let dy=c.latitude-fix7.xy[1],dx=(c.longitude-fix7.xy[0])*Math.cos(c.latitude*rad7);window.walkAngle8=Math.atan2(dx,-dy)+atlas7.getBearing()*rad7}
   fix7={xy:[c.longitude,c.latitude],acc:c.accuracy,t:p.timestamp,speed:c.speed};trackWalk922(fix7)
-  if(first){W7('avatar7').hidden=false;W7('avatar7').appendChild(V.querySelector('canvas')||document.createElement('span'));if(window.rigMode7)window.rigMode7(true);if(track7)atlas7.jumpTo({center:fix7.xy,zoom:17.25,pitch:52,bearing:0});hideGPSStartup9461()
+  if(first){W7('avatar7').hidden=false;W7('avatar7').appendChild(V.querySelector('canvas')||document.createElement('span'));if(window.rigMode7)window.rigMode7(true);if(track7)atlas7.jumpTo({center:fix7.xy,zoom:17.25,pitch:52,bearing:0});revealMap979(token)
    info7(window.onlineMode91?'Entra in un settore neutrale per conquistarlo.':'Gioca nel tuo settore o entro 40 m dal nucleo.')}
   else if(track7&&c.accuracy<=40&&dist7(atlas7.getCenter().toArray(),fix7.xy)>Math.max(3,Math.min(10,c.accuracy*.25)))atlas7.easeTo({center:fix7.xy,duration:380})
   if(!fight7&&(!goal7||goal7.inspect||(!manual83&&goal7.sector!==key8(fix7.xy)))) nearby83();
@@ -592,7 +598,7 @@ function go81(i){
  P6.hidden=i!==4;old6.hidden=i!==2;$('clan81').hidden=i!==3;$('radar8').hidden=true
  active81(i);window.scrollTo(0,0)
  if(i<2){
-  if(!fromMap){enter7();if(resume81&&watch7===null)gps7()}
+  if(!fromMap){const requestGPS=!!window.startGPS979||resume81;window.startGPS979=false;if(requestGPS&&watch7===null&&!fix7)showGPSStartup9461();enter7();if(requestGPS&&watch7===null)gps7()}
   if(i===1){
    if(ready7)radar8()
    else if(atlas7)atlas7.once('load',()=>{if(page81===1&&live7)radar8()})
@@ -643,7 +649,7 @@ window.openOnline91=function(){
  const p=window.ucOnline91?.profile();if(!p||window.onlineMode91||fight7)return;
  backup91={state:state8,faction:faction};window.onlineMode91=true;window.ucPerf946?.server('unknown');window.onlineCells91={};
  state8={cells:window.onlineCells91,collected:{},day:day8(),grid:82};
- faction=p.faction;theme95();refresh6();signature8='';gridState8='';onlineReady91=false;goal7=null;onlineEpoch91++;
+ faction=p.faction;theme95();try{localStorage.setItem('uc.onlineFaction979',String(faction))}catch{}refresh6();signature8='';gridState8='';onlineReady91=false;goal7=null;onlineEpoch91++;
  W7('faction81').textContent=teams[faction]+' · ONLINE';W7('faction81').style.color=colors[faction];
  dock81.hidden=false;go81(0);if(ready7){grid8();rebuild8()}read7();
  window.ucOnline91.active(true);rememberMode93('online');resetRadar93(true);window.ucOnline91.progressionLoad().then(()=>{if(window.onlineMode91)read7()}).catch(()=>{});refreshOnline91();onlineTimer91=setInterval(refreshOnline91,25000);
