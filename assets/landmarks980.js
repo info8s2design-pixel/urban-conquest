@@ -36,9 +36,13 @@ function render(){
  if(!map||!live7||!ready7)return;
  const currentUID=window.onlineMode91?(window.ucOnline91?.profile()?.id||''):'';
  if(currentUID!==uid){reset();uid=currentUID}
- const center=map.getCenter(),lat=Math.round(center.lat*4)/4,lon=((Math.round(center.lng*4)/4+180)%360+360)%360-180,key=lat+':'+lon;
- if(currentUID&&map.getZoom()>=12&&!pending&&Date.now()>=retryAt&&(zone!==key||Date.now()-zoneAt>120000)){
- pending=true;const e=epoch;window.ucOnline91.landmarks980(lat,lon).then(data=>{if(e!==epoch)return;if(!Array.isArray(data))throw Error('Landmark catalog');const remote=data.filter(x=>types[x.category]&&Number.isFinite(x.latitude)&&Number.isFinite(x.longitude)&&typeof x.sector==='string');const merged=new Map(seed.map(x=>[x.id,x]));for(const row of remote)merged.set(row.id,row);rows=[...merged.values()];zone=key;zoneAt=Date.now();loaded=true;signature8='';supplyRenderAt958=0;rebuild8();render()}).catch(()=>{if(e===epoch)retryAt=Date.now()+30000}).finally(()=>{if(e===epoch)pending=false})
+ const center=map.getCenter(),view=map.getBounds(),zoomNow=map.getZoom();
+ const west=view.getWest(),south=view.getSouth(),north=view.getNorth();let east=view.getEast();while(east<west)east+=360;
+ const padX=Math.max(.005,(east-west)*.25),padY=Math.max(.005,(north-south)*.25);
+ const area={west:Math.floor((west-padX)*100)/100,east:Math.ceil((east+padX)*100)/100,south:Math.floor((south-padY)*100)/100,north:Math.ceil((north+padY)*100)/100};
+ const key=[area.west,area.east,area.south,area.north].join(':');
+ if(currentUID&&zoomNow>=12&&!pending&&Date.now()>=retryAt&&(zone!==key||Date.now()-zoneAt>120000)){
+ pending=true;const e=epoch;window.ucOnline91.landmarks980(center.lat,center.lng,area).then(data=>{if(e!==epoch)return;if(!Array.isArray(data))throw Error('Landmark catalog');const remote=data.filter(x=>types[x.category]&&Number.isFinite(x.latitude)&&Number.isFinite(x.longitude)&&typeof x.sector==='string'&&x.active===true);const merged=new Map(seed.map(x=>[x.id,x]));for(const row of remote)merged.set(row.id,row);rows=[...merged.values()];zone=key;zoneAt=Date.now();loaded=true;signature8='';supplyRenderAt958=0;rebuild8()}).catch(()=>{if(e===epoch)retryAt=Date.now()+30000}).finally(()=>{if(e===epoch){pending=false;render()}})
  }
  const bounds=map.getBounds(),zoom=map.getZoom(),visible=new Set();
  if(zoom>=12&&!fight7)for(const row of rows){
@@ -50,7 +54,7 @@ function render(){
  for(const [id,m] of markers)if(!visible.has(id)){m.remove();markers.delete(id)}
 }
 const style=document.createElement('style');style.textContent=`
-.landmarkMarker980,.landmarkEmblem980{position:relative;isolation:isolate}
+.landmarkMarker980{isolation:isolate}\n.landmarkEmblem980{position:relative;isolation:isolate}
 .landmarkRings984{position:absolute;inset:0;pointer-events:none;z-index:-1}
 .landmarkRings984 i{position:absolute;inset:calc(-3px - var(--ring)*4px);border:1px solid var(--landmark,#e8c67d);border-radius:50%;opacity:.65}
 [data-rarity="rare"] .landmarkRings984 i{box-shadow:0 0 5px var(--landmark,#e8c67d)}
