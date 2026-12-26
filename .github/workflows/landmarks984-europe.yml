@@ -1,0 +1,116 @@
+name: Landmark Europe expansion
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/landmarks984-europe.yml'
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {country: FR, extract: france}
+          - {country: DE, extract: germany}
+          - {country: ES, extract: spain}
+          - {country: PT, extract: portugal}
+          - {country: AT, extract: austria}
+          - {country: BE, extract: belgium}
+          - {country: NL, extract: netherlands}
+          - {country: PL, extract: poland}
+          - {country: CZ, extract: czech-republic}
+          - {country: GR, extract: greece}
+          - {country: CH, extract: switzerland}
+          - {country: GB, extract: great-britain}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y osmium-tool
+      - name: Acquire country extract
+        env:
+          EXTRACT: ${{ matrix.extract }}
+          COUNTRY: ${{ matrix.country }}
+        run: |
+          mkdir -p work output
+          curl --fail --location --retry 2 --max-time 1500 "https://download.geofabrik.de/europe/${EXTRACT}-latest.osm.pbf" -o work/country.pbf
+          osmium tags-filter work/country.pbf n/historic=monument,castle,city_gate,tower n/tourism=museum n/man_made=obelisk n/artwork_type=statue -o work/filtered.pbf
+          osmium export work/filtered.pbf --add-unique-id=type_id -f geojson -o work/points.geojson
+          python3 scripts/collect_landmarks_984.py --country "$COUNTRY" --osm work/points.geojson --output "output/$COUNTRY.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: europe-candidates-${{ matrix.country }}
+          path: output/
+          retention-days: 7
+  combine:
+    needs: collect
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: europe-candidates-*
+          merge-multiple: true
+          path: input
+      - name: Screen and balance 8000 additional candidates
+        run: |
+          mkdir output
+          python3 tests/landmarks984.py
+          python3 - <<'PY'
+          import json,pathlib,re,sys
+          sys.path.insert(0,'scripts')
+          from import_landmarks_984 import normalize,select_balanced,literal
+          from collections import Counter
+          files=sorted(pathlib.Path('input').glob('*.json'))
+          assert len(files)==12
+          pools={}
+          excluded=0
+          for p in files:
+              candidates=[]
+              for r in json.loads(p.read_text()):
+                  if re.search(r'chius[oa] al pubblico|closed to the public|private property|privatgelände|propriété privée|ruin|cave|grotte|grotto',r.get('name',''),re.I):
+                      excluded+=1
+                      continue
+                  try:
+                      candidates.append(normalize(r))
+                  except (ValueError,TypeError,KeyError,OverflowError):
+                      excluded+=1
+              pools[p.stem]=select_balanced(candidates,min(len(candidates),1000))
+          combined=[]
+          for i in range(1000):
+              for k in sorted(pools):
+                  if i<len(pools[k]): combined.append(pools[k][i])
+          seen={k:set() for k in ('id','sector','wikidata_id','osm_id')}
+          rows=[]
+          for r in combined:
+              if any(r[k] is not None and r[k] in seen[k] for k in seen): continue
+              for k in seen:
+                  if r[k] is not None: seen[k].add(r[k])
+              r['icon']=r['category']
+              assert r['active'] is False
+              rows.append(r)
+              if len(rows)==8000: break
+          with open('output/europe-preview.sql','w') as f:
+              f.write('BEGIN;\nSET LOCAL standard_conforming_strings=on;\n')
+              for i in range(0,len(rows),250):
+                  batch=rows[i:i+250]
+                  cols=list(batch[0])
+                  f.write('INSERT INTO public.landmarks_980 ('+','.join(cols)+') VALUES\n')
+                  f.write(',\n'.join('('+','.join(literal(r[k]) for k in cols)+')' for r in batch))
+                  f.write('\nON CONFLICT DO NOTHING;\n')
+              f.write('COMMIT;\n')
+          report=dict(selected=len(rows),excluded=excluded,active=False,countries=dict(Counter(r['country_code'] for r in rows)),rarities=dict(Counter(r['rarity'] for r in rows)))
+          pathlib.Path('output/summary.json').write_text(json.dumps(report))
+          print(json.dumps(report))
+          assert len(rows)==8000,'Insufficient unique candidates'
+          PY
+          printf '%s\n' 'OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/copyright' 'Source: Geofabrik extracts. Adapted database under ODbL 1.0.' 'Inactive preview; geographic and access quality require further review. No Wikidata enrichment performed.' > output/SOURCE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: europe-landmark-preview
+          path: output/
+          retention-days: 7
