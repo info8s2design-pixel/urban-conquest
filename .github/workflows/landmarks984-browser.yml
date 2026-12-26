@@ -1,0 +1,24 @@
+name: Landmark browser smoke tests
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/landmarks984-browser.yml'
+      - 'tests/landmarks984-browser.cjs'
+      - 'assets/landmarks980.js'
+      - 'assets/account.js'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check assets/landmarks980.js && node --check assets/account.js
+      - run: npm install --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/landmarks984-browser.cjs
