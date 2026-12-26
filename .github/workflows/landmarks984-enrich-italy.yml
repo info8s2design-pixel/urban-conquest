@@ -28,13 +28,28 @@ jobs:
           python3 -m pip install geopandas==1.1.1
           curl --fail --location --retry 2 --max-time 300 https://www.istat.it/storage/cartografia/confini_amministrativi/generalizzati/2026/Limiti01012026_g.zip -o work/istat.zip
           unzip -q work/istat.zip -d work/istat
+      - uses: actions/cache@v4
+        with:
+          path: work/wikidata.json
+          key: wikidata-984-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: wikidata-984-
       - name: Enrich candidates
         run: |
           shp="$(find work/istat -iname 'Com*.shp' -print -quit)"
           test -n "$shp"
-          python3 scripts/enrich_landmarks_984.py input/italy.json --municipalities "$shp" --cache work/wikidata.json --output output/italy-enriched.json
+          python3 scripts/enrich_landmarks_984.py input/italy.json --municipalities "$shp" --cache work/wikidata.json --output output/italy-enriched.json --city-output output/italy-cities.json
           python3 scripts/import_landmarks_984.py output/italy-enriched.json --limit 2000 --output output/italy-enriched-preview.sql
           printf 'OpenStreetMap contributors (ODbL 1.0); Wikidata (CC0); ISTAT administrative boundaries 2026. Preview only; no database writes.\n' > output/SOURCE.txt
+      - name: Preserve partial cache and city data
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: italy-landmark-enrichment-checkpoint
+          path: |
+            work/wikidata.json
+            output/italy-cities.json
+          if-no-files-found: warn
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: italy-landmark-enriched-preview
