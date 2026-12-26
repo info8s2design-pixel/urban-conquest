@@ -726,7 +726,7 @@ async function beginOnline913(){
  try{const b=await window.ucOnline91.beginCombat(k,fix913()),rtt=performance.now()-start;
  if(epoch!==onlineEpoch91||!live7||!inSector913(k)||document.hidden)return;
  const age=Date.parse(b.server_now)-Date.parse(b.started_at);if(!Number.isFinite(age)||!Number.isFinite(b.tolerance)||!b.battle_id)throw Error('Sessione battaglia non valida');
- const f={online:true,defense970:bonus970(k)?.defense||0,arsenal:b.arsenal||'pulse',id:b.battle_id,sector:k,needed:b.needed,n:b.shots,h:0,tolerance:b.tolerance,origin:performance.now()-age-rtt/2,latency:rtt/2};fight7=f;
+ const f={online:true,defense970:b.defense970??(bonus970(k)?.defense||0),arsenal:b.arsenal||'pulse',id:b.battle_id,sector:k,needed:b.needed,n:b.shots,h:0,tolerance:b.tolerance,origin:performance.now()-age-rtt/2,latency:rtt/2};fight7=f;
  const rail=W7('rail7').querySelector('i');rail.style.left=(50-f.tolerance)+'%';rail.style.width=2*f.tolerance+'%';
  W7('radar8').hidden=true;W7('arena96').hidden=false;W7('world').classList.add('fight96');W7('reward96').hidden=true;active81(1);W7('gpsgame').hidden=false;W7('scan7').style.display='none';W7('hit7').textContent='Fuoco · '+f.n;W7('hit7').disabled=false;
  info7('Equipaggiamento: '+f.arsenal.toUpperCase()+' · Esito verificato dal server.');

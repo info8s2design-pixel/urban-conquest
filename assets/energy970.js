@@ -46,7 +46,10 @@ function network970(team){
  return byTeam970.get(team)
 }
 function bonus970(k){
- const t=state8.cells[k];return t?network970(t.owner).lookup.get(k):null
+ const t=state8.cells[k];if(!t)return null;
+ const base=network970(t.owner).lookup.get(k);const landmark=window.ucLandmarks980?.bonusFor(k);if(!landmark)return base;
+ const net=base||{defense:0,production:0};const n=Number(landmark.bonus_percent)||0;const energy=landmark.bonus_type==='energy'&&net.production>0?n:0;
+ return {...net,defense:net.defense+(landmark.bonus_type==='defense'?n:0)+energy,production:net.production+(landmark.bonus_type==='titanium'?n:0)+energy};
 }
 function income970(k){
  const allied=state8.cells[k]?.owner===faction,prod=allied?bonus970(k)?.production||0:0;

@@ -25,7 +25,7 @@ jobs:
           fi
       - name: Validate web source
         run: |
-          for f in assets/game.js assets/menu.js assets/account.js assets/app.js assets/fort.js assets/avatar.js assets/core940.js assets/desktop940.js assets/sound936.js assets/performance946.js assets/arsenal971.js sw.js; do node --check "$f"; done
+          for f in assets/game.js assets/menu.js assets/account.js assets/app.js assets/fort.js assets/avatar.js assets/core940.js assets/desktop940.js assets/sound936.js assets/performance946.js assets/arsenal971.js assets/energy970.js assets/landmarks980.js sw.js; do node --check "$f"; done
           python3 scripts/check_web_925.py
       - name: Install Android SDK
         run: |
