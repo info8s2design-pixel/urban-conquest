@@ -206,7 +206,7 @@ function openClan916(){
   body.replaceChildren();status.textContent='';
   const tabs=add(body,'div','','rankTabs915');
   for(const [label,v] of [['Crea clan',true],['Entra con tag',false]])button(tabs,label,()=>form(v)).setAttribute('aria-pressed',String(create===v));
-  const f=add(body,'form');
+  const f=add(body,'form','','clanForm972');
   function input(label,example,max){
    const el=add(add(f,'label',label),'input');el.maxLength=max;el.placeholder=example;el.required=true;el.autocomplete='off';return el
   }
@@ -353,8 +353,9 @@ function openProfile923(){
  const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
  const title=el('h2','Profilo agente'),name=el('h3',safe916(p.agent_name)),summary=el('p',teams[p.faction]+' · LV '+p.level+' · '+p.xp+' XP');
  const account=el('button','Gestisci account');account.onclick=()=>show92('online90');
+ const arsenal=el('button','◈ Arsenale agente','arsenalShortcut972');arsenal.type='button';arsenal.onclick=()=>window.openArsenal971();
  const status=el('p','Sincronizzazione medaglie…','rankStatus915'),body=el('div','','badges923');
- const evolution=el('div','','card');box.append(title,name,summary,evolution,account,status,body);show92('detail92');renderEvolution953(evolution,p);
+ const evolution=el('div','','card');box.append(title,name,summary,arsenal,evolution,account,status,body);show92('detail92');renderEvolution953(evolution,p);
  const valid=()=>epoch===badgeEpoch923&&window.onlineMode91&&panel92.open&&!box.hidden&&body.isConnected;
  const labels={walk:'Esplorazione',capture:'Conquista',victory:'Combattimento',defense:'Difesa',resource:'Risorse',level:'Esperienza',days:'Fedeltà',founder:'Leadership',clan:'Collaborazione'};
  const symbols={walk:'↟',capture:'⚑',victory:'⚔',defense:'⛨',resource:'◆',level:'★',days:'⌛',founder:'♛',clan:'✦'};
