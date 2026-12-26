@@ -375,7 +375,7 @@ function setupTowerLayer967(){
  const layer={id:'realTowers967',type:'custom',renderingMode:'3d',
  onAdd(map,gl){this.map=map;this.camera=new T.Camera();this.scene=new T.Scene();this.renderer=new T.WebGLRenderer({canvas:map.getCanvas(),context:gl,antialias:true});this.renderer.autoClear=false;this.renderer.setPixelRatio(1);this.models=[];this.matrix=new T.Matrix4();this.ready=true;},
  clear(){for(const o of this.models||[]){this.scene.remove(o);o.traverse(m=>{if(!m.geometry?.userData.shared969)m.geometry?.dispose();m.material?.dispose()})}this.models=[];},
- update(points){if(!this.ready)return;this.clear();const quality=window.ucPerf946?.effective()||'medium';if(!this.projectionReady||this.map.getPitch()<15||this.map.getZoom()<15.5)return;const limit=quality==='low'?6:quality==='medium'?20:quality==='ultra'?55:35;for(const p of points.filter(p=>state8.cells[p.sector]).slice(0,limit)){const t=state8.cells[p.sector],model=towers969.create(T,t.owner,t.level).group;const coord=maplibregl.MercatorCoordinate.fromLngLat(p.xy,p.alt967||0);const unit=coord.meterInMercatorCoordinateUnits(),scale=(11+2.6*t.level)/4.3*unit;model.userData.mapTransform968=new T.Matrix4().compose(new T.Vector3(coord.x,coord.y,coord.z),new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2),new T.Vector3(scale,scale,-scale));model.visible=false;this.scene.add(model);this.models.push(model);p.render967=true;}},
+ update(points){if(!this.ready)return;this.clear();const quality=window.ucPerf946?.effective()||'medium';if(!this.projectionReady||this.map.getPitch()<15||this.map.getZoom()<15.5)return;const limit=quality==='low'?6:quality==='medium'?20:quality==='ultra'?55:35;for(const p of points.filter(p=>state8.cells[p.sector]).slice(0,limit)){const t=state8.cells[p.sector],model=towers969.create(T,t.owner,t.level).group;const coord=maplibregl.MercatorCoordinate.fromLngLat(p.xy,p.alt967||0);const unit=coord.meterInMercatorCoordinateUnits(),scale=(11+2.6*t.level)/4.3*unit*(window.ucLandmarks980?.bonusFor(p.sector)?1.22:1);model.userData.mapTransform968=new T.Matrix4().compose(new T.Vector3(coord.x,coord.y,coord.z),new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2),new T.Vector3(scale,scale,-scale));model.visible=false;this.scene.add(model);this.models.push(model);p.render967=true;}},
  render(gl,input){if(!this.ready)return;const matrix=Array.isArray(input)||ArrayBuffer.isView(input)?input:input?.defaultProjectionData?.mainMatrix||input?.modelViewProjectionMatrix;if(!matrix)return;if(!this.projectionReady){this.projectionReady=true;signature8='';}if(!this.models.length)return;if(this.map.getPitch()<15)return;this.matrix.fromArray(matrix);this.renderer.resetState();this.renderer.setViewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);const frustum=new T.Frustum();
  for(const model of this.models){
  const now=performance.now(),a=this.map.getBearing()*Math.PI/180,p=this.map.getPitch()*Math.PI/180;
@@ -392,7 +392,7 @@ function setupTowerLayer967(){
 function rebuild8(){
  if(!ready7||!live7)return
  const points=atlas7.getZoom()>=14.6?targets8(atlas7.getCenter().toArray()).slice(0,70):[]
- const sig=[atlas7.getPitch()>=15,atlas7.getZoom()>=15.5].join('/')+(atlas7.getZoom()>=17?'close:':atlas7.getZoom()>=16?'detail:':'base:')+(window.ucPerf946?.effective()||'medium')+':'+points.map(p=>p.key+'~'+owner8(p.sector)+'~'+(state8.cells[p.sector]?.level||0)).sort().join(';')
+ const sig=[atlas7.getPitch()>=15,atlas7.getZoom()>=15.5].join('/')+(atlas7.getZoom()>=17?'close:':atlas7.getZoom()>=16?'detail:':'base:')+(window.ucPerf946?.effective()||'medium')+':'+points.map(p=>p.key+'~'+owner8(p.sector)+'~'+(state8.cells[p.sector]?.level||0)+'~'+(window.ucLandmarks980?.bonusFor(p.sector)?.id||'')).sort().join(';')
  if(sig===signature8)return
  signature8=sig;const blocks=[],icons=[],beacons=[],quality=window.ucPerf946?.effective()||'medium';
  for(let p of points){
@@ -402,7 +402,14 @@ function rebuild8(){
   for(let f of atlas7.queryRenderedFeatures(atlas7.project(p.xy),{layers:['plots']}))height=Math.max(height,Math.min(90,+f.properties.render_height||0))
   p.alt967=height;
   function piece(radius,bottom,top,color,sides=8){blocks.push(feat7('Polygon',[ring7(p.xy,radius,sides)],{b:height+bottom,h:height+top,t:color}))}
-  let h=base?12+4*base.level:8
+  let h=base?12+4*base.level:8;
+  const landmark=base&&window.ucLandmarks980?.bonusFor(p.sector);
+  if(landmark){
+   // Separate low-poly ceremonial pedestal and four energy pylons; kept even when the ordinary GLB is rendered.
+   const special=(xy,r,b,t,c,sides=8)=>blocks.push(feat7('Polygon',[ring7(xy,r,sides)],{b:height+b,h:height+t,t:c,landmark982:true}));
+   special(p.xy,7.8,0,1.3,'#22242b',8);special(p.xy,7.1,1.3,1.8,'#d7ad60',8);special(p.xy,6.6,1.8,2.4,col,8);
+   for(let j=0;j<4;j++){const a=Math.PI/4+j*Math.PI/2,xy=[p.xy[0]+7*Math.cos(a)/111195/Math.cos(p.xy[1]*rad7),p.xy[1]+7*Math.sin(a)/111195];special(xy,1.35,0,4,'#30353d',6);special(xy,.95,4,8+base.level*.65,col,6);special(xy,.65,8+base.level*.65,9+base.level*.65,'#eed294',6)}
+  }
   piece(5.2,0,2,'#292f38',16);piece(4.5,2,3,col,16)
   if(base){
    const lv=Math.max(1,Math.min(10,Number(base.level)||1));
@@ -417,7 +424,7 @@ function rebuild8(){
  }
  try{mapTower967?.update(points)}catch(e){mapTower967?.clear();for(const p of points)p.render967=false}
  const modeled967=new Set(points.filter(p=>p.render967).map(p=>p.sector));
- source7('build8',blocks.filter(b=>!modeled967.has(b.properties.sector967)));source7('icons8',icons);source7('beacons950',beacons);grid8()
+ source7('build8',blocks.filter(b=>b.properties.landmark982||!modeled967.has(b.properties.sector967)));source7('icons8',icons);source7('beacons950',beacons);grid8()
 }
 function setup8(){
  for(let id of ['arcs8','icons8','build8','beacons950'])atlas7.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}})
