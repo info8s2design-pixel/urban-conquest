@@ -50,7 +50,7 @@ function setup7(){
  layer('captureWave97','circle','capture97',{'circle-radius':20,'circle-color':'#fff','circle-opacity':0,'circle-stroke-width':3,'circle-stroke-color':['get','t'],'circle-stroke-opacity':.9})
  layer('pulse','circle','target',{'circle-radius':23,'circle-color':'#17fcff','circle-opacity':.28,'circle-blur':.43})
  layer('point','circle','target',{'circle-radius':9,'circle-color':'#10d7e9','circle-stroke-color':'#fff','circle-stroke-width':2})
- setup8();setupSupply956();applyMapStyle950();if(fix7&&!goal7)nearby83();pin7();atlas7.on('moveend',grid7);atlas7.on('moveend',renderSupply956)
+ setup8();setupSupply956();window.ucLandmarks980?.setup(atlas7);applyMapStyle950();if(fix7&&!goal7)nearby83();pin7();atlas7.on('moveend',grid7);atlas7.on('moveend',renderSupply956)
 }
 function check7(){
  if(!ready7||!atlas7.isSourceLoaded('planet'))return
@@ -169,7 +169,7 @@ function header95(){
  bar.title=xp+' XP';if(typeof syncAgentRank953==='function')syncAgentRank953(level,faction,online?p?.id:'local')
 }
 function read7(){
- syncSectorPanel931();renderTactical948();renderSupply956();
+ syncSectorPanel931();renderTactical948();renderSupply956();window.ucLandmarks980?.render();
  if(!goal7?.sector)W7('sectorCode97').textContent='';
  header95()
  sectorDetail94()
@@ -217,7 +217,7 @@ function stop7(){
  let v=W7('avatar7').querySelector('canvas');if(v)V.append(v);if(window.rigMode7)window.rigMode7(false);W7('avatar7').hidden=true
  W7('gpsText95').textContent='Attiva GPS';pin7();read7()
 }
-function leave7(){stop7();live7=false;W7('world').hidden=true;P6.hidden=false;stats6();change6(0);window.dispatchEvent(new Event('resize'))}
+function leave7(){stop7();live7=false;window.ucLandmarks980?.reset();W7('world').hidden=true;P6.hidden=false;stats6();change6(0);window.dispatchEvent(new Event('resize'))}
 function visual96(id,art){
  const el=W7(id)
  el.classList.toggle('art96',art)

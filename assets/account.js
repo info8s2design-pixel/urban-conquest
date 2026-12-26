@@ -125,6 +125,7 @@ window.ucOnline91={
  geoRankings:async(scope,lat,lon)=>{const uid=profile?.id;if(!uid)throw Error('Profilo richiesto');const r=await request('/rest/v1/rpc/geo_rankings_921','POST',{p_scope:scope,p_lat:lat,p_lon:lon},await token());if(uid!==profile?.id||!Array.isArray(r?.agents)||!Array.isArray(r?.factions)||!Array.isArray(r?.clans))throw Error('Classifiche non disponibili');return r},
  trackWalk:async(fix)=>{const uid=profile?.id;if(!uid)throw Error('Profilo richiesto');const r=await request('/rest/v1/rpc/track_walk_922','POST',gpsArgs913(fix),await token(),false);if(uid!==profile?.id)throw Error('Account cambiato');return r},
  badges:async(showcase=null)=>{const uid=profile?.id;if(!uid)throw Error('Profilo richiesto');const r=await request('/rest/v1/rpc/badges_923','POST',{p_showcase:showcase},await token());if(uid!==profile?.id||!Array.isArray(r?.badges))throw Error('Medaglie non disponibili');return r},
+ landmarks980:async()=>request('/rest/v1/landmarks_980?select=id,name,latitude,longitude,sector,category,bonus_type,bonus_percent,city,country_code,active&order=id&limit=1000','GET',undefined,await token()),
  nearby:async(lat,lon)=>{
   return request('/rest/v1/rpc/energy_area_970','POST',{p_lat:lat,p_lon:lon},await token());
  },
