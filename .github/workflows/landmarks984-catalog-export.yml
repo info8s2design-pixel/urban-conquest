@@ -1,0 +1,44 @@
+name: Landmark Italy catalog export
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/landmarks984-catalog-export.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: italy-landmark-balanced-preview
+          run-id: 51972045289
+          github-token: ${{ github.token }}
+          path: catalog
+      - name: Validate and preserve catalog
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          p=pathlib.Path('catalog')
+          report=json.loads((p/'summary.json').read_text())
+          assert report['valid_unique_selected']==2000 and report['active'] is False
+          sql=(p/'italy-balanced-preview.sql').read_text()
+          assert sql.count('ON CONFLICT DO NOTHING;')==8
+          assert sql.count(',FALSE)')==2000
+          PY
+          mkdir /tmp/uc-landmark-export
+          cp catalog/italy-balanced-preview.sql catalog/SOURCE.txt catalog/summary.json /tmp/uc-landmark-export/
+          printf '%s\n' 'OpenStreetMap data © OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/copyright' 'This adapted preview database is distributed under ODbL 1.0: https://opendatacommons.org/licenses/odbl/1-0/' 'Wikidata structured data: CC0. Municipality boundaries: ISTAT 2026.' 'No records activated; not the production catalog.' > /tmp/uc-landmark-export/README.md
+          cd /tmp/uc-landmark-export
+          git init -b landmark-data-984-italy
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Preserve balanced Italy landmark preview and source attribution"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/landmark-data-984-italy
+        env:
+          GH_TOKEN: ${{ github.token }}
