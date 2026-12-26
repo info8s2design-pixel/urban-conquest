@@ -19,6 +19,7 @@ function sync(immediate=false){
   if(current&&!immediate&&now-wantedAt<900)return;
   pause();current=key;retryAt=0;player.src='./assets/audio974/'+key+'.mp3';play();return
  }
+ if(player.error&&Date.now()>=retryAt){player.load();retryAt=0;}
  play()
 }
 player.addEventListener('error',()=>{retryAt=Date.now()+5000;pending=null;});
@@ -27,7 +28,8 @@ by('music936').addEventListener('change',()=>{set('music936',by('music936').chec
 by('vibrate936').addEventListener('change',()=>set('vibrate936',by('vibrate936').checked?'yes':'no'));
 by('ambientTrack939').addEventListener('change',()=>{set('ambientTrack939',by('ambientTrack939').value);sync(true)});
 for(const id of ['musicVolume936','effectVolume936'])by(id).addEventListener('input',()=>{set(id,by(id).value);if(id==='musicVolume936')sync()});
-document.addEventListener('pointerdown',()=>{const first=!unlocked;unlocked=true;if(first||player.paused){retryAt=0;sync(first)}},{passive:true});
+function unlock(){const first=!unlocked;unlocked=true;if(first||player.paused)sync(first)}
+document.addEventListener('pointerup',unlock,{passive:true});document.addEventListener('click',unlock,{passive:true});document.addEventListener('keydown',unlock,{passive:true});
 document.addEventListener('visibilitychange',()=>sync());
 window.addEventListener('pagehide',pause);window.addEventListener('pageshow',()=>sync());
 setInterval(()=>{if(!document.hidden&&unlocked)sync()},650);

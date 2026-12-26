@@ -125,6 +125,8 @@ public class Game extends Activity implements SensorEventListener {
   if(sensors!=null)compass=sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
   w=new WebView(this); setContentView(w);
   WebSettings s=w.getSettings(); s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setGeolocationEnabled(true);
+  s.setMediaPlaybackRequiresUserGesture(false);
+  setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
   w.setWebViewClient(new WebViewClient(){
    public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
     if(r.isForMainFrame()&&r.getUrl().toString().equals(SITE+"/updates"))checkUpdates(true);
@@ -135,6 +137,29 @@ public class Game extends Activity implements SensorEventListener {
     if(u.equals(SITE+"/")||u.startsWith(SITE+"/#world"))try{return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(Exception e){}
     if(u.startsWith(SITE+"/assets/")){
      String p=r.getUrl().getPath();
+     if(p!=null&&p.matches("/assets/audio974/(intro|map|core|clan|battle)[.]mp3")){
+      try{
+       byte[] bytes;
+       try(java.io.InputStream in=getAssets().open(p.substring(1));java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){
+        byte[] buf=new byte[16384];int n;while((n=in.read(buf))!=-1)out.write(buf,0,n);bytes=out.toByteArray();
+       }
+       String range=null;for(java.util.Map.Entry<String,String> entry:r.getRequestHeaders().entrySet())if("Range".equalsIgnoreCase(entry.getKey()))range=entry.getValue();
+       java.util.Map<String,String> headers=new java.util.HashMap<>();headers.put("Accept-Ranges","bytes");headers.put("Cache-Control","public, max-age=86400");
+       int start=0,end=bytes.length-1;boolean partial=false;
+       if(range!=null){
+        java.util.regex.Matcher m=java.util.regex.Pattern.compile("bytes=([0-9]*)-([0-9]*)").matcher(range);
+        if(m.matches()&&(!m.group(1).isEmpty()||!m.group(2).isEmpty())){
+         if(m.group(1).isEmpty())start=Math.max(0,bytes.length-Integer.parseInt(m.group(2)));
+         else {start=Integer.parseInt(m.group(1));if(!m.group(2).isEmpty())end=Math.min(end,Integer.parseInt(m.group(2)));}
+         partial=true;
+        }
+       }
+       if(start>=bytes.length||start>end){headers.put("Content-Range","bytes */"+bytes.length);return new WebResourceResponse("audio/mpeg",null,416,"Range Not Satisfiable",headers,new java.io.ByteArrayInputStream(new byte[0]));}
+       headers.put("Content-Length",String.valueOf(end-start+1));
+       if(partial)headers.put("Content-Range","bytes "+start+"-"+end+"/"+bytes.length);
+       return new WebResourceResponse("audio/mpeg",null,partial?206:200,partial?"Partial Content":"OK",headers,new java.io.ByteArrayInputStream(bytes,start,end-start+1));
+      }catch(Exception e){return new WebResourceResponse("text/plain","UTF-8",404,"Not Found",java.util.Collections.emptyMap(),new java.io.ByteArrayInputStream(new byte[0]));}
+     }
      if(p!=null&&p.matches("/assets/[A-Za-z0-9_-]+[.](js|png)")){
       try{return new WebResourceResponse(p.endsWith(".js")?"application/javascript":"image/png",p.endsWith(".js")?"UTF-8":null,getAssets().open(p.substring(1)));}catch(Exception e){}
      }
