@@ -1,0 +1,42 @@
+name: Landmark Italy enrichment
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/landmarks984-enrich-italy.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: landmark-italy-enrichment
+  cancel-in-progress: true
+jobs:
+  enrich:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: italy-landmark-preview
+          run-id: 51966466541
+          github-token: ${{ github.token }}
+          path: input
+      - name: Download ISTAT boundaries and install dependencies
+        run: |
+          mkdir -p work output
+          python3 -m pip install geopandas==1.1.1
+          curl --fail --location --retry 2 --max-time 300 https://www.istat.it/storage/cartografia/confini_amministrativi/generalizzati/2026/Limiti01012026_g.zip -o work/istat.zip
+          unzip -q work/istat.zip -d work/istat
+      - name: Enrich candidates
+        run: |
+          shp="$(find work/istat -iname 'Com*.shp' -print -quit)"
+          test -n "$shp"
+          python3 scripts/enrich_landmarks_984.py input/italy.json --municipalities "$shp" --cache work/wikidata.json --output output/italy-enriched.json
+          python3 scripts/import_landmarks_984.py output/italy-enriched.json --limit 2000 --output output/italy-enriched-preview.sql
+          printf 'OpenStreetMap contributors (ODbL 1.0); Wikidata (CC0); ISTAT administrative boundaries 2026. Preview only; no database writes.\n' > output/SOURCE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: italy-landmark-enriched-preview
+          path: output/
+          retention-days: 7
