@@ -42,8 +42,18 @@ class ExpansionTests(unittest.TestCase):
             self.assertIn("FALSE",text)
             self.assertIn("ON CONFLICT DO NOTHING",text)
     def test_rarity(self):
-        for links,rarity,bonus in [(0,"common",10),(15,"rare",15),(80,"legendary",20)]:
+        for links,rarity,bonus in [(0,"common",10),(2,"common",10),(3,"rare",15),(29,"rare",15),(30,"legendary",20)]:
             row=imp.normalize(dict(name="Test",latitude=42,longitude=12,country_code="IT",category="historic",wikidata_id="Q123",sitelinks=links))
             self.assertEqual((row["rarity"],row["bonus_percent"]),(rarity,bonus))
             self.assertFalse(row["active"])
+    def test_geographic_balance(self):
+        rows=[]
+        for i in range(12):
+            rows.append(imp.normalize(dict(name="Test",latitude=42+i*.01,longitude=12,country_code="IT",city="Large",category="historic",wikidata_id=f"Q{100+i}")))
+        for i in range(4):
+            rows.append(imp.normalize(dict(name="Test",latitude=43+i*.01,longitude=13,country_code="IT",city=f"Small{i}",category="historic",wikidata_id=f"Q{200+i}")))
+        selected=imp.select_balanced(rows,5)
+        self.assertEqual(len(selected),5)
+        self.assertEqual(len({r["city"] for r in selected}),5)
+        self.assertEqual(len({r["sector"] for r in selected}),5)
 if __name__=="__main__": unittest.main()
