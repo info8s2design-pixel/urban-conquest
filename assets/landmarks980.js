@@ -10,6 +10,12 @@ function color(row){
  if(t&&Number.isInteger(t.owner)&&t.owner>=0&&t.owner<colors.length)return colors[t.owner];
  return '#e8c67d';
 }
+const rarityLabels={common:'Comune',rare:'Raro',legendary:'Leggendario'};
+function rarity(row){return Object.hasOwn(rarityLabels,row.rarity)?row.rarity:(seed.some(x=>x.id===row.id)?'legendary':'common')}
+function rarityIcon(row){
+ const tier=rarity(row), n=tier==='legendary'?3:tier==='rare'?2:1;
+ return '<span class="landmarkRings984" aria-hidden="true">'+Array.from({length:n},(_,i)=>'<i style="--ring:'+i+'"></i>').join('')+'</span>'+icon(row.category);
+}
 function activeBonus(row){return !!(window.onlineMode91&&loaded&&row.active===true)}
 function bonusFor(sector){return rows.find(r=>r.sector===sector&&activeBonus(r))||null}
 function detail(row){
@@ -20,7 +26,7 @@ function detail(row){
  active81(0);document.getElementById('radar8').hidden=true;
  const [category,bonus]=types[row.category],tower=state8.cells[row.sector];
  const hero=el('div','','landmarkHero980');hero.style.setProperty('--landmark',color(row));
- const emblem=el('div','','landmarkEmblem980');emblem.innerHTML=icon(row.category);hero.append(emblem,el('small','LANDMARK INTELLIGENCE'),el('strong',row.name),el('small',row.city+' · '+category));
+ const emblem=el('div','','landmarkEmblem980');emblem.dataset.rarity=rarity(row);emblem.innerHTML=rarityIcon(row);hero.dataset.rarity=rarity(row);hero.append(emblem,el('small','LANDMARK INTELLIGENCE'),el('strong',row.name),el('small',row.city+' · '+category),el('small',rarityLabels[rarity(row)]+' · '+(activeBonus(row)?'Attivo':'Anteprima')));
  const info=el('div','','landmarkInfo980');
  info.append(el('strong','+'+row.bonus_percent+'% '+bonus),el('small',activeBonus(row)?'Bonus abilitato dal server':'Bonus previsto · non ancora attivo'),el('p',tower?'Controllo del settore: '+teams[tower.owner]+' · Torre LV '+tower.level:'Controllo del settore non confermato'),el('small','ID '+row.sector),el('p',activeBonus(row)?'Bonus applicato alle normali azioni nel settore. Per il bonus rete occorrono almeno due torri alleate collegate. Gioca solo da fermo in aree pubbliche sicure.':'Anteprima informativa. Non serve raggiungere il monumento. Nessun premio speciale disponibile.'));
  const title=el('h2','Landmark'),close=el('button','Torna alla mappa');close.onclick=()=>document.getElementById('panel92').close();box.replaceChildren(title,hero,info,close);show92('detail92');
@@ -38,10 +44,18 @@ function render(){
  if(zoom>=12&&!fight7)for(const row of rows){
  if(!bounds.contains([row.longitude,row.latitude]))continue;
  visible.add(row.id);let marker=markers.get(row.id);
- if(!marker){const button=document.createElement('button');button.type='button';button.className='landmarkMarker980';button.setAttribute('aria-label','Landmark: '+row.name);button.title=row.name;const label=document.createElement('span');label.className='landmarkLabel980';label.textContent=row.name;button.innerHTML=icon(row.category);button.append(label);button.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();detail(rows.find(x=>x.id===row.id)||row)});marker=new maplibregl.Marker({element:button,anchor:'center'}).setLngLat([row.longitude,row.latitude]).addTo(map);markers.set(row.id,marker)}
- const el=marker.getElement();el.style.setProperty('--landmark',color(row));el.dataset.labels=String(zoom>=14.5);el.dataset.active=String(activeBonus(row));el.dataset.tower=String(activeBonus(row)&&!!state8.cells[row.sector]);
+ if(!marker){const button=document.createElement('button');button.type='button';button.className='landmarkMarker980';button.setAttribute('aria-label','Landmark: '+row.name);button.title=row.name;const label=document.createElement('span');label.className='landmarkLabel980';label.textContent=row.name;button.innerHTML=rarityIcon(row);button.append(label);button.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();detail(rows.find(x=>x.id===row.id)||row)});marker=new maplibregl.Marker({element:button,anchor:'center'}).setLngLat([row.longitude,row.latitude]).addTo(map);markers.set(row.id,marker)}
+ const el=marker.getElement();el.style.setProperty('--landmark',color(row));if(el.dataset.rarity!==rarity(row)){el.dataset.rarity=rarity(row);const label=el.querySelector('.landmarkLabel980');el.innerHTML=rarityIcon(row);if(label)el.append(label)}el.dataset.labels=String(zoom>=14.5);el.dataset.active=String(activeBonus(row));el.dataset.tower=String(activeBonus(row)&&!!state8.cells[row.sector]);
  }
  for(const [id,m] of markers)if(!visible.has(id)){m.remove();markers.delete(id)}
 }
+const style=document.createElement('style');style.textContent=`
+.landmarkMarker980,.landmarkEmblem980{position:relative;isolation:isolate}
+.landmarkRings984{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.landmarkRings984 i{position:absolute;inset:calc(-3px - var(--ring)*4px);border:1px solid var(--landmark,#e8c67d);border-radius:50%;opacity:.65}
+[data-rarity="rare"] .landmarkRings984 i{box-shadow:0 0 5px var(--landmark,#e8c67d)}
+[data-rarity="legendary"] .landmarkRings984 i{border-color:#e8c67d;box-shadow:0 0 7px #e8c67d}
+.landmarkHero980[data-rarity="legendary"]{box-shadow:inset 0 0 18px #e8c67d33}
+`;document.head.append(style);
 window.ucLandmarks980={bonusFor,setup(m){map=m;map.on('moveend',render);render()},render,reset};
 })();
