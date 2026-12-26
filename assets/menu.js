@@ -355,7 +355,7 @@ function openProfile923(){
  const account=el('button','Gestisci account');account.onclick=()=>show92('online90');
  const arsenal=el('button','◈ Arsenale agente','arsenalShortcut972');arsenal.type='button';arsenal.onclick=()=>window.openArsenal971();
  const status=el('p','Sincronizzazione medaglie…','rankStatus915'),body=el('div','','badges923');
- const evolution=el('div','','card profileEvolution973');box.append(title,name,summary,arsenal,evolution,account,status,body);show92('detail92');renderEvolution953(evolution,p);
+ const arsenalSlot=el('div','','arsenalSlot974');arsenalSlot.append(arsenal);const evolution=el('div','','card profileEvolution973');box.append(title,name,summary,arsenalSlot,evolution,account,status,body);show92('detail92');renderEvolution953(evolution,p);
  const valid=()=>epoch===badgeEpoch923&&window.onlineMode91&&panel92.open&&!box.hidden&&body.isConnected;
  const labels={walk:'Esplorazione',capture:'Conquista',victory:'Combattimento',defense:'Difesa',resource:'Risorse',level:'Esperienza',days:'Fedeltà',founder:'Leadership',clan:'Collaborazione'};
  const symbols={walk:'↟',capture:'⚑',victory:'⚔',defense:'⛨',resource:'◆',level:'★',days:'⌛',founder:'♛',clan:'✦'};
