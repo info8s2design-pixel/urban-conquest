@@ -450,7 +450,7 @@ function list8(){
  let list=W7('entries8'),top93=list.scrollTop;list.replaceChildren()
  let center=fix7?fix7.xy:atlas7.getCenter().toArray()
  W7('from8').textContent=fix7?'Distanze dalla tua posizione GPS':'Anteprima · Distanze dal centro della mappa'
- const here82=fix7?key8(center):null,filter=W7('filter83').value;radarList8=targets8(center).filter(p=>{let o=owner8(p.sector);return filter==='all'||filter==='near'&&(window.onlineMode91?p.sector===here82:p.dist<=40||p.sector===here82)||filter==='neutral'&&o<0||filter==='enemy'&&o>=0&&o!==faction||filter==='ally'&&o===faction||filter==='resource'&&(window.onlineMode91?o===faction&&!collected913.has(collectionKey913(p.sector)):state8.day!==day8()||!state8.collected[p.sector])}).sort((a,b)=>Number(b.sector===here82)-Number(a.sector===here82)||a.dist-b.dist).slice(0,24)
+ const here82=fix7?key8(center):null,filter=W7('filter83').value;radarList8=targets8(center).filter(p=>{let o=owner8(p.sector);return filter==='all'||filter==='near'&&(window.onlineMode91?p.sector===here82:p.dist<=40||p.sector===here82)||filter==='neutral'&&o<0||filter==='enemy'&&o>=0&&o!==faction||filter==='ally'&&o===faction||filter==='resource'&&(window.onlineMode91?onlineReady91&&claimsReady975()&&o===faction&&!collected913.has(collectionKey913(p.sector)):o===faction&&(state8.day!==day8()||!state8.collected[p.sector]))}).sort((a,b)=>Number(b.sector===here82)-Number(a.sector===here82)||a.dist-b.dist).slice(0,24)
  if(!radarList8.length)list.textContent='Nessun risultato. Cambia filtro o zona.'
  for(let p of radarList8){
   let owner=owner8(p.sector),base=state8.cells[p.sector],btn=document.createElement('button')
@@ -666,18 +666,26 @@ async function refreshOnline91(){
   if(!Array.isArray(rows))throw Error('Dati non disponibili');
   const cells={};for(const t of rows){if(typeof t.id==='string'&&/^-?\d+:-?\d+$/.test(t.id))cells[t.id]={xy:[t.longitude,t.latitude],owner:t.faction,ownerId:t.owner_id,level:t.tower_level,name:'Settore '+t.id}}
   const changed=Object.keys(cells).length!==Object.keys(state8.cells).length||Object.entries(cells).some(([k,v])=>{const old=state8.cells[k];return !old||old.owner!==v.owner||old.ownerId!==v.ownerId||old.level!==v.level});const extra=JSON.stringify(snapshot.extensions),rebuild=changed||state8.extra970!==extra;
+  if(!Array.isArray(snapshot.collected)||typeof snapshot.claim_day!=='string')throw Error('Registro raccolte non disponibile');
+  const uid=window.ucOnline91.profile()?.id||'',prefix=uid+'|'+snapshot.claim_day+'|';
+  for(const key of collected913)if(!key.startsWith(prefix))collected913.delete(key);
+  for(const k of snapshot.collected)if(typeof k==='string')collected913.add(prefix+k);
+  claimSync975=uid+'|'+snapshot.claim_day;
   state8.carry970=snapshot.carry||0;
   if(rebuild){
    const all={...cells};
    for(const [k,owner,level] of snapshot.extensions)all[k]={owner,level,xy:sectorCenter954(k)};
    state8.extra970=extra;state8.energyCells=all;resetEnergy970();
   }
-  window.onlineCells91=cells;state8.cells=cells;onlineReady91=true;window.ucPerf946?.server('ok');if(rebuild){signature8='';gridState8='';grid8();rebuild8()}read7();
+  window.onlineCells91=cells;state8.cells=cells;onlineReady91=true;window.ucPerf946?.server('ok');supplyRenderAt958=0;if(rebuild){signature8='';gridState8='';grid8();rebuild8()}read7();
   if(!W7('radar8').hidden)list8();
  }catch(e){if(epoch===onlineEpoch91){onlineReady91=false;window.ucPerf946?.server('error');info7('Sincronizzazione online non disponibile. Riprovo automaticamente.');read7()}}
  finally{onlineSync91=false;if(syncAgain93){syncAgain93=false;refreshOnline91()}}
 }
 const collected913=new Set();
+let claimSync975=null;
+function claimsReady975(){return claimSync975===((window.ucOnline91.profile()?.id||'')+'|'+new Date().toISOString().slice(0,10));}
+function refreshResource975(){supplyRenderAt958=0;renderSupply956();if(!W7('radar8').hidden)list8();}
 function collectionKey913(k){return (window.ucOnline91.profile()?.id||'')+'|'+new Date().toISOString().slice(0,10)+'|'+k}
 function inSector913(k){return !!(fresh7()&&k&&key8(fix7.xy)===k)}
 function fix913(){return {...fix7,xy:[...fix7.xy]}}
@@ -688,7 +696,7 @@ window.readOnline91=function(){
  const allied=tower?.owner===faction,own=!!p&&tower?.ownerId===p.id,cost=towerPrice935(tower?.level||1),ok=!!p&&onlineReady91&&!onlineBusy91&&inSector913(k),remote=!!p&&onlineReady91&&!onlineBusy91&&allied&&own;
  b.disabled=remote?tower.level>=10||p.titanium<cost:!ok||allied;
  b.textContent=onlineBusy91?'Operazione in corso…':!p?'Accedi per giocare':!onlineReady91?'Sincronizzazione online…':(allied&&own?(tower.level>=10?'Difesa massima · LV 10':p.titanium<cost?'Servono '+cost+' Ti':'Rinforza · '+cost+' Ti'):allied?'Torre alleata':gpsBlock94()||(!inSector913(k)?'Entra nel settore':!tower?'Conquista settore':'Attacca · '+label8(tower.owner)));
- earn.textContent='Raccogli '+income970(k).amount+' Ti';earn.hidden=!allied||!inSector913(k)||collected913.has(collectionKey913(k));earn.disabled=!ok;
+ earn.textContent='Raccogli '+income970(k).amount+' Ti';earn.hidden=!allied||!claimsReady975()||!onlineReady91||!inSector913(k)||collected913.has(collectionKey913(k));earn.disabled=!ok;
 };
 function onlineAction913(){
  if(fight7||onlineBusy91||!onlineReady91||!goal7?.sector)return;
@@ -698,12 +706,12 @@ async function towerOnline913(action,k=goal7?.sector){
  const t=state8.cells[k],p=window.ucOnline91.profile();
  if(!p||fight7||onlineBusy91||!onlineReady91||(action!=='upgrade'&&!inSector913(k))||!t||t.owner!==faction)return;
  if(action==='upgrade'&&(t.ownerId!==p.id||t.level>=10||p.titanium<towerPrice935(t.level)))return;
- if(action==='collect'&&collected913.has(collectionKey913(k)))return;
+ if(action==='collect'&&(!claimsReady975()||collected913.has(collectionKey913(k))))return;
  const epoch=onlineEpoch91;onlineBusy91=true;read7();
  try{const result=await window.ucOnline91.towerAction(action,k,action==='upgrade'?null:fix913());if(epoch!==onlineEpoch91)return;
- if(action==='collect'){collected913.add(collectionKey913(k));state8.carry970=result.carry970}
+ if(action==='collect'){collected913.add(collectionKey913(k));state8.carry970=result.carry970;refreshResource975();read7()}
  flash8(action==='collect'?'Raccolti '+result.reward970+' Ti':'Torre rinforzata');await refreshOnline91();
- }catch(e){if(epoch===onlineEpoch91){if(action==='collect'&&/già raccolte/i.test(e.message))collected913.add(collectionKey913(k));flash8(e.message)}}
+ }catch(e){if(epoch===onlineEpoch91){if(action==='collect'&&/già raccolte/i.test(e.message)){collected913.add(collectionKey913(k));refreshResource975();}flash8(e.message)}}
  finally{onlineBusy91=false;if(epoch===onlineEpoch91)read7()}
 }
 async function beginOnline913(){
@@ -987,16 +995,16 @@ function supplyLocal956(){const day=new Date().toISOString().slice(0,10);if(stat
 function supplyDrops956(){
  if(!ready7||!atlas7)return [];
  const online=!!window.onlineMode91,center=atlas7.getCenter().toArray(),windowId=supplyWindow956(),rows=[];
- if(online){if(!onlineReady91)return [];for(const [key,t] of Object.entries(state8.cells))if(t.owner===faction&&Array.isArray(t.xy)&&dist7(center,t.xy)<1400&&!collected913.has(collectionKey913(key)))rows.push({key,xy:t.xy,reward:income970(key).amount,online:true});return rows.sort((a,b)=>dist7(center,a.xy)-dist7(center,b.xy)).slice(0,24)}
+ if(online){if(!onlineReady91||!claimsReady975())return [];for(const [key,t] of Object.entries(state8.cells))if(t.owner===faction&&Array.isArray(t.xy)&&dist7(center,t.xy)<1400&&!collected913.has(collectionKey913(key)))rows.push({key,xy:t.xy,reward:income970(key).amount,online:true});return rows.sort((a,b)=>dist7(center,a.xy)-dist7(center,b.xy)).slice(0,24)}
  const data=supplyLocal956();if(data.claimed.length>=3)return [];
  const [q,r]=axial8(center);
- for(let x=-7;x<=7;x++)for(let y=-7;y<=7;y++){const key=(q+x)+':'+(r+y),id=windowId+'|'+key,hash=supplyHash956(id);if(hash%19!==0||data.claimed.includes(id))continue;const xy=sectorCenter954(key);if(Math.abs(xy[1])>85.05113||dist7(center,xy)>1100)continue;rows.push({key,xy,id,reward:50,online:false})}
+ for(let x=-7;x<=7;x++)for(let y=-7;y<=7;y++){const key=(q+x)+':'+(r+y),id=windowId+'|'+key,hash=supplyHash956(id);if(hash%19!==0||data.claimed.some(v=>v.split('|').pop()===key))continue;const xy=sectorCenter954(key);if(Math.abs(xy[1])>85.05113||dist7(center,xy)>1100)continue;rows.push({key,xy,id,reward:50,online:false})}
  return rows.sort((a,b)=>dist7(center,a.xy)-dist7(center,b.xy)).slice(0,24)
 }
 function claimSupply956(key){
  if(window.onlineMode91||fight7||!fresh7()||key8(fix7.xy)!==key)return false;
- const data=supplyLocal956(),id=supplyWindow956()+'|'+key;if(supplyHash956(id)%19!==0||data.claimed.length>=3||data.claimed.includes(id))return false;
- data.claimed.push(id);try{localStorage.setItem('uc.territory8',JSON.stringify(state8))}catch{data.claimed.pop();flash8('Salvataggio non disponibile');return false}d.ti+=50;save();recordBattle952('resource',key,'Supply Drop recuperato',50,0);read7();flash8('SUPPLY DROP · +50 Ti');return true
+ const data=supplyLocal956(),id=supplyWindow956()+'|'+key;if(supplyHash956(id)%19!==0||data.claimed.length>=3||data.claimed.some(v=>v.split('|').pop()===key))return false;
+ data.claimed.push(id);try{localStorage.setItem('uc.territory8',JSON.stringify(state8))}catch{data.claimed.pop();flash8('Salvataggio non disponibile');return false}d.ti+=50;save();recordBattle952('resource',key,'Supply Drop recuperato',50,0);refreshResource975();read7();flash8('SUPPLY DROP · +50 Ti');return true
 }
 function setupSupply956(){
  atlas7.addSource('supply956',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
