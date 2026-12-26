@@ -1,0 +1,35 @@
+name: Landmark Italy balanced preview
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/landmarks984-balanced-italy.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: landmark-italy-balanced
+  cancel-in-progress: true
+jobs:
+  balance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/landmarks984.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: italy-landmark-enriched-preview
+          run-id: 51968435971
+          github-token: ${{ github.token }}
+          path: input
+      - name: Generate geographically balanced preview
+        run: |
+          mkdir -p output
+          python3 scripts/import_landmarks_984.py input/italy-enriched.json --limit 2000 --output output/italy-balanced-preview.sql | tee output/summary.json
+          cp input/SOURCE.txt output/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: italy-landmark-balanced-preview
+          path: output/
+          retention-days: 7
