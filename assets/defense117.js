@@ -58,15 +58,15 @@ window.ucDefense117=(()=>{
   const root=el('div','','def117');root.hidden=true;shell.append(root);const feedback=el('p','','defFeedback124');feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');
   let k=towerKey===current()?towerKey:null,prev=null,busy=false,tab='',state;
   const online=!!window.onlineMode91,who=online&&ucOnline91.profile()?.id;
-  const valid=()=>root.isConnected&&online===!!window.onlineMode91&&(!online||who===ucOnline91.profile()?.id);
-  let lastGPS='';const gpsKey=()=>[faction,current(),gpsBlock94()].join('|');
+  const valid=()=>root.isConnected&&(towerKey?shell.open:($('panel92').open&&!$('detail92').hidden))&&online===!!window.onlineMode91&&(!online||who===ucOnline91.profile()?.id);
+  let lastGPS='',pendingTab=false;const gpsKey=()=>[faction,current(),gpsBlock94()].join('|');
   async function run(a='read',u=null,item=null,expected=null){
    if(busy||!valid())return;if(onsite(a)&&(!towerKey||towerKey!==current()||goal7?.sector!==towerKey||!shell.open)){feedback.textContent=msg('proximity118');return}busy=true;root.setAttribute('aria-busy','true');root.inert=true;feedback.textContent=tr('Operazione in corso…','Working…');if(!feedback.isConnected)root.prepend(feedback);if(a==='read'){const next=towerKey===current()?towerKey:null;if(next!==k){prev=null;selected=null;choosing=false}k=next;lastGPS=gpsKey();}
    try{
     let r;try{r=await call({a,k:onsite(a)||a==='read'?k:null,u,item,expected,prev})}catch(e){if(a!=='read'||e.message!=='tower117')throw e;r=await call({a:'read'});}if(!valid())return;
     if(a==='buy'||a==='upgrade'){k=towerKey===current()?towerKey:null;state=k?await call({a:'read',k}).catch(e=>{if(e.message==='tower117')return r;throw e}):r;if(!valid())return;}else state=r;if(a!=='read'){prev=null;selected=null;choosing=false}const balance=shell.querySelector('.meta116 strong');if(balance)balance.textContent='◆ '+r.titanium+' Ti';feedback.textContent=({buy:tr('Difesa acquistata','Defense purchased'),upgrade:tr('Difesa potenziata','Defense upgraded'),install:tr('Difesa assegnata alla torre','Defense assigned to tower'),remove:tr('Difesa riportata nell’inventario','Defense returned to inventory'),open:tr('Supporto clan attivato','Clan support enabled'),close:tr('Supporto clan disattivato','Clan support disabled')})[a]||'';draw()
-   }catch(e){if(valid()){if(state){k=null;state={...state,allow:false,mine:false};draw();root.prepend(el('p',msg(e.message)));lastGPS=''}else root.replaceChildren(el('p',msg(e.message)),button(tr('Aggiorna','Refresh'),()=>{k=null;run()}))}}
-   finally{root.inert=false;root.removeAttribute('aria-busy');busy=false}
+   }catch(e){if(valid()){if(state){if(a==='read'||onsite(a)){k=null;state={...state,allow:false,mine:false};lastGPS=''}feedback.textContent=msg(e.message);draw();root.prepend(button(tr('Aggiorna','Refresh'),()=>run()))}else root.replaceChildren(el('p',msg(e.message)),button(tr('Aggiorna','Refresh'),()=>{k=null;run()}))}}
+   finally{root.inert=false;root.removeAttribute('aria-busy');busy=false;if(pendingTab){pendingTab=false;if(!root.hidden&&valid())run()}}
   }
   let view=towerKey?'tower':'shop',choosing=false,selected=null;
   const descriptions={
@@ -121,7 +121,7 @@ window.ucDefense117=(()=>{
     grid.append(card)
    }
   }
-  const timer=setInterval(()=>{if(!valid()){clearInterval(timer);return}if(root.hidden||busy||!towerKey)return;if(!shell.open){clearInterval(timer);return}if(goal7?.sector!==towerKey||fight7){shell.close();return}const now=gpsKey();if(now!==lastGPS){run();return}const gps=root.querySelector('.gpsStatus119');if(gps)gps.textContent=gpsBlock94()||(tr('GPS valido','Valid GPS')+' · ±'+Math.ceil(fix7.acc)+' m')},2000);return id=>{if(tab===id)return;tab=id;root.hidden=towerKey?id!=='tower':!['inventory','defenses'].includes(id);view=towerKey?'tower':id==='inventory'?'inventory':'shop';if(!root.hidden&&!busy)run()}
+  const timer=setInterval(()=>{if(!root.isConnected||!valid()){clearInterval(timer);return}if(root.hidden||busy||!towerKey)return;if(!shell.open){clearInterval(timer);return}if(goal7?.sector!==towerKey||fight7){shell.close();return}const now=gpsKey();if(now!==lastGPS){run();return}const gps=root.querySelector('.gpsStatus119');if(gps)gps.textContent=gpsBlock94()||(tr('GPS valido','Valid GPS')+' · ±'+Math.ceil(fix7.acc)+' m')},2000);return id=>{if(tab===id)return;tab=id;root.hidden=towerKey?id!=='tower':!['inventory','defenses'].includes(id);view=towerKey?'tower':id==='inventory'?'inventory':'shop';if(!root.hidden){if(busy)pendingTab=true;else run()}}
  }
  function sync(){
   const b=$('defTower117'),k=goal7?.sector;
