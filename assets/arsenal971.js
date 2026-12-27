@@ -57,8 +57,28 @@ window.openShop116=window.openArsenal971=()=>{
  const image=id=>{const img=make('img');img.src=find(id).legacy?artwork[id][faction]:'./assets/tactical-shop-116-assets/'+id+'-'+['nexus','inferno','venom','eclipse'][faction]+'.webp';img.alt=find(id).name;img.decoding='async';img.loading='lazy';return img};
  const picker=make('select');picker.setAttribute('aria-label',tr('Simula arma','Preview weapon'));
  for(const x of items.filter(x=>!x.device))picker.add(new Option(x.name,x.id));
- const art=make('div','','arsenalArt973'),effect=make('p');picker.onchange=()=>{art.replaceChildren(image(picker.value));effect.textContent=describe(picker.value,1)};
- range.append(picker,art,effect,button(tr('Apri fotocamera','Open camera'),()=>{window.rangeDefense117=preview117.value;window.rangeWeapon116=picker.value;window.openCameraDemo1011()}),make('small',tr('Solo effetti visivi. Nessun nemico, costo o premio.','Visual effects only. No enemies, cost or rewards.')));
+ let rangeState=null;
+ const hero=make('section','','hero127'),art=make('div','','weapon127'),title=make('strong','','name127'),meter=make('div','','shopMeter116'),metrics=make('div','','metrics127');
+ const badge=make('span',tr('ARMA ATTIVA','ACTIVE WEAPON'),'badge127');
+ title.setAttribute('aria-live','polite');meter.setAttribute('aria-hidden','true');
+ picker.onchange=()=>{
+  const id=picker.value,owned=rangeState?lvOf(rangeState,id):0,lv=owned||1;
+  const b=ucTactical116.stats(id,lv),img=image(id);
+  img.loading='eager';art.replaceChildren(img);
+  title.textContent=find(id).name+' · '+tr('Livello ','Level ')+roman[lv]+(rangeState&&!owned?tr(' · Prova',' · Trial'):'');
+  meter.replaceChildren();metrics.replaceChildren();
+  for(let n=1;n<=5;n++){const bar=make('i');bar.dataset.on=String(n<=lv);meter.append(bar)}
+  for(const [label,value] of [
+   [tr('Mira','Aim'),'+'+b.aim+'%'],
+   [tr('Impulsi extra','Extra shots'),'+'+b.ammo],
+   [tr('Rallentamento','Slow effect'),b.slow?b.slow+'% · 12 s':'0%'],
+   [tr('Primi colpi ×2','First shots ×2'),String(b.double)]
+  ]){
+   const cell=make('div');cell.append(make('span',label),make('b',value));metrics.append(cell)
+  }
+ };
+ hero.append(badge,art,title,meter,metrics,button(tr('Apri fotocamera','Open camera'),()=>{window.rangeDefense117=preview117.value;window.rangeWeapon116=picker.value;window.openCameraDemo1011()}));
+ range.append(picker,hero,make('small',tr('Solo effetti visivi. Nessun nemico, costo o premio.','Visual effects only. No enemies, cost or rewards.')));
  const preview117=ucDefense117.range(range),defTab=ucDefense117.mount(shell);
  let tab='weapons',busy=false;
  function filter(){
@@ -68,7 +88,7 @@ window.openShop116=window.openArsenal971=()=>{
   for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.tab===tab))
  }
  for(const [id,label] of [['weapons',tr('Armi','Weapons')],['devices',tr('Dispositivi','Devices')],['defenses',tr('Difese','Defenses')],['inventory',tr('Inventario','Inventory')],['range',tr('Poligono AR','AR Range')]]){
-  const b=button(label,()=>{if(tab===id)return;tab=id;filter();panel92.scrollTop=0});b.dataset.tab=id;tabs.append(b)
+  const b=button(label,()=>{if(tab===id)return;tab=id;filter();panel92.scrollTop=0;if(id==='range'){picker.style.scrollMarginTop='64px';picker.scrollIntoView({block:'start',behavior:'instant'})}});b.dataset.tab=id;tabs.append(b)
  }
  meta.append(make('small',online?'ONLINE':'OFFLINE'),balance);
  note.textContent=tr('Un equipaggiamento per battaglia. Assistente automatico nel Nucleo.','One equipped item per battle. Automatic assistant in Core.');
@@ -83,7 +103,9 @@ window.openShop116=window.openArsenal971=()=>{
    if(!valid())return;
    if(online&&r.version!==116)throw Error('unavailable');
    balance.textContent='◆ '+fmt(r.titanium)+' Ti';status.textContent=tr('Attivo · ','Active · ')+find(r.equipped).name+' '+roman[lvOf(r,r.equipped)];
-   if(!find(r.equipped).device){picker.value=r.equipped;picker.onchange()}
+   rangeState=r;
+   if(tab!=='range'&&!find(r.equipped).device)picker.value=r.equipped;
+   picker.onchange()
    grid.replaceChildren();
    for(const x of items){
     const {id,name,price,device}=x,lv=lvOf(r,id),owned=lv>0,active=id===r.equipped||(id===assistant&&owned),canLevel=!legacyDevices.includes(id);
