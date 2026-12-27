@@ -64,11 +64,11 @@ window.openShop116=window.openArsenal971=()=>{
  function filter(){
   let count=0;
   for(const c of grid.children){c.hidden=tab==='inventory'?c.dataset.owned!=='true':c.dataset.category!==tab;if(!c.hidden)count++}
-  grid.hidden=tab==='range'||tab==='defenses';range.hidden=tab!=='range';defTab(tab);empty.hidden=tab!=='inventory'||!!count||busy;
+  grid.hidden=tab==='range'||tab==='defenses';range.hidden=tab!=='range';defTab(tab);empty.hidden=true;note.hidden=tab==='defenses'||tab==='range';
   for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.tab===tab))
  }
  for(const [id,label] of [['weapons',tr('Armi','Weapons')],['devices',tr('Dispositivi','Devices')],['defenses',tr('Difese','Defenses')],['inventory',tr('Inventario','Inventory')],['range',tr('Poligono AR','AR Range')]]){
-  const b=button(label,()=>{tab=id;filter()});b.dataset.tab=id;tabs.append(b)
+  const b=button(label,()=>{if(tab===id)return;tab=id;filter();panel92.scrollTop=0});b.dataset.tab=id;tabs.append(b)
  }
  meta.append(make('small',online?'ONLINE':'OFFLINE'),balance);
  note.textContent=tr('Un equipaggiamento per battaglia. Assistente automatico nel Nucleo.','One equipped item per battle. Automatic assistant in Core.');
