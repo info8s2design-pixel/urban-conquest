@@ -1,0 +1,82 @@
+name: Landmark Europe enrichment
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/landmarks984-europe-enrich.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  enrich:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: europe-candidates-*
+          run-id: 52023689363
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: input
+      - uses: actions/cache@v4
+        with:
+          path: work/wikidata.json
+          key: wd-europe-984-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: wd-europe-984-
+      - run: python3 -m pip install geopandas==1.1.1
+      - name: Enrich and balance
+        run: |
+          mkdir -p work output
+          python3 - <<'PY'
+          import json,pathlib,sys,re
+          from collections import Counter
+          sys.path.insert(0,'scripts')
+          from enrich_landmarks_984 import enrich_wd
+          from import_landmarks_984 import normalize,select_balanced,literal
+          files=sorted(pathlib.Path('input').glob('*.json'))
+          assert len(files)==12
+          pools={}
+          for p in files:
+              raw=[r for r in json.loads(p.read_text()) if not re.search(r'chius[oa] al pubblico|closed to the public|private property|privatgelände|propriété privée|ruin|cave|grotte|grotto',r.get('name',''),re.I)]
+              candidates=[]
+              for r in raw:
+                  try: candidates.append(normalize(r))
+                  except (ValueError,TypeError,KeyError,OverflowError): pass
+              ids={r['id'] for r in select_balanced(candidates,min(len(candidates),1000))}
+              pools[p.stem]=[r for r in raw if ('wd-'+r['wikidata_id'] if r.get('wikidata_id') else 'osm-'+r['osm_id'].replace('/','-')) in ids]
+          allrows=[r for p in pools.values() for r in p]
+          wd=enrich_wd(allrows,pathlib.Path('work/wikidata.json'))
+          pools={k:select_balanced([normalize(r) for r in v],1000) for k,v in pools.items()}
+          seen={k:set() for k in ('id','sector','wikidata_id','osm_id')}
+          rows=[]
+          for i in range(1000):
+              for k in sorted(pools):
+                  if i>=len(pools[k]) or len(rows)>=8000: continue
+                  r=pools[k][i]
+                  if any(r[k] is not None and r[k] in seen[k] for k in seen): continue
+                  for key in seen:
+                      if r[key] is not None: seen[key].add(r[key])
+                  r['icon']=r['category']
+                  rows.append(r)
+          assert len(rows)==8000
+          for i in range(0,len(rows),250):
+              batch=rows[i:i+250]; cols=list(batch[0])
+              pathlib.Path(f'output/batch-{i//250:03}.sql').write_text('INSERT INTO public.landmarks_980 ('+','.join(cols)+') VALUES\n'+',\n'.join('('+','.join(literal(r[k]) for k in cols)+')' for r in batch)+'\nON CONFLICT DO NOTHING;\n')
+          report=dict(selected=len(rows),wikidata_enriched=wd,unresolved=sum(bool(r.get('wikidata_id')) and 'sitelinks' not in r for r in allrows),rarities=dict(Counter(r['rarity'] for r in rows)),active=False)
+          pathlib.Path('output/summary.json').write_text(json.dumps(report))
+          print(json.dumps(report))
+          PY
+          printf '%s\n' 'OpenStreetMap contributors (ODbL 1.0): https://www.openstreetmap.org/copyright' 'Adapted database ODbL 1.0; Wikidata CC0. Preview only.' > output/SOURCE.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: europe-enriched-checkpoint
+          path: work/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: europe-landmark-enriched
+          path: output/
+          retention-days: 7
