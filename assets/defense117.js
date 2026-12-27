@@ -41,7 +41,7 @@ window.ucDefense117=(()=>{
  }
  const current=()=>{if(typeof fresh7!=='function'||!fresh7())return null;const k=key8(fix7.xy);return window.onlineMode91?k:(state8.cells[k]?.owner===faction?k:null)};
  const onsite=a=>['install','remove','open','close'].includes(a);
- const call=args=>{if(onsite(args.a)&&(!args.k||args.k!==current()))throw Error('proximity118');return window.onlineMode91?ucOnline91.defenses117(args,onsite(args.a)?fix913():null):local(args)};
+ const call=async args=>{if(onsite(args.a)&&(!args.k||args.k!==current()))throw Error('proximity118');return window.onlineMode91?ucOnline91.defenses117(args,onsite(args.a)?fix913():null):local(args)};
  const place=k=>state8.cells[k]?.name&&!String(state8.cells[k].name).includes(k)?state8.cells[k].name:tr('Torre territoriale','Territorial tower');
  const el=(tag,text='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
  const button=(label,fn,disabled=false)=>{const b=el('button',label);b.type='button';b.disabled=disabled;b.onclick=fn;return b};
