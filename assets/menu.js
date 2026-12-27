@@ -33,7 +33,7 @@ function main92(){
  if(onlineBusy91){flash8('Attendi la conferma della conquista.');return}
  if(fight7){if(!confirm('Abbandonare la battaglia?'))return;end7('Battaglia interrotta.')}
  if(panel92.open)panel92.close();window.ucOnline91.cancel();
- if(live7)leave7();
+ if(live7)leave7();window.ucSound936?.resetWelcome();
  if(window.onlineMode91)window.closeOnline91();
  P6.hidden=old6.hidden=dock81.hidden=$('join81').hidden=$('clan81').hidden=true;
  page81=-1;window.startGPS979=false;launcher92.hidden=false;launcher92.scrollTop=0;
