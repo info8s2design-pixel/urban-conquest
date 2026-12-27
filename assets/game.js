@@ -73,7 +73,7 @@ function hideGPSStartup9461(){W7('gpsStartup9461').hidden=true}
 function revealMap979(token){
  if(W7('gpsStartup9461').hidden)return;
  W7('gpsStartupStatus9461').textContent='Posizione acquisita · Caricamento mappa…';
- let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(timer);atlas7?.off('idle',finish);if(token===serial7&&live7&&fix7){hideGPSStartup9461();atlas7?.resize();if(window.onlineMode91)refreshOnline91()}};
+ let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(timer);atlas7?.off('idle',finish);if(token===serial7&&live7&&fix7){hideGPSStartup9461();atlas7?.resize();if(window.onlineMode91)refreshOnline91();window.ucSound936?.welcome()}};
  const timer=setTimeout(finish,4500);atlas7.once('idle',finish);
 }
 function showGPSStartup9461(){W7('gpsStartupStatus9461').textContent='Ricerca del segnale satellitare…';W7('gpsStartup9461').hidden=false}
