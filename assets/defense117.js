@@ -57,8 +57,8 @@ window.ucDefense117=(()=>{
   const root=el('div','','def117');root.hidden=true;shell.append(root);
   let k=current(),prev=null,busy=false,tab='',state;
   const online=!!window.onlineMode91,who=online&&ucOnline91.profile()?.id;
-  const team=faction;const valid=()=>root.isConnected&&team===faction&&online===!!window.onlineMode91&&(!online||who===ucOnline91.profile()?.id);
-  let lastGPS='';const gpsKey=()=>[current(),gpsBlock94()].join('|');
+  const valid=()=>root.isConnected&&online===!!window.onlineMode91&&(!online||who===ucOnline91.profile()?.id);
+  let lastGPS='';const gpsKey=()=>[faction,current(),gpsBlock94()].join('|');
   async function run(a='read',u=null,item=null,expected=null){
    if(busy||!valid())return;busy=true;root.inert=true;if(a==='read'){const next=current();if(next!==k)prev=null;k=next;lastGPS=gpsKey();}
    try{
