@@ -424,14 +424,51 @@ function maybeTutorial925(){
 $('tutorial925').onclick=()=>openTutorial925();
 $('help925').onclick=()=>openTutorial925();
 const story926=[
- ['2089 · IL MONDO','Il mondo è cambiato','Una rete di energia invisibile attraversa le città. Il controllo dei suoi settori determina il futuro della civiltà. Le strade che conosci sono diventate una frontiera digitale.'],
- ['LE FAZIONI','Quattro fazioni. Un destino.','Nexus, Inferno, Venom ed Eclipse si contendono il controllo della rete urbana. Quattro identità, quattro visioni del futuro. Scegli la tua alleanza.'],
- ['LA CHIAMATA','Ogni conquista inizia da te','Sei un agente. Esplora il mondo reale con il GPS, individua i settori e scopri nuove opportunità. La tua posizione è la chiave della missione.'],
- ['IL TERRITORIO','Raggiungi. Conquista. Difendi.','Occupa i settori neutrali, innalza torri e raccogli titanio dai territori alleati. Rinforza le tue difese e proteggi ciò che hai conquistato.'],
- ['LA BATTAGLIA','Il futuro si decide sul campo','Le torri nemiche ostacolano la tua avanzata. Usa tempismo e potenziamenti per abbatterne la resistenza, in modalità classica o con fotocamera AR.'],
- ['IL NUCLEO','Il potere cresce con te','Il titanio alimenta Estrattore, Scudo e Radar. Completa missioni, accumula esperienza e sblocca medaglie mentre la tua reputazione cresce.'],
- ['L’ALLEANZA','Da solo conquisti. Insieme domini.','Nella rete online, fonda un Clan o unisciti ad altri agenti. Collabora alle missioni, conquista territori e scala le classifiche.'],
- ['IL TUO DESTINO','La città ti aspetta, agente','Ogni settore è una nuova possibilità. Gioca solo da fermo e in luoghi accessibili. Il futuro della rete urbana comincia con la tua prossima missione.']
+  [
+    "2089 · IL MONDO",
+    "Il conflitto è globale",
+    "Una rete energetica attraversa le metropoli del pianeta. Il controllo dei territori determina il futuro della civiltà."
+  ],
+  [
+    "LE QUATTRO FAZIONI",
+    "Quattro identità. Un mondo.",
+    "Nexus, Inferno, Venom ed Eclipse competono per il dominio della rete. Scegli la tua alleanza."
+  ],
+  [
+    "ESPLORAZIONE GLOBALE",
+    "Il mondo è la tua mappa",
+    "Esplora 43 Paesi e quasi 50.000 Landmark reali. Cerca città e monumenti, scopri obiettivi rari e leggendari."
+  ],
+  [
+    "CONQUISTA TERRITORIALE",
+    "Raggiungi. Conquista. Difendi.",
+    "Occupa settori neutrali, costruisci torri, raccogli titanio e proteggi le conquiste della tua fazione."
+  ],
+  [
+    "GUERRA TATTICA",
+    "Il futuro si decide sul campo",
+    "Combatti con il tuo arsenale, usa la modalità AR e consulta l’intelligence NPC. Sfrutta tempismo e potenziamenti."
+  ],
+  [
+    "RETE ENERGETICA",
+    "Ogni connessione conta",
+    "Collega torri alleate per formare reti energetiche. Aumenta la difesa e la produzione di titanio."
+  ],
+  [
+    "GUERRA TRA FAZIONI",
+    "Insieme dominiamo",
+    "Crea un clan, collabora alle missioni e confronta la tua fazione nelle classifiche locali e mondiali."
+  ],
+  [
+    "EVOLUZIONE AGENTE",
+    "Il potere cresce con te",
+    "Potenzia il Nucleo, accumula esperienza, aumenta di grado e conquista nuove medaglie."
+  ],
+  [
+    "LA TUA MISSIONE",
+    "La città ti aspetta, agente",
+    "Scegli la tua fazione e inizia la missione. Gioca solo da fermo in luoghi pubblici accessibili."
+  ]
 ];
 let storyIndex926=0,storyFirst926=false,storyFromSettings926=false,storyTouch926=null;
 function storySeen926(){try{return localStorage.getItem('uc.story926')==='yes'}catch{return false}}
@@ -440,9 +477,9 @@ function drawStory926(){
  const s=story926[storyIndex926],art=$('storyArt926');
  art.className='storyVisual926 sceneStory'+storyIndex926;
  renderStoryArt928(art,storyIndex926);animate932(art,'story');
- $('storyChapter926').textContent=String(storyIndex926+1).padStart(2,'0')+' / 08 · '+s[0];
+ $('storyChapter926').textContent=String(storyIndex926+1).padStart(2,'0')+' / '+String(story926.length).padStart(2,'0')+' · '+s[0];
  $('storyTitle926').textContent=s[1];$('storyText926').textContent=s[2];animate932($('storyTitle926'),'story');animate932($('storyText926'),'story');
- $('storyPrev926').disabled=storyIndex926===0;$('storyNext926').textContent=storyIndex926===7?'INIZIA LA MISSIONE':'Avanti ›';
+ $('storyPrev926').disabled=storyIndex926===0;$('storyNext926').textContent=storyIndex926===story926.length-1?'INIZIA LA MISSIONE':'Avanti ›';
  const dots=$('storyDots926');dots.replaceChildren();story926.forEach((_,i)=>{const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label','Capitolo '+(i+1));dot.setAttribute('aria-current',i===storyIndex926?'step':'false');dot.onclick=()=>{storyIndex926=i;drawStory926()};dots.append(dot)});
 }
 function openStory926(first=false,fromSettings=false){
@@ -457,7 +494,7 @@ function closeStory926(){
  else if(storyFromSettings926)settings93();
  storyFirst926=false;storyFromSettings926=false;
 }
-function stepStory926(delta){if(delta>0&&storyIndex926===7)return closeStory926();storyIndex926=Math.max(0,Math.min(7,storyIndex926+delta));drawStory926()}
+function stepStory926(delta){if(delta>0&&storyIndex926===story926.length-1)return closeStory926();storyIndex926=Math.max(0,Math.min(story926.length-1,storyIndex926+delta));drawStory926()}
 $('storySkip926').onclick=closeStory926;$('storyPrev926').onclick=()=>stepStory926(-1);$('storyNext926').onclick=()=>stepStory926(1);
 $('story926').addEventListener('cancel',e=>{e.preventDefault();closeStory926()});
 $('story926').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stepStory926(e.key==='ArrowRight'?1:-1)}});
@@ -501,30 +538,8 @@ function medalGraphic927(b){
 
 function renderStoryArt928(host,index){
  host.replaceChildren();
- const src=window.ucStoryArt929?.[index];
- if(src){const picture=document.createElement('img');picture.className='storyPicture928 cinematic929';picture.alt=story926[index][1];picture.decoding='async';picture.src=src;host.append(picture);return;}
-
- const specs=[['--rankArt',724,254,.262563],null,['--agentArt',852,666,.299],['--battleArt',852,750,.319],['--battleArt',852,750,.319],['--coreArt',852,670,.289],['--clanArt',740,302,.25],['--rankArt',724,254,.262563]];
- const img=new Image();img.decoding='async';
- const fail=()=>{if(host.dataset.scene928===token)host.innerHTML=storyGraphic926(index)};
- const token=String(index)+'-'+String(performance.now());host.dataset.scene928=token;
- img.onerror=fail;
- img.onload=()=>{
-  if(host.dataset.scene928!==token)return;
-  try{
-   if(index===1){
-    const grid=document.createElement('div');grid.className='factionGrid928';
-    for(let i=0;i<4;i++){const tile=document.createElement('div');tile.className='factionTile928';const cv=document.createElement('canvas'),sw=img.naturalWidth/4;cv.width=Math.round(sw);cv.height=img.naturalHeight;cv.getContext('2d').drawImage(img,i*sw,0,sw,img.naturalHeight,0,0,cv.width,cv.height);const label=document.createElement('span');label.textContent=['NEXUS','INFERNO','VENOM','ECLIPSE'][i];label.style.color=['#32e7ff','#ff7951','#71ef86','#c387ff'][i];tile.append(cv,label);grid.append(tile)}
-    host.replaceChildren(grid);return;
-   }
-   const [,w,h,position]=specs[index],scale=img.naturalWidth/852,sw=w*scale,sh=h*scale,sx=(img.naturalWidth-sw)/2,sy=(img.naturalHeight-sh)*position;
-   const cv=document.createElement('canvas');cv.width=Math.round(sw);cv.height=Math.round(sh);cv.getContext('2d').drawImage(img,sx,sy,sw,sh,0,0,cv.width,cv.height);
-   const picture=document.createElement('img');picture.className='storyPicture928';picture.alt=story926[index][1];picture.src=cv.toDataURL('image/png');host.replaceChildren(picture);
-  }catch(e){fail()}
- };
- if(index===1){img.src='./assets/faction-poster.png';return}
- const source=getComputedStyle(document.documentElement).getPropertyValue(specs[index][0]).trim();
- const match=source.match(/^url\(["']?(.*?)["']?\)$/);if(match)img.src=match[1];else fail();
+ if(window.ucIntro987){window.ucIntro987.render(host,index);return}
+ host.innerHTML=storyGraphic926(Math.min(index,7));
 }
 
 // Mobile title tracks the active pane, including asynchronous re-renders.
