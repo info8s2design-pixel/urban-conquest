@@ -116,6 +116,14 @@ window.ucOnline91={
  progressionLoad:()=>progressionCall98('progression_state',{}),
  upgrade:kind=>progressionCall98('buy_core_upgrade',{p_kind:kind}),
  claim:mission=>progressionCall98('claim_daily_mission',{p_mission:mission}),
+ defenses117:async args=>{
+  const uid=profile?.id;if(!uid)throw Error('auth117');
+  const jwt=await token();if(profile?.id!==uid)throw Error('auth117');
+  const r=await request('/rest/v1/rpc/defenses117','POST',args,jwt,false);
+  if(profile?.id!==uid||!Array.isArray(r?.units))throw Error('auth117');
+  if(args.a!=='read'){profile.titanium=r.titanium;progression98=null;render()}
+  return r
+ },
  beginCombat:(sector,fix)=>combatCall913('begin_combat_963',{p_sector:sector,...gpsArgs913(fix)}),
  fireCombat:(battle,fix,aim,elapsed)=>combatCall913('fire_combat_963',{p_battle:battle,p_yaw:aim.yaw,p_pitch:aim.pitch,p_elapsed:elapsed,...gpsArgs913(fix)}),
  towerAction:(action,sector,fix)=>progressionCall98('tower_action_913',{p_action:action,p_sector:sector,...(action==='upgrade'?{p_lat:null,p_lon:null,p_accuracy:null,p_fix_time:null,p_speed:null}:gpsArgs913(fix))}),

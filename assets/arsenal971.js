@@ -58,20 +58,21 @@ window.openShop116=window.openArsenal971=()=>{
  const picker=make('select');picker.setAttribute('aria-label',tr('Simula arma','Preview weapon'));
  for(const x of items.filter(x=>!x.device))picker.add(new Option(x.name,x.id));
  const art=make('div','','arsenalArt973'),effect=make('p');picker.onchange=()=>{art.replaceChildren(image(picker.value));effect.textContent=describe(picker.value,1)};
- range.append(picker,art,effect,button(tr('Apri fotocamera','Open camera'),()=>{window.rangeWeapon116=picker.value;window.openCameraDemo1011()}),make('small',tr('Solo effetti visivi. Nessun nemico, costo o premio.','Visual effects only. No enemies, cost or rewards.')));
+ range.append(picker,art,effect,button(tr('Apri fotocamera','Open camera'),()=>{window.rangeDefense117=preview117.value;window.rangeWeapon116=picker.value;window.openCameraDemo1011()}),make('small',tr('Solo effetti visivi. Nessun nemico, costo o premio.','Visual effects only. No enemies, cost or rewards.')));
+ const preview117=ucDefense117.range(range),defTab=ucDefense117.mount(shell);
  let tab='weapons',busy=false;
  function filter(){
   let count=0;
   for(const c of grid.children){c.hidden=tab==='inventory'?c.dataset.owned!=='true':c.dataset.category!==tab;if(!c.hidden)count++}
-  grid.hidden=tab==='range';range.hidden=!grid.hidden;empty.hidden=tab!=='inventory'||!!count||busy;
+  grid.hidden=tab==='range'||tab==='defenses';range.hidden=tab!=='range';defTab(tab);empty.hidden=tab!=='inventory'||!!count||busy;
   for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.tab===tab))
  }
- for(const [id,label] of [['weapons',tr('Armi','Weapons')],['devices',tr('Dispositivi','Devices')],['inventory',tr('Inventario','Inventory')],['range',tr('Poligono AR','AR Range')]]){
+ for(const [id,label] of [['weapons',tr('Armi','Weapons')],['devices',tr('Dispositivi','Devices')],['defenses',tr('Difese','Defenses')],['inventory',tr('Inventario','Inventory')],['range',tr('Poligono AR','AR Range')]]){
   const b=button(label,()=>{tab=id;filter()});b.dataset.tab=id;tabs.append(b)
  }
  meta.append(make('small',online?'ONLINE':'OFFLINE'),balance);
  note.textContent=tr('Un equipaggiamento per battaglia. Assistente automatico nel Nucleo.','One equipped item per battle. Automatic assistant in Core.');
- shell.append(meta,tabs,status,grid,empty,range,note);box.replaceChildren(make('h2','Tactical Shop'),shell);show92('detail92');picker.onchange();filter();
+ shell.prepend(meta,tabs,status,grid,empty,range,note);box.replaceChildren(make('h2','Tactical Shop'),shell);show92('detail92');picker.onchange();filter();
  const valid=()=>own===epoch&&grid.isConnected&&panel92.open&&!box.hidden&&online===!!window.onlineMode91&&(!online||uid===ucOnline91.profile()?.id);
  async function load(action='read',id='pulse',expected=null){
   if(busy||!valid())return;busy=true;grid.querySelectorAll('button').forEach(b=>b.disabled=true);

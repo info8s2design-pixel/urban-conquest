@@ -35,7 +35,7 @@ async function assist(host){
   const near=available&&ready7&&atlas7&&atlas7.getZoom()>=10?targets8(atlas7.getCenter().toArray()):[];
   const free=near.find(x=>owner8(x.sector)<0);
   if(free)add(40,tr('Conquista il settore neutrale ','Capture neutral sector ')+free.sector+' · '+Math.round(free.dist)+tr(' m dal centro mappa',' m from map center'));
-  if(lv>=2&&available){
+  if(lv>=2&&available){try{await ucDefense117.tips(add)}catch{}
    const t=defenseState955(state8.cells,team,online,online?ucOnline91.profile()?.id:null).find(t=>t.risk!=='low'&&t.level<10);
    if(t)add(t.risk==='high'?95:45,tr('Rinforza ','Reinforce ')+t.key+' · LV '+t.level+' · '+t.cost+' Ti')
   }
@@ -68,5 +68,5 @@ async function assist(host){
   if(voice){const b=document.createElement('button');b.textContent=tr('Ascolta / Ferma','Listen / Stop');b.onclick=()=>{if(speechSynthesis.speaking)return speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(tips.map(t=>t.label).join('. '));u.voice=voice;u.lang=voice.lang;speechSynthesis.speak(u)};el.append(b)}
  }catch{el.remove()}
 }
-return {guide,stats,assist,fx}
+return {guide:()=>guide()+' '+ucDefense117.guide(),stats,assist,fx}
 })();

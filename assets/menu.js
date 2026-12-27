@@ -197,6 +197,7 @@ function hub916(box,ranking){
  const heading=document.createElement('h2');heading.textContent=ranking?'Classifiche':'Clan';
  const art=document.createElement('div');emblem916(art,ranking);
  box.replaceChildren(heading,art);
+ if(!ranking){const b=document.createElement('button');b.translate=false;b.textContent=document.documentElement.lang==='en'?'Clan defenses':'Difese clan';b.onclick=()=>ucDefense117.open();box.append(b)}
  if(ranking){const back=document.createElement('button');back.type='button';back.className='clanReturn992';back.textContent='Torna al clan';back.onclick=openClan916;box.append(back)}
 }
 function openClan916(){

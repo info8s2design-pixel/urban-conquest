@@ -256,16 +256,16 @@ function play7(){
  if(!ucLandscape1014.request('battle',()=>{if(live7&&goal7?.sector===selected)play7();if(!fight7)ucLandscape1014.release('battle')}))return;
  let needed=2+(tower?.level||1)
  let rail=W7('rail7').querySelector('i');rail.style.left=(50-radius())+'%';rail.style.width=(2*radius())+'%'
- W7('arena96').hidden=false;W7('world').classList.add('fight96');W7('reward96').hidden=true;active81(1);const kit=window.shopKit116(),shots=ammo()+needed-3+kit.bonus.ammo;fight7={...kit,initial116:shots,defense970:bonus970(goal7.sector)?.defense||0,n:shots,h:0,x:0,needed};W7('gpsgame').hidden=false;W7('scan7').style.display='none';W7('hit7').textContent='Fuoco · '+fight7.n;info7('Inquadra la torre e premi Fuoco.');read7();setupCombat924();startAim961();startPreferredCamera914()
+ W7('arena96').hidden=false;W7('world').classList.add('fight96');W7('reward96').hidden=true;active81(1);const kit=window.shopKit116(),shots=ammo()+needed-3+kit.bonus.ammo;fight7={...kit,def117:ucDefense117.from((d.units117||[]).filter(x=>x.sector===goal7.sector)),initial116:shots,defense970:bonus970(goal7.sector)?.defense||0,n:shots,h:0,x:0,needed};W7('gpsgame').hidden=false;W7('scan7').style.display='none';W7('hit7').textContent='Fuoco · '+fight7.n;info7('Inquadra la torre e premi Fuoco.');read7();setupCombat924();startAim961();startPreferredCamera914()
 }
 function hit7(){
  if(window.ucLandscape1014?.blocked('battle'))return;
  if(fight7?.online)return fireOnline913();
  if(!fight7||Date.now()<stamp7)return
  if(!allowed7())return end7('Sfida sospesa. Verifica distanza e precisione GPS.')
- stamp7=Date.now()+400;ucTactical116.fx(W7("arena96"),fight7.arsenal);window.ucSound936?.laser();let g=fight7;g.n--
+ stamp7=Date.now()+400;ucDefense117.shot(fight7);ucTactical116.fx(W7("arena96"),fight7.arsenal);window.ucSound936?.laser();let g=fight7;
  const hit=hybrid963Hit(aim961Angles(),Math.max(3,radius()/3),hybrid963Point(performance.now()-aim961.started,aim961.level))
- if(hit)g.h=Math.min(g.needed,g.h+(g.initial116-g.n<=g.bonus.double?2:1))
+ g.n--;ucDefense117.damage(g,hit)
  updateCombat924();impactCombat924(hit,g.h===g.needed);
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
  const point=W7('arena96').querySelector('i')
@@ -493,6 +493,7 @@ function list8(){
 function relation81(id){return id<0?'Neutrale':id===faction?'Alleato':'Nemico'}
 function towerPrice935(l){return [0,60,120,240,400,650,1000,1500,2200,3200,0][l]||0}
 function read8(){
+ ucDefense117.sync();
  if(window.onlineMode91){window.readOnline91();return;}
  let b=W7('pick7'),earn=W7('earn8'),count=Object.values(state8.cells).filter(c=>c.owner===faction).length
  W7('balance8').textContent=d.ti+' Ti';W7('total8').textContent='OFFLINE · '+count+(count===1?' torre':' torri')
@@ -705,7 +706,7 @@ async function refreshOnline91(){
    for(const [k,owner,level] of snapshot.extensions)all[k]={owner,level,xy:sectorCenter954(k)};
    state8.extra970=extra;state8.energyCells=all;resetEnergy970();
   }
-  window.onlineCells91=cells;state8.cells=cells;onlineReady91=true;window.ucPerf946?.server('ok');supplyRenderAt958=0;if(rebuild){signature8='';gridState8='';grid8();rebuild8()}read7();
+  window.onlineCells91=cells;state8.cells=cells;onlineReady91=true;ucDefense117.notify();window.ucPerf946?.server('ok');supplyRenderAt958=0;if(rebuild){signature8='';gridState8='';grid8();rebuild8()}read7();
   if(!W7('radar8').hidden)list8();
  }catch(e){if(epoch===onlineEpoch91){onlineReady91=false;window.ucPerf946?.server('error');info7('Sincronizzazione online non disponibile. Riprovo automaticamente.');read7()}}
  finally{onlineSync91=false;if(syncAgain93){syncAgain93=false;refreshOnline91()}}
@@ -749,7 +750,7 @@ async function beginOnline913(){
  try{const b=await window.ucOnline91.beginCombat(k,fix913()),rtt=performance.now()-start;
  if(epoch!==onlineEpoch91||!live7||!inSector913(k)||document.hidden)return;
  const age=Date.parse(b.server_now)-Date.parse(b.started_at);if(!Number.isFinite(age)||!Number.isFinite(b.tolerance)||!b.battle_id)throw Error('Sessione battaglia non valida');
- const f={online:true,defense970:b.defense970??(bonus970(k)?.defense||0),arsenal:b.arsenal||'pulse',bonus:b.bonus||ucTactical116.stats(b.arsenal,1),weaponLevel:b.weapon_level||1,defenseLevel:b.defense_level,id:b.battle_id,sector:k,needed:b.needed,n:b.shots,h:0,tolerance:b.tolerance,origin:performance.now()-age-rtt/2,latency:rtt/2};fight7=f;
+ const f={online:true,def117:b.defense117||{},initial116:b.shots,defense970:b.defense970??(bonus970(k)?.defense||0),arsenal:b.arsenal||'pulse',bonus:b.bonus||ucTactical116.stats(b.arsenal,1),weaponLevel:b.weapon_level||1,defenseLevel:b.defense_level,id:b.battle_id,sector:k,needed:b.needed,n:b.shots,h:0,tolerance:b.tolerance,origin:performance.now()-age-rtt/2,latency:rtt/2};fight7=f;
  const rail=W7('rail7').querySelector('i');rail.style.left=(50-f.tolerance)+'%';rail.style.width=2*f.tolerance+'%';
  W7('radar8').hidden=true;W7('arena96').hidden=false;W7('world').classList.add('fight96');W7('reward96').hidden=true;active81(1);W7('gpsgame').hidden=false;W7('scan7').style.display='none';W7('hit7').textContent='Fuoco · '+f.n;W7('hit7').disabled=false;
  info7(f.arsenal.toUpperCase()+' · LV '+f.weaponLevel+(document.documentElement.lang==='en'?' · Server verified':' · Verifica server'));
@@ -761,7 +762,7 @@ async function beginOnline913(){
 async function fireOnline913(){
  const f=fight7;if(!f?.online||onlineBusy91||Date.now()<stamp7)return;
  if(!inSector913(f.sector))return end7('Sfida sospesa: verifica GPS');
- stamp7=Date.now()+450;ucTactical116.fx(W7("arena96"),fight7.arsenal);window.ucSound936?.laser();onlineBusy91=true;W7('hit7').disabled=true;
+ stamp7=Date.now()+450;ucDefense117.shot(fight7);ucTactical116.fx(W7("arena96"),fight7.arsenal);window.ucSound936?.laser();onlineBusy91=true;W7('hit7').disabled=true;
  try{const r=await window.ucOnline91.fireCombat(f.id,fix913(),aim961Angles(),Math.max(0,performance.now()-f.origin));if(fight7!==f)return;
  f.defense970=r.defense970??f.defense970;f.h=r.hits;f.n=r.shots;updateCombat924();impactCombat924(r.hit,r.status==='won');const point=W7('arena96').querySelector('i');point.style.background=r.hit?'#8fffff':'#ff793d';
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)point.animate?.([{opacity:1,transform:'scale(.4)'},{opacity:0,transform:'scale(2.6)'}],{duration:340});
@@ -1055,8 +1056,8 @@ const wrap961=v=>((v+180)%360+360)%360-180;
 function aim961Angles(){return aim961?{yaw:aim961.x,pitch:aim961.y}:{yaw:90,pitch:90}}
 function aim961Hit(a,t){return Math.hypot(a.yaw,a.pitch)<=t}
 function hybrid963Point(ms,lv){const t=(ms-Math.min(ms,12000)*(fight7?.bonus?.slow||0)/100)*(.0015+lv*.00012);return {x:4*Math.sin(t),y:lv<3?0:3*Math.cos(t*(lv>=5?1.45:1))}}
-function hybrid963Hit(a,t,p){t*=1+(fight7?.bonus?.aim||0)/100;return Math.hypot(a.yaw,a.pitch)<=t+5&&Math.hypot(a.yaw-p.x,a.pitch-p.y)<=Math.max(1.7,t*.65)/(1+(fight7?.defense970||0)/100)}
-function renderAim961(){if(!aim961||!fight7)return;const a=aim961,arena=W7('arena96'),target=arena.querySelector('.target914'),tol=fight7.online?Math.max(3,fight7.tolerance/3):Math.max(3,radius()/3),dist=Math.hypot(a.x,a.y);target.style.left=(50-a.x/70*100)+'%';target.style.top=(50+a.y/70*100)+'%';target.style.visibility=Math.abs(a.x)>42||Math.abs(a.y)>42?'hidden':'visible';const point=hybrid963Point(performance.now()-(fight7.online?fight7.origin:a.started),a.level),weak=W7('weak963'),hit=hybrid963Hit(aim961Angles(),tol,point),near=dist<=tol+5;weak.style.width=weak.style.height=(24*(1+(fight7.bonus?.aim||0)/100)/(1+(fight7.defense970||0)/100))+'px';weak.style.left=(50+(point.x-a.x)/70*100)+'%';weak.style.top=(50+(a.y-point.y)/70*100)+'%';weak.style.visibility=target.style.visibility;arena.dataset.aim=hit?'locked':near?'near':'search';W7('aimStatus961').textContent=hit?'NUCLEO IN MIRA':near?'CENTRA IL NUCLEO':'CERCA LA TORRE '+(Math.abs(a.x)>tol?(a.x>0?'←':'→'):(a.y>0?'↓':'↑'));W7('aimMode961').textContent=(a.sensor?'MIRA MANUALE':'TRASCINA PER MIRARE')+(fight7.defense970?' · DIF +'+fight7.defense970+'%':'');W7('aimDirection961').textContent='AZ '+Math.round(a.x)+'° · EL '+Math.round(a.y)+'°';}
+function hybrid963Hit(a,t,p){t*=(1+(fight7?.bonus?.aim||0)/100)*ucDefense117.factor(fight7);return Math.hypot(a.yaw,a.pitch)<=t+5&&Math.hypot(a.yaw-p.x,a.pitch-p.y)<=Math.max(1.7,t*.65)/(1+(fight7?.defense970||0)/100)}
+function renderAim961(){if(!aim961||!fight7)return;const a=aim961,arena=W7('arena96'),target=arena.querySelector('.target914'),tol=fight7.online?Math.max(3,fight7.tolerance/3):Math.max(3,radius()/3),dist=Math.hypot(a.x,a.y);target.style.left=(50-a.x/70*100)+'%';target.style.top=(50+a.y/70*100)+'%';target.style.visibility=Math.abs(a.x)>42||Math.abs(a.y)>42?'hidden':'visible';const point=hybrid963Point(performance.now()-(fight7.online?fight7.origin:a.started),a.level),weak=W7('weak963'),hit=hybrid963Hit(aim961Angles(),tol,point),near=dist<=tol+5;weak.style.width=weak.style.height=(24*ucDefense117.factor(fight7)*(1+(fight7.bonus?.aim||0)/100)/(1+(fight7.defense970||0)/100))+'px';weak.style.left=(50+(point.x-a.x)/70*100)+'%';weak.style.top=(50+(a.y-point.y)/70*100)+'%';weak.style.visibility=target.style.visibility;arena.dataset.aim=hit?'locked':near?'near':'search';W7('aimStatus961').textContent=hit?'NUCLEO IN MIRA':near?'CENTRA IL NUCLEO':'CERCA LA TORRE '+(Math.abs(a.x)>tol?(a.x>0?'←':'→'):(a.y>0?'↓':'↑'));W7('aimMode961').textContent=(a.sensor?'MIRA MANUALE':'TRASCINA PER MIRARE')+(fight7.defense970?' · DIF +'+fight7.defense970+'%':'');W7('aimDirection961').textContent='AZ '+Math.round(a.x)+'° · EL '+Math.round(a.y)+'°';}
 function orientation961(e){if(!aim961||![e.alpha,e.beta,e.gamma].every(Number.isFinite))return;const a=aim961,R=Math.PI/180,A=e.alpha*R,B=e.beta*R,G=e.gamma*R;
  const east=-(Math.cos(A)*Math.sin(G)+Math.sin(A)*Math.sin(B)*Math.cos(G)),north=-(Math.sin(A)*Math.sin(G)-Math.cos(A)*Math.sin(B)*Math.cos(G)),up=-Math.cos(B)*Math.cos(G);
  const heading=Math.atan2(east,north)/R,elevation=Math.atan2(up,Math.hypot(east,north))/R;

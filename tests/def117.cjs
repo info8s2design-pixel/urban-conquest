@@ -1,0 +1,38 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+ try{
+ for(const lang of ['it','en']){
+  const page=await browser.newPage({viewport:lang==='it'?{width:390,height:844}:{width:1280,height:800},serviceWorkers:'block'});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+  await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8080/')?r.continue():r.abort());
+  await page.addInitScript(l=>{localStorage.setItem('uc.language987',l);localStorage.setItem('uc.lock81','3');localStorage.setItem('uc.story926','yes')},lang);
+  await page.goto('http://127.0.0.1:8080/',{waitUntil:'domcontentloaded'});
+  const result=await page.evaluate(async()=>{
+   launcher92.hidden=true;live7=true;dock81.hidden=false;active81(0);
+   d.ti=50000;const xy=[12,42],sector=key8(xy);
+   goal7={sector,xy,name:'Test'};
+   const press=async b=>{b.click();await new Promise(r=>setTimeout(r,20))};
+   for(let i=0;i<4;i++){
+    faction=i;state8.cells[sector]={owner:i,level:2,xy};ucDefense117.sync();await press($('defTower117'));
+    const imgs=[...document.querySelectorAll('.def117 img')];
+    if(imgs.length!==6)throw Error('catalog '+imgs.length);
+    for(const img of imgs){await img.decode();if(!img.src.endsWith('-'+teams[i].toLowerCase()+'.webp'))throw Error('team')}
+   }
+   const card=()=>document.querySelector('[data-defense=energy_barrier]');
+   await press(card().querySelector('button:last-child'));
+   await press(card().querySelector('button:nth-last-child(2)'));
+   await press(card().querySelector('button'));
+   if(d.units117[0].sector!==sector||d.units117[0].lv!==2)throw Error('install');
+   await press(card().querySelectorAll('button')[1]);
+   await press(document.querySelector('[data-tab=inventory]'));
+   const count=document.querySelectorAll('[data-defense]').length;
+   await press(document.querySelector('[data-tab=range]'));
+   const sel=document.querySelector('.range116 select:last-of-type');
+   for(const option of [...sel.options].slice(1)){sel.value=option.value;sel.onchange();ucDefense117.fx(document.body,option.value,3)}
+   return [d.ti,JSON.parse(localStorage['uc.fort07']).units117[0].sector,count,sel.options.length,document.documentElement.lang]
+  });
+  assert.deepEqual(result,[48900,null,1,7,lang]);assert.deepEqual(errors,[]);console.log('PASS',result);await page.close()
+ }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});

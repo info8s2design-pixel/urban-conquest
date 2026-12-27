@@ -1,5 +1,10 @@
 # Urban Conquest
 
+## 0.9.117 · Tower Defense Intelligence
+
+- Difese individuali, gestione torri, aiuti clan e avvisi.
+- Individual defense units, tower management, clan support and alerts.
+
 ## 0.9.116 · Tactical Shop
 
 - IT · Undici armi, potenziamenti individuali, quattro dispositivi, inventario separato per modalità e Poligono AR in orizzontale. Il Tactical Assistant fornisce suggerimenti nel Nucleo.
