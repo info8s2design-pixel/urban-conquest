@@ -29,6 +29,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    if(document.querySelector('.def117 progress')||document.querySelectorAll('.def117 .shopMeter116 i').length!==5)throw Error('weapon meter mismatch');
    fix7=null;ucDefense117.sync();if(!$('defTower117').hidden)throw Error('remote tower exposed');ucDefense117.open(sector);if($('defDialog122')?.open)throw Error('remote dialog opened');
    await press(document.querySelector('[data-tab=range]'));
+   const hero=document.querySelector('.hero127'),picker=document.querySelector('.range116 select');
+   const saved=localStorage.getItem('uc.fort07');
+   for(const option of picker.options){
+    picker.value=option.value;picker.onchange();
+    const img=hero.querySelector('img');await img.decode();
+    if(hero.querySelectorAll('.metrics127 b').length!==4||hero.querySelectorAll('.shopMeter116 i').length!==5||hero.scrollWidth>hero.clientWidth+1||!hero.innerText.includes(option.text))throw Error('Showcase layout '+option.value);
+   }
+   if(saved!==localStorage.getItem('uc.fort07')||hero.querySelector('button').textContent!==(document.documentElement.lang==='en'?'Open camera':'Apri fotocamera'))throw Error('Preview state');
    const sel=document.querySelector('.range116 select:last-of-type');
    for(const option of [...sel.options].slice(1)){sel.value=option.value;sel.onchange();ucDefense117.fx(document.body,option.value,3)}
    return [d.ti,JSON.parse(localStorage['uc.fort07']).units117[0].sector,count,sel.options.length,document.documentElement.lang]

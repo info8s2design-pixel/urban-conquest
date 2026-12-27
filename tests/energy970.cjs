@@ -1,6 +1,6 @@
 const fs=require('fs'),assert=require('node:assert/strict'),vm=require('node:vm');
 const game=fs.readFileSync('assets/game.js','utf8');
-const env={state8:{cells:{}},faction:0,feat7:(type,coordinates,properties)=>({geometry:{coordinates},properties})};
+const env={window:{},state8:{cells:{}},faction:0,feat7:(type,coordinates,properties)=>({geometry:{coordinates},properties})};
 vm.createContext(env);
 vm.runInContext(fs.readFileSync('assets/energy970.js','utf8')+'\n'+game.slice(game.indexOf('function neighbors954'),game.indexOf('function sectorCenter954')),env);
 const row=owner=>({owner,level:1,xy:[1,2]});
