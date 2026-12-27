@@ -607,7 +607,7 @@ function go81(i){
  if(window.onlineMode91&&onlineBusy91)return flash8('Operazione online in corso');
  if(window.onlineMode91&&fight7&&i>1){if(!confirm('Abbandonare la battaglia?'))return;end7('Battaglia interrotta.');}
  if(window.onlineMode91&&i>1){W7('radar8').hidden=true;active81(i);return onlinePanel92(i)}
- if(i<2&&$('panel92').open)$('panel92').close();
+ if((i<2||(!window.onlineMode91&&i!==5&&page81===5))&&$('panel92').open)$('panel92').close();
  if(!window.onlineMode91&&!locked81())return
  if(fight7&&i>1&&!confirm('Uscire dalla battaglia in corso?'))return
  if(i===0&&fight7){if(!confirm('Abbandonare la battaglia?'))return;end7('Battaglia interrotta.')}
@@ -753,7 +753,7 @@ async function beginOnline913(){
  const f={online:true,defense970:b.defense970??(bonus970(k)?.defense||0),arsenal:b.arsenal||'pulse',bonus:b.bonus||ucTactical116.stats(b.arsenal,1),weaponLevel:b.weapon_level||1,defenseLevel:b.defense_level,id:b.battle_id,sector:k,needed:b.needed,n:b.shots,h:0,tolerance:b.tolerance,origin:performance.now()-age-rtt/2,latency:rtt/2};fight7=f;
  const rail=W7('rail7').querySelector('i');rail.style.left=(50-f.tolerance)+'%';rail.style.width=2*f.tolerance+'%';
  W7('radar8').hidden=true;W7('arena96').hidden=false;W7('world').classList.add('fight96');W7('reward96').hidden=true;active81(1);W7('gpsgame').hidden=false;W7('scan7').style.display='none';W7('hit7').textContent='Fuoco · '+f.n;W7('hit7').disabled=false;
- info7('Equipaggiamento: '+f.arsenal.toUpperCase()+' · Esito verificato dal server.');
+ info7(f.arsenal.toUpperCase()+' · LV '+f.weaponLevel+(document.documentElement.lang==='en'?' · Server verified':' · Verifica server'));
  function tick(now){if(fight7!==f)return;if(now-f.origin>60000)return end7('Tempo esaurito');raf7=requestAnimationFrame(tick)}
  raf7=requestAnimationFrame(tick);setupCombat924();startAim961();startPreferredCamera914();
  }catch(e){if(epoch===onlineEpoch91)flash8(e.message)}

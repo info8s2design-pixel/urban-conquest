@@ -32,7 +32,7 @@ async function assist(host){
   const lv=await window.assistantLevel116();
   if(!lv||!el.isConnected||online!==!!window.onlineMode91||team!==faction)return el.remove();
   const tips=[],add=(rank,label)=>tips.push({rank,label}),available=!online||onlineReady91;
-  const near=available&&ready7&&atlas7?targets8(atlas7.getCenter().toArray()):[];
+  const near=available&&ready7&&atlas7&&atlas7.getZoom()>=10?targets8(atlas7.getCenter().toArray()):[];
   const free=near.find(x=>owner8(x.sector)<0);
   if(free)add(40,tr('Conquista il settore neutrale ','Capture neutral sector ')+free.sector+' · '+Math.round(free.dist)+tr(' m dal centro mappa',' m from map center'));
   if(lv>=2&&available){
@@ -40,13 +40,13 @@ async function assist(host){
    if(t)add(t.risk==='high'?95:45,tr('Rinforza ','Reinforce ')+t.key+' · LV '+t.level+' · '+t.cost+' Ti')
   }
   if(lv>=3&&available){
-   const lm=near.map(x=>window.ucLandmarks980?.bonusFor(x.sector)).find(Boolean);
+   const lm=online?near.map(x=>window.ucLandmarks980?.bonusFor(x.sector)).find(Boolean):null;
    if(lm)add(55,tr('Landmark attivo ','Active landmark ')+lm.name+' · +'+lm.bonus_percent+'%');
    const drop=supplyDrops956()[0];if(drop)add(50,tr('Raccogli ','Collect ')+drop.reward+' Ti · '+drop.key)
   }
   if(lv>=4&&available){
    const n=network970(team),bridge=n.expansion.find(x=>owner8(x.key)<0);
-   if(bridge)add(bridge.networks>1?90:35,tr('Collega le torri tramite ','Link towers via ')+bridge.key+' · '+bridge.links+tr(' collegamenti',' links'));
+   if(bridge)add(bridge.networks>1?90:35,tr('Collega le torri tramite ','Link towers via ')+bridge.key+' · '+bridge.links+(bridge.links===1?tr(' collegamento',' link'):tr(' collegamenti',' links')));
    if(n.strategic.size)add(80,tr('Proteggi il nodo ','Protect node ')+[...n.strategic][0])
   }
   if(lv>=5){
@@ -55,9 +55,9 @@ async function assist(host){
    let tasks=[];
    if(online){try{tasks=(await ucOnline91.missions()).missions}catch{}}
    else{const m=daily83();tasks=tasks83.map(([id,,goal])=>({eligible:m[id].length>=goal,claimed:m.claimed.includes(id),progress:m[id].length,goal}))}
-   const mission=tasks.filter(x=>!x.claimed).sort((a,b)=>b.progress/b.goal-a.progress/a.goal)[0];
+   const mission=tasks.filter(x=>!x.claimed&&x.goal>0).sort((a,b)=>Number(b.eligible&&b.progress>=b.goal)-Number(a.eligible&&a.progress>=a.goal)||b.progress/b.goal-a.progress/a.goal)[0];
    if(mission?.eligible&&mission.progress>=mission.goal)add(100,tr('Riscatta la missione completata','Claim your completed mission'));
-   else if(mission?.goal)add(65,tr('Completa la missione più avanzata','Finish your closest mission')+' · '+mission.progress+'/'+mission.goal);
+   else if(mission?.goal&&mission.progress<mission.goal)add(65,tr('Completa la missione più avanzata','Finish your closest mission')+' · '+mission.progress+'/'+mission.goal);
    tips.sort((a,b)=>b.rank-a.rank)
   }
   if(!el.isConnected||online!==!!window.onlineMode91)return el.remove();

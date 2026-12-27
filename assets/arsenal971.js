@@ -37,9 +37,9 @@ function describe(id,level){
  if(id===assistant)return names.slice(0,level||1).join(' + ');
  const b=ucTactical116.stats(id,level||1),s=[];
  if(b.aim)s.push(tr('Mira','Aim')+' +'+b.aim+'%');
- if(b.ammo)s.push('+'+b.ammo+tr(' impulsi',' shots'));
+ if(b.ammo)s.push('+'+b.ammo+(b.ammo===1?tr(' impulso',' shot'):tr(' impulsi',' shots')));
  if(b.slow)s.push(tr('Velocità nucleo','Core speed')+' −'+b.slow+'% · 12 s');
- if(b.double)s.push(tr('Danno ×2 sui primi ','Double damage for first ')+b.double+tr(' impulsi',' shots'));
+ if(b.double===1)s.push(tr('Danno ×2 sul primo impulso','Double damage on first shot'));else if(b.double)s.push(tr('Danno ×2 sui primi ','Double damage for first ')+b.double+tr(' impulsi',' shots'));
  return s.join(' · ')||tr('Impulso standard','Standard pulse')
 }
 function errorText(e){

@@ -4,9 +4,21 @@ set -euo pipefail
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
 IMG='system-images;android-35;google_apis;x86_64'
 sudo chmod 666 /dev/kvm
+df -h /home
+sudo apt-get update -qq
+sudo apt-get install -y -qq libpulse0 libnss3 libxcomposite1 libxcursor1 libxi6 libxrandr2 libxtst6 libxkbcommon0 libasound2t64
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 sdkmanager 'emulator' "$IMG" "build-tools;35.0.0" > /tmp/sdk.log
 echo no | avdmanager create avd --name shop --package "$IMG"
-emulator -avd shop -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back emulated >/tmp/emu.log 2>&1 &
+adb start-server
+emulator -list-avds
+emulator -accel-check
+emulator -avd shop -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader -no-metrics -memory 2048 -partition-size 2048 </dev/null >/tmp/emu.log 2>&1 &
+EMUPID=$!
+sleep 8
+tail -25 /tmp/emu.log
+kill -0 "$EMUPID"
 trap 'adb emu kill || true' EXIT
 mkdir -p build/dex build/assets android/src/res
 cp -R assets index.html build/assets/
@@ -37,7 +49,7 @@ SDK="$ANDROID_HOME/platforms/android-35/android.jar"
 "$BT/zipalign" -f 4 build/base.apk build/aligned.apk
 keytool -genkeypair -keystore build/tmp.jks -storepass android -alias test -keyalg RSA -dname CN=Test -validity 1
 "$BT/apksigner" sign --ks build/tmp.jks --ks-pass pass:android build/aligned.apk
-timeout 160 adb wait-for-device
+timeout 120 adb wait-for-device || { tail -30 /tmp/emu.log; exit 1; }
 for i in {1..90};do if [[ $(adb shell getprop sys.boot_completed | tr -d '\r') == 1 ]];then break;fi;sleep 2;done
 adb install -g build/aligned.apk
 adb shell am start -n it.urbanconquest.world/.Game
