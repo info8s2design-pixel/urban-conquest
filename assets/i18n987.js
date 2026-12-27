@@ -1,7 +1,28 @@
 // Local interface localization. Italian source strings remain canonical.
 (function(){
 'use strict';
-const entries=`Salta|Skip
+const entries=`Armi|Weapons
+Dispositivi|Devices
+Inventario|Inventory
+Poligono AR|AR Range
+‹ Mappa|‹ Map
+Nessun equipaggiamento disponibile|No equipment available
+Accedi alla modalità online per acquistare equipaggiamenti. Il Poligono AR è disponibile anche offline.|Sign in online to purchase equipment. The AR Range is also available offline.
+Un equipaggiamento attivo per battaglia · Bonus verificati dal server|One active item per battle · Server-verified bonuses
+Equipaggiato|Equipped
+Equipaggia|Equip
+Impulsi standard|Standard pulses
+Mira +15%|Aim +15%
+Danno doppio · primi 2 impulsi|Double damage · first 2 pulses
+Mira +8%|Aim +8%
++2 impulsi|+2 pulses
+Nucleo −45% · 12 s|Core −45% · 12 s
+ARMA ENERGETICA|ENERGY WEAPON
+ARMA PESANTE|HEAVY WEAPON
+MODULO OTTICO|OPTICAL MODULE
+MODULO DIFESA|DEFENSE MODULE
+MODULO TATTICO|TACTICAL MODULE
+Salta|Skip
 Indietro|Back
 Avanti|Next
 Gioca in sicurezza · Solo da fermo|Play safely · Stand still
