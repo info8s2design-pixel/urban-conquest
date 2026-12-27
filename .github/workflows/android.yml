@@ -25,7 +25,7 @@ jobs:
           fi
       - name: Validate web source
         run: |
-          for f in assets/game.js assets/menu.js assets/account.js assets/app.js assets/fort.js assets/avatar.js assets/core940.js assets/desktop940.js assets/sound936.js assets/performance946.js assets/arsenal971.js assets/energy970.js assets/landmarks980.js sw.js; do node --check "$f"; done
+          for f in assets/tactical116.js assets/arsenal971.js assets/game.js assets/menu.js assets/account.js assets/app.js assets/fort.js assets/avatar.js assets/core940.js assets/desktop940.js assets/sound936.js assets/performance946.js assets/arsenal971.js assets/energy970.js assets/landmarks980.js sw.js; do node --check "$f"; done
           python3 scripts/check_web_925.py
       - name: Install Android SDK
         run: |
@@ -92,3 +92,26 @@ jobs:
           else
             gh release create "$TAG" "$APK" --target "$RELEASE_TARGET" --title "Urban Conquest $VERSION" --notes "Android APK signed with 8S2 Design. Install over 0.8.4 signed with the same certificate."
           fi
+      - name: Verify published binaries and Pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          NAME="UrbanConquest-GPS-$VERSION.apk"
+          URL="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$NAME"
+          curl -fsSL --retry 5 --retry-all-errors --max-time 120 "$URL" -o "$RUNNER_TEMP/public.apk"
+          cmp "build/$NAME" "$RUNNER_TEMP/public.apk"
+          unzip -Z1 "$RUNNER_TEMP/public.apk" > build/packaged.txt
+          test "$(grep -c '^assets/assets/tactical-shop-116-assets/.*[.]webp$' build/packaged.txt)" = 36
+          echo "Public APK matches signed build"
+          WEB="https://info8s2design-pixel.github.io/urban-conquest"
+          for attempt in {1..30}; do
+            if curl -fsSL --max-time 15 "$WEB/?check=$GITHUB_SHA-$attempt" -o build/live.html &&
+               grep -Fq "Urban Conquest • $VERSION</title>" build/live.html &&
+               curl -fsSL --max-time 15 "$WEB/assets/tactical116.js?v=$VERSION" -o build/live.js &&
+               cmp assets/tactical116.js build/live.js; then
+              echo "Pages version and Tactical Shop script verified"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1

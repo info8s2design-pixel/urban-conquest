@@ -27,7 +27,7 @@ cat >>build/assets/index.html <<'HTML'
 window.addEventListener('load',async()=>{
  try {
   launcher92.hidden=true;live7=true;dock81.hidden=false;active81(0);
-  window.ucShop116Enabled=true;d.ti=5000;faction=3;lockId81=3;localStorage.setItem('uc.lock81','3');
+  d.ti=5000;faction=3;lockId81=3;localStorage.setItem('uc.lock81','3');
   openShop116();
   window.confirm=()=>true;
   const ion=()=>document.querySelector('[data-item=ion]');

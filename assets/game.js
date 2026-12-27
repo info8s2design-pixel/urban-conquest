@@ -626,7 +626,6 @@ function go81(i){
   }
  }else if(i===2){draw();choose(faction,2);ucTactical116.assist($('base'));visual96('stage',true);window.dispatchEvent(new Event('resize'))}
  else if(i===3)clanView81()
- else if(i===5)window.openShop116();
  else{stats6();change6(0);visual96('view6',true);redraw6()}
 }
 function routeBack81(){

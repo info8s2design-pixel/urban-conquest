@@ -1,4 +1,4 @@
-window.ucShop116Enabled=false;
+window.ucShop116Enabled=true;
 window.ucTactical116=(()=>{
 const base={"pulse": [0, 0, 0, 0], "plasma": [15, 0, 0, 0], "railgun": [0, 0, 0, 2], "precision": [8, 0, 0, 0], "shield": [0, 2, 0, 0], "emp": [0, 0, 45, 0], "ion": [10, 1, 0, 0], "arc": [8, 0, 25, 0], "quantum": [16, 0, 12, 0], "photon": [6, 2, 0, 0], "gravity": [4, 0, 40, 0], "fusion": [9, 1, 0, 1], "nova": [12, 0, 20, 1], "singularity": [10, 0, 16, 2]};
 const tr=(a,b)=>document.documentElement.lang==='en'?b:a;

@@ -1,6 +1,8 @@
 # Urban Conquest
 
-GPS Territory Conquest Game · v0.9.87 International Edition
+GPS Territory Conquest Game · v0.9.116 Tactical Shop
+
+[Guida Shop · Shop guide](docs/tactical-shop-0.9.116.md) · [Changelog](CHANGELOG.md)
 
 [Gioca sul Web](https://info8s2design-pixel.github.io/urban-conquest/) · [APK Android firmato](https://github.com/info8s2design-pixel/urban-conquest/releases)
 
