@@ -1,0 +1,31 @@
+name: Landmark Europe SQL export
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/landmarks984-export-europe.yml'
+permissions:
+  actions: read
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: europe-landmark-enriched
+          run-id: 52084987356
+          github-token: ${{ github.token }}
+          path: output
+      - name: Validate export and publish dedicated data branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -c "import pathlib,json; p=pathlib.Path('output'); assert len(list(p.glob('batch-*.sql')))==32; assert json.loads((p/'summary.json').read_text())['selected']==8000"
+          cd output
+          git init -b landmark-data-984-europe
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -m 'Export enriched inactive European landmark catalog'
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push "https://github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/landmark-data-984-europe
