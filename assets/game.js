@@ -816,7 +816,7 @@ function effects924(){try{return localStorage.getItem('uc.effects924')==='yes'}c
 function primeAudio924(){}
 function setupCombat924(){
  const enemy=owner8(goal7?.sector),arena=W7('arena96');
- arena.style.setProperty('--enemy924',paint8(enemy));W7('enemyName924').textContent=(enemy>=0?teams[enemy]:'NEUTRALE')+' · Torre LV '+(state8.cells[goal7?.sector]?.level||1);
+ arena.dataset.hudFaction=String(faction);arena.style.setProperty('--enemy924',paint8(enemy));W7('enemyName924').textContent=(enemy>=0?teams[enemy]:'NEUTRALE')+' · Torre LV '+(state8.cells[goal7?.sector]?.level||1);
  W7('combatFeedback938').textContent='CERCA IL BERSAGLIO';
  updateCombat924();
 }
