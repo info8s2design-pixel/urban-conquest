@@ -57,20 +57,21 @@ window.ucDefense117=(()=>{
   const root=el('div','','def117');root.hidden=true;shell.append(root);
   let k=current(),prev=null,busy=false,tab='',state;
   const online=!!window.onlineMode91,who=online&&ucOnline91.profile()?.id;
-  const valid=()=>root.isConnected&&online===!!window.onlineMode91&&(!online||who===ucOnline91.profile()?.id);
+  const team=faction;const valid=()=>root.isConnected&&team===faction&&online===!!window.onlineMode91&&(!online||who===ucOnline91.profile()?.id);
+  let lastGPS='';const gpsKey=()=>[current(),gpsBlock94()].join('|');
   async function run(a='read',u=null,item=null,expected=null){
-   if(busy||!valid())return;busy=true;root.inert=true;if(a==='read')k=current();
+   if(busy||!valid())return;busy=true;root.inert=true;if(a==='read'){const next=current();if(next!==k)prev=null;k=next;lastGPS=gpsKey();}
    try{
     let r;try{r=await call({a,k:onsite(a)||a==='read'?k:null,u,item,expected,prev})}catch(e){if(a!=='read'||e.message!=='tower117')throw e;r=await call({a:'read'});}if(!valid())return;
-    if(a==='buy'||a==='upgrade'){k=current();state=k?await call({a:'read',k}).catch(e=>{if(e.message==='tower117')return r;throw e}):r;if(!valid())return;}else state=r;prev=null;shell.querySelector(".meta116 strong").textContent='◆ '+r.titanium+' Ti';draw()
-   }catch(e){if(valid()){root.replaceChildren(el('p',msg(e.message)),button(tr('Aggiorna','Refresh'),()=>{k=null;run()}))}}
+    if(a==='buy'||a==='upgrade'){k=current();state=k?await call({a:'read',k}).catch(e=>{if(e.message==='tower117')return r;throw e}):r;if(!valid())return;}else state=r;prev=null;const balance=shell.querySelector('.meta116 strong');if(balance)balance.textContent='◆ '+r.titanium+' Ti';draw()
+   }catch(e){if(valid()){if(state){k=null;state={...state,allow:false,mine:false};draw();root.prepend(el('p',msg(e.message)))}else root.replaceChildren(el('p',msg(e.message)),button(tr('Aggiorna','Refresh'),()=>{k=null;run()}))}}
    finally{root.inert=false;busy=false}
   }
   function draw(){
    const {units,summary,alerts,allow,mine,level,titanium}=state;
    root.replaceChildren();
    root.append(el('strong',tr('Torre nel settore attuale','Tower in current sector')));
-   root.append(button(tr('Aggiorna posizione','Refresh position'),()=>run()));const gps=el('small',gpsBlock94()||(tr('GPS valido','Valid GPS')+' · ±'+Math.ceil(fix7.acc)+' m'));gps.style.color=fresh7()?'#49fa94':'#facc15';root.append(gps);
+   root.append(button(tr('Aggiorna posizione','Refresh position'),()=>run()));const gps=el('small',gpsBlock94()||(tr('GPS valido','Valid GPS')+' · ±'+Math.ceil(fix7.acc)+' m'));gps.className='gpsStatus119';gps.style.color=fresh7()?'#49fa94':'#facc15';root.append(gps);
    if(!k||!allow)root.append(el('p',tr('Raggiungi una torre alleata autorizzata per gestire le difese.','Reach an authorized allied tower to manage defenses.')));
    else root.append(el('small',tr('Posizione GPS verificata','GPS position verified')));
    const here=units.filter(x=>k&&x.sector===k),slots=Math.min(5,level||0);
@@ -105,7 +106,7 @@ window.ucDefense117=(()=>{
     card.append(button(buy,()=>{if(confirm(name+' · '+buy+'?'))run('buy',crypto.randomUUID(),id)},titanium<price));grid.append(card)
    }
   }
-  let lastGPS='';const timer=setInterval(()=>{if(!valid()){clearInterval(timer);return}if(root.hidden||busy)return;const now=[current(),gpsBlock94(),Math.ceil(fix7?.acc||0)].join('|');if(now!==lastGPS){lastGPS=now;run()}},2000);return id=>{if(tab===id)return;tab=id;root.hidden=!['inventory','defenses'].includes(id);if(!root.hidden&&!busy){lastGPS=[current(),gpsBlock94(),Math.ceil(fix7?.acc||0)].join('|');run()}}
+  const timer=setInterval(()=>{if(!valid()){clearInterval(timer);return}if(root.hidden||busy)return;const now=gpsKey();if(now!==lastGPS){run();return}const gps=root.querySelector('.gpsStatus119');if(gps)gps.textContent=gpsBlock94()||(tr('GPS valido','Valid GPS')+' · ±'+Math.ceil(fix7.acc)+' m')},2000);return id=>{if(tab===id)return;tab=id;root.hidden=!['inventory','defenses'].includes(id);if(!root.hidden&&!busy)run()}
  }
  function sync(){
   const b=$('defTower117'),k=goal7?.sector;
