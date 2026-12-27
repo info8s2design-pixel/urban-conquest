@@ -5,7 +5,7 @@ function get(k,d){try{return localStorage.getItem('uc.'+k)??d}catch{return d}}
 function set(k,v){try{localStorage.setItem('uc.'+k,String(v))}catch{}}
 const volume=k=>Math.max(0,Math.min(1,Number(get(k,k==='musicVolume936'?'35':'70'))/100||0));
 const player=new Audio();player.loop=true;player.preload='auto';
-const tracks=new Set(['intro','map','core','clan','battle']);
+const tracks=new Set(['intro','map','core','clan','battle','wandering','space-atmosphere']);
 let unlocked=false,current='',wanted='',wantedAt=0,pending=null,retryAt=0,serial=0;
 function context(){if(by('story926')?.open)return 'intro';if(by('world')?.classList.contains('fight96'))return 'battle';if(typeof page81==='undefined'||page81<0)return 'intro';const k=get('ambientTrack939','map');return tracks.has(k)?k:'map'}
 function enabled(){return unlocked&&get('music936','no')==='yes'&&!document.hidden}
