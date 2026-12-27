@@ -1,0 +1,30 @@
+name: Defense checks
+on:
+  push:
+    branches: [tower-defense-09117]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Isolated PostgreSQL
+        run: |
+          sudo systemctl start postgresql
+          cat tests/fixture116.sql supabase/09116_arsenal_staging.sql tests/clan117.sql supabase/09117_defenses.sql tests/def117.sql | sudo -u postgres psql -v ON_ERROR_STOP=1
+      - name: Web and Android preflight
+        run: |
+          python3 scripts/check_web_925.py
+          node tests/tactical116.cjs
+          for f in assets/{account,menu,arsenal971,game,tactical116,defense117}.js sw.js; do if test -f "$f"; then node --check "$f"; fi; done
+          test "$(find assets/tactical-shop-116-assets -name '*.webp'|wc -l)" = 36
+          javac --release 8 -classpath "$ANDROID_HOME/platforms/android-35/android.jar" -d build/classes android/src/Game.java
+      - name: Shop in Chrome
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.55.1
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/server117 2>&1 &
+          node tests/def117.cjs
