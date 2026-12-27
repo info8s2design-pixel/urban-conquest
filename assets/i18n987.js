@@ -29,6 +29,7 @@ La traccia continua durante la navigazione. Cambia solo nell’introduzione e in
 Volume musica|Music volume
 Effetti sonori|Sound effects
 Volume effetti|Effects volume
+Volume click menu|Menu click volume
 Vibrazione|Vibration
 Qualità grafica|Graphics quality
 Automatica|Automatic
