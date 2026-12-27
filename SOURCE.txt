@@ -1,0 +1,2 @@
+OpenStreetMap contributors (ODbL 1.0): https://www.openstreetmap.org/copyright
+Adapted database ODbL 1.0. Inactive preview. Wikidata rarity proxy; physical access requires additional verification.
