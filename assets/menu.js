@@ -76,7 +76,7 @@ $('net92').onclick=async()=>{
  finally{if(epoch===startupEpoch979){panel92.classList.remove('loading93');$('startupSync979').hidden=true;if(!window.onlineMode91){restoreGPSCard1015();hideGPSStartup9461();launcher92.hidden=false;}}}
 };
 $('account92').onclick=()=>show92('online90');
-$('solo92').onclick=()=>{launcher92.hidden=true;window.startGPS979=true;offline92()};
+$('solo92').onclick=()=>{window.startGPS979=false;const box=$('detail92'),tr=(it,en)=>document.documentElement.lang==='en'?en:it;box.replaceChildren();const make=(tag,label)=>{const e=document.createElement(tag);e.textContent=label;return e};const title=make('h2',tr('Addestramento','Training')),note=make('p',tr('Prova gratuita · Nessun GPS, titanio, XP o territorio.','Free practice · No GPS, titanium, XP or territory.'));const weapon=make('select',''),level=make('select',''),defense=make('select','');for(const [id,name] of [['pulse','Pulse'],['plasma','Plasma'],['railgun','Railgun'],['ion','Ion Cannon'],['arc','Arc Disruptor'],['quantum','Quantum Rifle'],['photon','Photon Repeater'],['gravity','Gravity Cannon'],['fusion','Fusion Launcher'],['nova','Nova Cannon'],['singularity','Singularity X']])weapon.add(new Option(name,id));for(let i=1;i<=5;i++)level.add(new Option(['','I','II','III','IV','V'][i],i));for(const [id,name] of [['',tr('Nessuna difesa','No defense')],['energy_barrier','Energy Barrier'],['defense_turret','Defense Turret'],['emp_jammer','EMP Jammer'],['regeneration_core','Regeneration Core'],['guardian_drone','Guardian Drone'],['aegis_fortress','Aegis Fortress']])defense.add(new Option(name,id));const stat=make('p','');const refresh=()=>{const v=ucTactical116.stats(weapon.value,Number(level.value));stat.textContent=tr('Mira','Aim')+' +'+v.aim+'% · '+tr('Impulsi extra','Extra shots')+' '+v.ammo+' · '+tr('Rallentamento','Slow')+' '+v.slow+'% · '+tr('Impulsi doppi','Double shots')+' '+v.double};weapon.onchange=level.onchange=refresh;refresh();const launch=make('button',tr('Avvia simulazione AR','Start AR simulation'));launch.type='button';launch.onclick=()=>{window.rangeWeapon116=weapon.value;window.rangeDefense117=defense.value;window.rangeLevel118=Number(level.value);window.openCameraDemo1011()};const guide=make('button',tr('Guida al gioco','Game guide'));guide.onclick=()=>$('help925').click();box.append(title,note,make('label',tr('Arma','Weapon')),weapon,make('label',tr('Livello','Level')),level,stat,make('label',tr('Difesa','Defense')),defense,launch,guide);show92('detail92')};
 $('options92').onclick=settings93;
 $('check92').onclick=()=>{$('options92').click();$('update85').click()};
 $('back92').onclick=$('resume99').onclick=()=>panel92.close();
@@ -98,7 +98,7 @@ function settings93(){
  window.ucOnline91.cancel();settingsGPS92();$('combatMode914').value=combatMode914();
  const inGame=page81>=0;
  $('online93').disabled=inGame&&window.onlineMode91;
- $('offline93').disabled=inGame&&!window.onlineMode91;
+ $('offline93').disabled=!!fight7;
  $('account92').hidden=inGame&&!window.onlineMode91;
  $('mode93').textContent=inGame?'Modalità attuale · '+(window.onlineMode91?'Online':'Offline'):'Modalità di gioco';
  show92('settings92');
@@ -111,7 +111,7 @@ function switch93(net){
 $('combatMode914').onchange=()=>{try{localStorage.setItem('uc.combat914',$('combatMode914').value)}catch{}};
 $('prefs93').onclick=$('gear93').onclick=settings93;
 $('online93').onclick=()=>switch93(true);
-$('offline93').onclick=()=>switch93(false);
+$('offline93').onclick=()=>{$('solo92').click()};
 panel92.addEventListener('close',()=>{
  if(panel92.open)return;
  ++startupEpoch979;panel92.classList.remove('loading93');$('startupSync979').hidden=true;
