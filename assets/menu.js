@@ -599,7 +599,11 @@ function rankBadge953(rank,f,compact=false){
  const defs=add('defs',{}),g=add('linearGradient',{id:uid+'m',x1:'0%',y1:'0%',x2:'90%',y2:'100%'},defs),e=add('radialGradient',{id:uid+'e',cx:'50%',cy:'28%',r:'80%'},defs);
  for(const [offset,color] of [['0%','#f4faff'],['23%','#8496ac'],['43%','#e0e9f1'],['62%','#354456'],['83%','#a6b8c8'],['100%','#26313e']])add('stop',{offset,'stop-color':color},g);
  for(const [offset,color] of [['0%',c],['38%','#263246'],['100%','#080d16']])add('stop',{offset,'stop-color':color},e);
- const path=(d,fill=metal,stroke='#08111a',w=1.5)=>add('path',{d,fill,stroke,'stroke-width':w,'stroke-linejoin':'round','stroke-linecap':'round'});
+ const alloy=[['#ffffff','#758698','#d5dfe9','#24313f','#a6b8c8'],['#eaf6ff','#607d99','#e7f2ff','#253e59','#88a9cd'],['#fff5cf','#a87835','#ffe2a0','#4c3019','#c9a05b'],['#fff1c8','#99713a','#fff2c6','#4d3540','#e4bc73'],['#fff7dd','#b48a43','#fff0b0','#594023','#f3d695']][tier];
+ const face=add('linearGradient',{id:uid+'f',x1:'0%',y1:'0%',x2:'100%',y2:'100%'},defs);
+ for(const [j,color] of alloy.entries())add('stop',{offset:[0,.28,.46,.73,1][j],'stop-color':color},face);
+ const grain=add('pattern',{id:uid+'p',width:4,height:4,patternUnits:'userSpaceOnUse'},defs);add('path',{d:'M0 0L4 4M-2 2L2 6',stroke:'#c3d6e8','stroke-width':'.35',opacity:'.19'},grain);
+ const path=(d,fill='url(#'+uid+'f)',stroke='#08111a',w=1.5)=>add('path',{d,fill,stroke,'stroke-width':w,'stroke-linejoin':'round','stroke-linecap':'round'});
  const line=(d,stroke=c,w=2)=>path(d,'none',stroke,w);
  const circle=(cx,cy,r,fill,stroke=c,w=1.5)=>add('circle',{cx,cy,r,fill,stroke,'stroke-width':w});
  const star=(x,y,r)=>path(Array.from({length:10},(_,k)=>{const a=-Math.PI/2+k*Math.PI/5,t=k%2?r*.43:r;return (k?'L':'M')+(x+Math.cos(a)*t)+' '+(y+Math.sin(a)*t)}).join('')+'Z');
@@ -607,11 +611,11 @@ function rankBadge953(rank,f,compact=false){
  const wings=tier===0?Math.max(0,step-1):Math.min(4,1+tier);
  for(const side of [-1,1])for(let j=0;j<wings;j++){const x=64+side*(30+j*5),y=39+j*11;path('M'+(64+side*25)+' '+(y+4)+' L'+(x+side*23)+' '+(y-12)+' L'+(x+side*15)+' '+(y+10)+' L'+(64+side*23)+' '+(y+18)+'Z');if(!compact)line('M'+(64+side*27)+' '+(y+10)+' L'+(x+side*15)+' '+(y+1),c,1.4)}
  if(tier>=2&&!compact)for(const side of [-1,1])for(let j=0;j<6;j++){const x=64+side*(42-j*3.1),y=72+j*6.2;path('M'+x+' '+y+' Q'+(x+side*11)+' '+(y-15)+' '+(x+side*7)+' '+(y-21)+' Q'+(x-side*6)+' '+(y-13)+' '+x+' '+y+'Z',metal)}
- path('M64 5L108 29L104 81L64 122L24 81L20 29Z',metal,'#d7e3ed',1.7);
+ path('M64 3L110 28L106 82L64 124L22 82L18 28Z','#050911','#536475',1);path('M64 5L108 29L104 81L64 122L24 81L20 29Z','url(#'+uid+'f)','#d7e3ed',1.3);path('M64 5L108 29L100 33L64 13L28 33L20 29Z','#ecf5ff','none',0);path('M104 81L64 122L24 81L31 78L64 112L97 78Z','#263440','none',0);
  path('M64 12L100 33L97 78L64 112L31 78L28 33Z','#101b29',c,2);
  path('M64 20L91 36L89 75L64 101L39 75L37 36Z',enamel,'#8293a8',1.4);
- if(!compact){line('M27 33L64 10L101 33','#fff',1);line('M31 80L64 114L97 80',c,2.4)}
- const chevron=(y)=>path('M43 '+y+'L64 '+(y-15)+'L85 '+y+'L78 '+(y+6)+'L64 '+(y-4)+'L50 '+(y+6)+'Z');
+ if(!compact){path('M64 20L91 36L89 75L64 101L39 75L37 36Z','url(#'+uid+'p)','none',0);line('M38 37L64 22L89 37','#e0e9f2',.7);line('M39 75L64 101L89 75',c,1.8);line('M27 33L64 10L101 33','#fff',1);line('M31 80L64 114L97 80',c,2.4)}
+ const chevron=(y)=>{path('M42 '+(y+2)+'L64 '+(y-15)+'L86 '+(y+2)+'L78 '+(y+9)+'L64 '+(y-2)+'L50 '+(y+9)+'Z','#03060c','#03060c',2);path('M43 '+y+'L64 '+(y-15)+'L85 '+y+'L78 '+(y+6)+'L64 '+(y-4)+'L50 '+(y+6)+'Z');line('M43 '+y+'L64 '+(y-15)+'L85 '+y,'#f1f5fa',1.3)};
  switch(i){
  case 0:chevron(72);break;
  case 1:chevron(57);chevron(76);break;
