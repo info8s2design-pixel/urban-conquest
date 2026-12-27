@@ -6,6 +6,8 @@ function set(k,v){try{localStorage.setItem('uc.'+k,String(v))}catch{}}
 const volume=k=>Math.max(0,Math.min(1,Number(get(k,k==='musicVolume936'?'35':'70'))/100||0));
 const player=new Audio();player.loop=true;player.preload='auto';
 const tracks=new Set(['intro','map','core','clan','battle','wandering','space-atmosphere']);
+let welcomePlayed989=false,welcomeActive989=false,welcomeTimer989=null,welcomeSpeech989=null;
+const welcomeAudio989=new Audio('./assets/urban-conquest-welcome.mp3');welcomeAudio989.preload='auto';
 let unlocked=false,current='',wanted='',wantedAt=0,pending=null,retryAt=0,serial=0;
 function context(){if(by('story926')?.open)return 'intro';if(by('world')?.classList.contains('fight96'))return 'battle';if(typeof page81==='undefined'||page81<0)return 'intro';const k=get('ambientTrack939','map');return tracks.has(k)?k:'map'}
 function enabled(){return unlocked&&get('music936','no')==='yes'&&!document.hidden}
@@ -13,7 +15,7 @@ function pause(){if(!player.paused||pending){serial++;pending=null;player.pause(
 function play(){if(pending||!player.paused||Date.now()<retryAt)return;const id=++serial;try{const p=player.play();pending=p||null;Promise.resolve(p).then(()=>{if(id===serial){pending=null;retryAt=0;if(!enabled())pause()}}).catch(()=>{if(id===serial){pending=null;retryAt=Date.now()+2500}})}catch{retryAt=Date.now()+2500}}
 function sync(immediate=false){
  if(!enabled()){pause();return}
- const v=volume('musicVolume936');if(Math.abs(player.volume-v)>.001)player.volume=v;
+ const v=volume('musicVolume936')*(welcomeActive989?.22:1);if(Math.abs(player.volume-v)>.001)player.volume=v;
  const key=context(),now=performance.now();if(wanted!==key){wanted=key;wantedAt=now}
  if(current!==key){
   if(current&&!immediate&&now-wantedAt<900)return;
@@ -43,5 +45,19 @@ const menuClickAudio=new Audio('data:audio/mpeg;base64,//NIxAAaK9jAAADOeOKwkcUMO
 function menuClick(){if(get('effects924','no')!=='yes'||document.hidden||volume('effectVolume936')===0)return;try{menuClickAudio.currentTime=0;menuClickAudio.volume=volume('effectVolume936');menuClickAudio.play().catch(e=>console.warn('Menu audio:',e.name))}catch(e){console.warn('Menu audio:',e.name)}}
 document.addEventListener('click',e=>{if(!e.isTrusted)return;const t=e.target.closest?.('button,[role="button"],input[type="checkbox"],input[type="radio"],select');if(!t||t.disabled||t.getAttribute('aria-disabled')==='true'||t.id==='hit7'||t.id==='sound924'||t.closest('#arena96,#atlas'))return;menuClick()},true);
 by('sound924').addEventListener('change',()=>{if(by('sound924').checked)menuClick()});
-window.ucSound936={settings,laser,conquest,vibration:()=>get('vibrate936',get('effects924','no'))==='yes',effectVolume:()=>volume('effectVolume936')};settings();
+function finishWelcome989(){clearTimeout(welcomeTimer989);welcomeTimer989=null;welcomeActive989=false;welcomeSpeech989=null;sync()}
+function stopWelcome989(){welcomeAudio989.pause();if(welcomeSpeech989&&window.speechSynthesis)window.speechSynthesis.cancel();finishWelcome989()}
+function welcome989(){
+ if(welcomePlayed989||document.hidden||get('effects924','no')!=='yes'||volume('effectVolume936')===0)return;
+ welcomePlayed989=true;welcomeActive989=true;sync();welcomeTimer989=setTimeout(stopWelcome989,18000);
+ const lang=window.ucI18n987?.language||document.documentElement.lang;
+ if(lang==='it'){
+  if(!window.speechSynthesis||typeof SpeechSynthesisUtterance!=='function'){finishWelcome989();return}
+  try{const u=new SpeechSynthesisUtterance('Benvenuto, straniero.');u.lang='it-IT';u.volume=volume('effectVolume936');u.rate=.88;u.pitch=.75;const voices=speechSynthesis.getVoices();const voice=voices.find(v=>v.lang.toLowerCase().startsWith('it')&&v.localService);if(voice)u.voice=voice;else{finishWelcome989();return}welcomeSpeech989=u;u.onend=finishWelcome989;u.onerror=finishWelcome989;speechSynthesis.speak(u)}catch{finishWelcome989()}
+ }else{try{welcomeAudio989.currentTime=0;welcomeAudio989.volume=volume('effectVolume936');welcomeAudio989.play().catch(finishWelcome989)}catch{finishWelcome989()}}
+}
+welcomeAudio989.addEventListener('ended',finishWelcome989);welcomeAudio989.addEventListener('error',finishWelcome989);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&welcomeActive989)stopWelcome989()});
+by('sound924').addEventListener('change',()=>{if(!by('sound924').checked&&welcomeActive989)stopWelcome989()});
+window.ucSound936={settings,laser,conquest,welcome:welcome989,resetWelcome(){stopWelcome989();welcomePlayed989=false},vibration:()=>get('vibrate936',get('effects924','no'))==='yes',effectVolume:()=>volume('effectVolume936')};settings();
 })();
