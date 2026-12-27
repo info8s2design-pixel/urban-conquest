@@ -1,7 +1,7 @@
 name: Defense checks
 on:
   push:
-    branches: [tower-defense-09117]
+    branches: [tower-defense-09117, tactical-proximity-09118]
 permissions:
   contents: read
 jobs:
@@ -15,7 +15,7 @@ jobs:
       - name: Isolated PostgreSQL
         run: |
           sudo systemctl start postgresql
-          cat tests/fixture116.sql supabase/09116_arsenal_staging.sql tests/clan117.sql supabase/09117_defenses.sql tests/def117.sql | sudo -u postgres psql -v ON_ERROR_STOP=1
+          cat tests/fixture116.sql supabase/09116_arsenal_staging.sql tests/clan117.sql supabase/09117_defenses.sql tests/def117.sql tests/fixture118.sql supabase/09118_proximity.sql tests/proximity118.sql | sudo -u postgres psql -v ON_ERROR_STOP=1
       - name: Web and Android preflight
         run: |
           python3 scripts/check_web_925.py

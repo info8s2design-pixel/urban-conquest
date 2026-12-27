@@ -116,17 +116,17 @@ window.ucOnline91={
  progressionLoad:()=>progressionCall98('progression_state',{}),
  upgrade:kind=>progressionCall98('buy_core_upgrade',{p_kind:kind}),
  claim:mission=>progressionCall98('claim_daily_mission',{p_mission:mission}),
- defenses117:async args=>{
+ defenses117:async (args,fix)=>{
   const uid=profile?.id;if(!uid)throw Error('auth117');
   const jwt=await token();if(profile?.id!==uid)throw Error('auth117');
-  const r=await request('/rest/v1/rpc/defenses117','POST',args,jwt,false);
+  const r=await request('/rest/v1/rpc/defenses118','POST',{...args,...(fix?gpsArgs913(fix):{})},jwt,false);
   if(profile?.id!==uid||!Array.isArray(r?.units))throw Error('auth117');
   if(args.a!=='read'){profile.titanium=r.titanium;progression98=null;render()}
   return r
  },
  beginCombat:(sector,fix)=>combatCall913('begin_combat_963',{p_sector:sector,...gpsArgs913(fix)}),
  fireCombat:(battle,fix,aim,elapsed)=>combatCall913('fire_combat_963',{p_battle:battle,p_yaw:aim.yaw,p_pitch:aim.pitch,p_elapsed:elapsed,...gpsArgs913(fix)}),
- towerAction:(action,sector,fix)=>progressionCall98('tower_action_913',{p_action:action,p_sector:sector,...(action==='upgrade'?{p_lat:null,p_lon:null,p_accuracy:null,p_fix_time:null,p_speed:null}:gpsArgs913(fix))}),
+ towerAction:(action,sector,fix)=>progressionCall98('tower_action_913',{p_action:action,p_sector:sector,...gpsArgs913(fix)}),
  clan:async(p_action='read',p_name='',p_tag='',p_target=null)=>{const uid=profile?.id;if(!uid)throw Error('profile_required');const bearer=await token();if(uid!==profile?.id)throw Error('profile_required');const result=await request('/rest/v1/rpc/clan_918','POST',{p_action,p_name,p_tag,p_target},bearer);if(uid!==profile?.id||!result||Array.isArray(result))throw Error('profile_required');return result},
  rankings:async(sort)=>{const uid=profile?.id;if(!uid)throw Error('Profilo richiesto');const result=await request('/rest/v1/rpc/rankings_915','POST',{p_sort:sort,p_limit:50},await token());if(profile?.id!==uid)throw Error('Account cambiato');if(!Array.isArray(result?.agents)||!Array.isArray(result?.factions)||!result.me)throw Error('Classifiche non disponibili');return result},
  intelligence:async(seen=null)=>{const uid=profile?.id;if(!uid)throw Error('Profilo richiesto');const r=await request('/rest/v1/rpc/intelligence_919','POST',{p_seen:seen},await token());if(uid!==profile?.id||!Array.isArray(r?.events))throw Error('Registro non disponibile');return r},

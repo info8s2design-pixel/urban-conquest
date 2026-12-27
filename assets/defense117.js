@@ -16,7 +16,7 @@ window.ucDefense117=(()=>{
  const factor=g=>{const s=g?.def117||{};return 1-Math.min(20,value('emp_jammer',s.emp_jammer)+((g.initial116-g.n+1)%3===0?value('defense_turret',s.defense_turret):0))/100};
  const msg=id=>({
  attack:tr('Torre sotto attacco','Tower under attack'),shield:tr('Scudo danneggiato','Shield damaged'),breach:tr('Difese compromesse','Defenses breached'),lost:tr('Torre persa · unità recuperate','Tower lost · units returned'),weak:tr('Torre vulnerabile','Vulnerable tower'),
- busy117:tr('Battaglia attiva. Riprova dopo lo scontro.','Active battle. Retry afterwards.'),funds117:tr('Titanio insufficiente','Insufficient titanium'),owner117:tr('Permesso negato','Permission denied'),full117:tr('Slot esauriti','No slots left'),level117:tr('Livello cambiato o massimo','Level changed or maximum reached'),detach117:tr('Rimuovi prima il dispositivo','Remove the device first'),tower117:tr('Torre non disponibile','Tower unavailable')
+ proximity118:tr('Raggiungi la torre con GPS valido.','Reach the tower with a valid GPS fix.'),busy117:tr('Battaglia attiva. Riprova dopo lo scontro.','Active battle. Retry afterwards.'),funds117:tr('Titanio insufficiente','Insufficient titanium'),owner117:tr('Permesso negato','Permission denied'),full117:tr('Slot esauriti','No slots left'),level117:tr('Livello cambiato o massimo','Level changed or maximum reached'),detach117:tr('Rimuovi prima il dispositivo','Remove the device first'),tower117:tr('Torre non disponibile','Tower unavailable')
  })[id]||tr('Operazione non confermata. Aggiorna.','Action unconfirmed. Refresh.');
  function local({a,k,u,item,expected,prev}){
   const units=structuredClone(d.units117||[]),t=state8.cells[k],mine=t?.owner===faction,unit=units.find(x=>x.id===u);
@@ -39,7 +39,10 @@ window.ucDefense117=(()=>{
   const summary={};for(const [id,x] of Object.entries(state8.cells))if(x.owner===faction)summary[id]=[x.level,units.filter(v=>v.sector===id).length];
   return {units,titanium:d.ti,allow:mine,mine,level:t?.level,summary,alerts:[]}
  }
- const call=args=>window.onlineMode91?ucOnline91.defenses117(args):local(args);
+ const current=()=>{if(typeof fresh7!=='function'||!fresh7())return null;const k=key8(fix7.xy);return state8.cells[k]?.owner===faction?k:null};
+ const onsite=a=>['install','remove','open','close'].includes(a);
+ const call=args=>{if(onsite(args.a)&&(!args.k||args.k!==current()))throw Error('proximity118');return window.onlineMode91?ucOnline91.defenses117(args,onsite(args.a)?fix913():null):local(args)};
+ const place=k=>state8.cells[k]?.name&&!String(state8.cells[k].name).includes(k)?state8.cells[k].name:tr('Torre territoriale','Territorial tower');
  const el=(tag,text='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
  const button=(label,fn,disabled=false)=>{const b=el('button',label);b.type='button';b.disabled=disabled;b.onclick=fn;return b};
  const image=id=>{const i=el('img');i.src='./assets/tower-defense-117-assets/'+id+'-'+teams[faction].toLowerCase()+'.webp';i.alt=catalog[id][0];return i};
@@ -52,25 +55,24 @@ window.ucDefense117=(()=>{
  }
  function mount(shell){
   const root=el('div','','def117');root.hidden=true;shell.append(root);
-  let k=goal7?.sector&&state8.cells[goal7.sector]?.owner===faction?goal7.sector:null,prev=null,busy=false,tab='',state;
+  let k=current(),prev=null,busy=false,tab='',state;
   const online=!!window.onlineMode91,who=online&&ucOnline91.profile()?.id;
   const valid=()=>root.isConnected&&online===!!window.onlineMode91&&(!online||who===ucOnline91.profile()?.id);
   async function run(a='read',u=null,item=null,expected=null){
-   if(busy||!valid())return;busy=true;root.inert=true;
+   if(busy||!valid())return;busy=true;root.inert=true;if(a==='read')k=current();
    try{
-    const r=await call({a,k,u,item,expected,prev});if(!valid())return;
-    state=r;prev=null;shell.querySelector(".meta116 strong").textContent='◆ '+r.titanium+' Ti';draw()
+    const r=await call({a,k:onsite(a)||a==='read'?k:null,u,item,expected,prev});if(!valid())return;
+    if(a==='buy'||a==='upgrade'){k=current();state=k?await call({a:'read',k}):r;if(!valid())return;}else state=r;prev=null;shell.querySelector(".meta116 strong").textContent='◆ '+r.titanium+' Ti';draw()
    }catch(e){if(valid()){root.replaceChildren(el('p',msg(e.message)),button(tr('Aggiorna','Refresh'),()=>{k=null;run()}))}}
    finally{root.inert=false;busy=false}
   }
   function draw(){
    const {units,summary,alerts,allow,mine,level,titanium}=state;
    root.replaceChildren();
-   const select=el('select');select.setAttribute('aria-label',tr('Torre','Tower'));
-   select.add(new Option(tr('Scegli torre','Select tower'),''));
-   const keys=new Set([...Object.keys(summary),...Object.keys(state8.cells).filter(id=>state8.cells[id].owner===faction),...units.map(x=>x.sector).filter(Boolean)]);
-   for(const id of keys)select.add(new Option(id+(summary[id]?' · '+summary[id][1]+'/'+Math.min(5,summary[id][0]):' · Clan'),id));
-   select.value=k||'';select.onchange=()=>{k=select.value||null;run()};root.append(select);
+   root.append(el('strong',tr('Torre nel settore attuale','Tower in current sector')));
+   root.append(button(tr('Aggiorna posizione','Refresh position'),()=>run()));
+   if(!k||!allow)root.append(el('p',tr('Raggiungi una torre alleata autorizzata per gestire le difese.','Reach an authorized allied tower to manage defenses.')));
+   else root.append(el('small',tr('Posizione GPS verificata','GPS position verified')));
    const here=units.filter(x=>k&&x.sector===k),slots=Math.min(5,level||0);
    if(k&&allow){
     const net=bonus970(k)?.defense||0;
@@ -83,7 +85,7 @@ window.ucDefense117=(()=>{
    }else if(k)root.append(el('small',tr('Il proprietario deve autorizzare il clan.','The owner must allow clan support.')));
    if(prev)root.append(el('strong',tr('Scegli una copia libera','Select a spare unit')));
    root.append(el('small',tr('Una copia per tipo e torre. Rimuovi per potenziare. Scudo e ripristino fino a 2 impulsi. Penalità mira massima 20%.','One copy per type per tower. Remove to upgrade. Shield and recovery capped at 2 shots. Aim penalty capped at 20%.')));
-   for(const [,type,key] of alerts.slice(0,4))root.append(el('small',msg(type)+' · '+key));
+   for(const [,type,key] of alerts.slice(0,4))root.append(el('small',msg(type)+' · '+place(key)));
    const grid=el('div','','arsenalGrid973');root.append(grid);
    for(const [id,[name,price]] of Object.entries(catalog)){
     const own=units.filter(x=>x.own&&x.kind===id);
@@ -93,7 +95,7 @@ window.ucDefense117=(()=>{
     for(const x of own){
      const bar=el('progress');bar.max=5;bar.value=x.lv;
      card.append(el('small',roman[x.lv]+' / V · +'+(x.lv-1)*10+'% · '+stats(id,x.lv)),bar);
-     if(x.sector){card.append(button('↗ '+x.sector,()=>{k=x.sector;run()}),button(tr('Rimuovi','Remove'),()=>{k=x.sector;run('remove',x.id)}))}
+     if(x.sector){card.append(el('small',tr('Installato','Installed')+' · '+place(x.sector)));if(k===x.sector&&allow)card.append(button(tr('Rimuovi','Remove'),()=>run('remove',x.id)))}
      else{
       if(allow&&k)card.append(button(prev?tr('Sostituisci','Replace'):tr('Installa','Install'),()=>run('install',x.id),here.some(y=>y.kind===id&&y.id!==prev)||(!prev&&here.length>=slots)));
       if(x.lv<5){const label=tr('Potenzia','Upgrade')+' · '+cost[x.lv]+' Ti';card.append(button(label,()=>{if(confirm(name+' · '+label+'?'))run('upgrade',x.id,null,x.lv)},titanium<cost[x.lv]))}
@@ -107,10 +109,10 @@ window.ucDefense117=(()=>{
  }
  function sync(){
   const b=$('defTower117'),k=goal7?.sector;
-  b.hidden=!!fight7||!k||state8.cells[k]?.owner!==faction;
+  b.hidden=!!fight7||!k||k!==current()||state8.cells[k]?.owner!==faction;
   if(!b.hidden){b.translate=false;b.textContent=tr('Difese','Defenses');b.onclick=()=>open(k)}
  }
- function open(k){go81(5);document.querySelector('.shop116 [data-tab=defenses]')?.click();const s=document.querySelector('.def117 select');if(s&&k&&s.value!==k){s.value=k;s.onchange()}}
+ function open(k){go81(5);document.querySelector('.shop116 [data-tab=defenses]')?.click();}
  function fx(host,id,team){
   if(!catalog[id]||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const box=el('div','','field117 '+id);box.style.color=paint8(team);host.append(box);
@@ -129,15 +131,15 @@ window.ucDefense117=(()=>{
  }
  async function tips(add){
   const r=await call({a:'read'}),row=Object.entries(r.summary).filter(([, [lv,n]])=>n<Math.min(5,lv)).sort((a,b)=>a[1][1]-b[1][1])[0];
-  if(row){const [id,[lv,n]]=row;add(n?55:96,msg('weak')+' '+id+' · '+(Math.min(5,lv)-n)+tr(' slot liberi. ',' free slots. ')+(lv<3?tr('Installa una barriera','Install a barrier'):tr('Combina scudo e disturbo','Combine shield and jamming')))}
+  if(row){const [id,[lv,n]]=row;add(n?55:96,msg('weak')+' '+place(id)+' · '+(Math.min(5,lv)-n)+tr(' slot liberi. ',' free slots. ')+(lv<3?tr('Installa una barriera','Install a barrier'):tr('Combina scudo e disturbo','Combine shield and jamming')))}
  }
  let last=0,stamp=0;
  async function notify(){
   if(!window.onlineMode91||Date.now()-stamp<30000||fight7)return;
   stamp=Date.now();const uid=ucOnline91.profile()?.id;
   try{const r=await call({a:'read'});if(uid!==ucOnline91.profile()?.id||!window.onlineMode91)return;
-   const event=r.alerts[0];if(event&&event[0]>last){last=event[0];flash8(msg(event[1])+' · '+event[2])}
+   const event=r.alerts[0];if(event&&event[0]>last){last=event[0];flash8(msg(event[1])+' · '+place(event[2]))}
   }catch{}
  }
- return {mount,range,fx,shot,factor,damage,tips,sync,notify,open,from,shield,guide:()=>tr('Difese · Seleziona una torre per installare o sostituire una copia. Uno slot per livello fino a cinque. Il proprietario può autorizzare il clan online.','Defenses · Select a tower to install or replace a unit. One slot per level up to five. Owners can authorize clan support online.')}
+ return {mount,range,fx,shot,factor,damage,tips,sync,notify,open,from,shield,guide:()=>tr('Difese · Raggiungi una torre con GPS valido per installare o sostituire una copia. Uno slot per livello fino a cinque. Il proprietario può autorizzare il clan online.','Defenses · Reach a tower with a valid GPS fix to install or replace a unit. One slot per level up to five. Owners can authorize clan support online.')}
 })();

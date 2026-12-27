@@ -11,7 +11,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   const result=await page.evaluate(async()=>{
    launcher92.hidden=true;live7=true;dock81.hidden=false;active81(0);
    d.ti=50000;const xy=[12,42],sector=key8(xy);
-   goal7={sector,xy,name:'Test'};
+   goal7={sector,xy,name:'Test'};fix7={xy,acc:5,t:Date.now(),speed:0};
    const press=async b=>{b.click();await new Promise(r=>setTimeout(r,20))};
    for(let i=0;i<4;i++){
     faction=i;state8.cells[sector]={owner:i,level:2,xy};ucDefense117.sync();await press($('defTower117'));
@@ -24,7 +24,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    await press(card().querySelector('button:nth-last-child(2)'));
    await press(card().querySelector('button'));
    if(d.units117[0].sector!==sector||d.units117[0].lv!==2)throw Error('install');
-   await press(card().querySelectorAll('button')[1]);
+   fix7=null;await press([...document.querySelectorAll('.def117 button')].find(b=>/Aggiorna posizione|Refresh position/.test(b.textContent)));if([...card().querySelectorAll('button')].some(b=>/Rimuovi|Remove/.test(b.textContent)))throw Error('remote remove exposed');fix7={xy,acc:5,t:Date.now(),speed:0};await press([...document.querySelectorAll('.def117 button')].find(b=>/Aggiorna posizione|Refresh position/.test(b.textContent)));await press([...card().querySelectorAll('button')].find(b=>/Rimuovi|Remove/.test(b.textContent)));
    await press(document.querySelector('[data-tab=inventory]'));
    const count=document.querySelectorAll('[data-defense]').length;
    await press(document.querySelector('[data-tab=range]'));
