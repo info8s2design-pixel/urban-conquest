@@ -1,4 +1,4 @@
-const CACHE='urban-conquest-0.9.83-conquest1';
+const CACHE='urban-conquest-0.9.83-exploration2';
 const RESOURCES=["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./assets/performance946.js", "./assets/art96.js", "./assets/badge-art933.js", "./assets/story-art929.js", "./assets/audio-art936.js", "./assets/sound936.js", "./assets/desktop940.js", "./assets/core940.js", "./assets/menu.js", "./assets/app.js", "./assets/account.js", "./assets/avatar-models.js", "./assets/avatar.js", "./assets/faction-poster.png", "./assets/fort-models.js", "./assets/fort.js", "./assets/towers969.js","./assets/tower-render969.js","./assets/energy970.js","./assets/landmarks980.js","./assets/arsenal971.js","./assets/game.js", "./assets/maplibre.js", "./assets/three.js"];
 const ALLOWED=new Set(RESOURCES.map(p=>new URL(p,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll([...RESOURCES.filter(p=>p!=="./assets/audio-art936.js"),'./assets/conquest.mp3']).then(()=>self.skipWaiting()))));
@@ -6,7 +6,7 @@ self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=
 self.addEventListener('fetch',event=>{const r=event.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin)return;if(r.mode==='navigate'&&u.pathname===new URL('./',self.registration.scope).pathname){event.respondWith(fetch(r,{cache:'no-store'}).then(response=>{if(!response.ok)throw Error('Network unavailable');return response;}).catch(()=>caches.open(CACHE).then(c=>c.match('./'))));return;}if(ALLOWED.has(u.href)){event.respondWith(caches.open(CACHE).then(c=>fetch(r,{cache:'no-cache'}).then(async response=>{if(!response.ok)throw Error('Unavailable');if(u.href.endsWith('/assets/audio-art936.js'))await c.put(r,response.clone()).catch(()=>{});return response}).catch(()=>c.match(r))));}});
 
 // Cache complete audio tracks on first use; serve byte ranges for native media playback.
-const MUSIC974=new Set(['intro','map','core','clan','battle'].map(k=>new URL('./assets/audio974/'+k+'.mp3',self.registration.scope).href));
+const MUSIC974=new Set(['intro','map','core','clan','battle','wandering','space-atmosphere'].map(k=>new URL('./assets/audio974/'+k+'.mp3',self.registration.scope).href));
 MUSIC974.add(new URL('./assets/conquest.mp3',self.registration.scope).href);
 self.addEventListener('fetch',event=>{const r=event.request;if(r.method!=='GET'||!MUSIC974.has(r.url))return;event.respondWith((async()=>{
  const cache=await caches.open(CACHE),key=new Request(r.url),range=r.headers.get('Range');
