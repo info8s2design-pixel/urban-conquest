@@ -1,0 +1,44 @@
+name: Import World Landmarks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: landmark-world-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: landmark-data-985-world
+          persist-credentials: false
+
+      - name: Import landmarks
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+          PGSSLMODE: require
+        run: |
+          set -euo pipefail
+
+          for i in $(seq 30 159); do
+            batch=$(printf "batch-%03d.sql" "$i")
+            echo "Importazione $batch"
+            psql "$DATABASE_URL" -X \
+              -v ON_ERROR_STOP=1 \
+              --single-transaction \
+              -f "$batch"
+          done
+
+          psql "$DATABASE_URL" -X \
+            -v ON_ERROR_STOP=1 \
+            -c "SELECT count(*) AS totale,
+            count(*) FILTER (WHERE active) AS attivi,
+            count(*) FILTER (WHERE NOT active) AS inattivi
+            FROM public.landmarks_980;"
