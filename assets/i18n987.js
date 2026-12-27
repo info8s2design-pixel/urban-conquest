@@ -29,6 +29,10 @@ Gioca in sicurezza · Solo da fermo|Play safely · Stand still
 Gioca Online|Play Online
 Multiplayer · Profilo sincronizzato|Multiplayer · Synced profile
 Gioca Offline|Play Offline
+Addestramento|Training
+Poligono AR · Nessun account|AR Range · No account
+All’apertura scegli Gioca Online o Addestramento.|Choose Play Online or Training at launch.
+L’addestramento non modifica titanio, XP o territori. I vecchi salvataggi locali sono conservati.|Training does not change titanium, XP or territories. Old local saves are preserved.
 Partita singola · Salvataggio locale|Single player · Local save
 Storia|Story
 Guida al gioco|Game guide
@@ -365,3 +369,4 @@ function init(){for(const select of document.querySelectorAll('#language987,#sto
 window.ucI18n987={get language(){return language},setLanguage,t:s=>language==='en'?english(String(s)):italian987(String(s))};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
