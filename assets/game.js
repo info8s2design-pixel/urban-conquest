@@ -50,12 +50,23 @@ function setup7(){
  layer('captureWave97','circle','capture97',{'circle-radius':20,'circle-color':'#fff','circle-opacity':0,'circle-stroke-width':3,'circle-stroke-color':['get','t'],'circle-stroke-opacity':.9})
  layer('pulse','circle','target',{'circle-radius':23,'circle-color':'#17fcff','circle-opacity':.28,'circle-blur':.43})
  layer('point','circle','target',{'circle-radius':9,'circle-color':'#10d7e9','circle-stroke-color':'#fff','circle-stroke-width':2})
- setup8();setupSupply956();window.ucLandmarks980?.setup(atlas7);applyMapStyle950();if(fix7&&!goal7)nearby83();pin7();atlas7.on('moveend',grid7);atlas7.on('moveend',renderSupply956)
+ setup8();setupSupply956();window.ucLandmarks980?.setup(atlas7);applyMapStyle950();if(fix7&&!goal7)nearby83();pin7();atlas7.on('moveend',settleMap1003)
 }
 function check7(){
  if(!ready7||!atlas7.isSourceLoaded('planet'))return
  let hits=atlas7.queryRenderedFeatures({layers:['roads','plots','streams','water']})
  W7('flag7').hidden=hits.length>0;W7('flag7').textContent=hits.length?'':'Cartografia non disponibile in questa vista'
+}
+let mapSettle1003=0,mapRefresh1003=false;
+function mapMoving1003(){return !!atlas7?.isMoving()}
+function settleMap1003(){
+ clearTimeout(mapSettle1003);
+ mapSettle1003=setTimeout(()=>{
+  if(!live7||!ready7)return;
+  if(mapMoving1003()){settleMap1003();return}
+  grid8();rebuild8();renderSupply956();window.ucLandmarks980?.render();
+  if(mapRefresh1003){mapRefresh1003=false;refreshOnline91()}
+ },120)
 }
 function locate7(){
  if(!live7||!fix7||!atlas7)return
@@ -84,6 +95,7 @@ function enter7(){
  try{
  atlas7=new maplibregl.Map({container:'atlas',style:style7(),center:[0,20],zoom:2,minZoom:2,maxZoom:20,pitch:0,bearing:0,attributionControl:false,renderWorldCopies:true,fadeDuration:0})
  atlas7.on('load',setup7);atlas7.on('idle',check7);atlas7.on('move',locate7)
+ atlas7.on('movestart',()=>{clearTimeout(mapSettle1003);W7('world').classList.add('mapMoving1003')});atlas7.on('moveend',()=>{W7('world').classList.remove('mapMoving1003');settleMap1003()});
  atlas7.on('dragstart',pause82);atlas7.on('zoomstart',e=>{if(e.originalEvent)pause82()})
  atlas7.on('dragend',pause82)
  atlas7.on('moveend',()=>{clearTimeout(window.geoSync925);if(window.onlineMode91)window.geoSync925=setTimeout(refreshOnline91,900)})
@@ -213,7 +225,7 @@ function stop7(){
  let v=W7('avatar7').querySelector('canvas');if(v)V.append(v);if(window.rigMode7)window.rigMode7(false);W7('avatar7').hidden=true
  W7('gpsText95').textContent='Attiva GPS';pin7();read7()
 }
-function leave7(){stop7();live7=false;window.ucLandmarks980?.reset();W7('world').hidden=true;P6.hidden=false;stats6();change6(0);window.dispatchEvent(new Event('resize'))}
+function leave7(){clearTimeout(mapSettle1003);mapRefresh1003=false;W7('world').classList.remove('mapMoving1003');stop7();live7=false;window.ucLandmarks980?.reset();W7('world').hidden=true;P6.hidden=false;stats6();change6(0);window.dispatchEvent(new Event('resize'))}
 function visual96(id,art){
  const el=W7(id)
  el.classList.toggle('art96',art)
@@ -345,6 +357,7 @@ function wave97(xy){
 }
 function grid8(){
  if(!ready7)return
+ if(mapMoving1003()){settleMap1003();return}
  const c=atlas7.getCenter(),[a,b]=axial8(c.toArray()),data=[],paths=[]
  const fingerprint=[a,b,gridOn7,atlas7.getZoom()>14.6,Object.keys(state8.cells).length,signature8].join('|')
  if(fingerprint===gridState8)return
@@ -376,10 +389,10 @@ function setupTowerLayer967(){
  for(const model of this.models){
  const now=performance.now(),a=this.map.getBearing()*Math.PI/180,p=this.map.getPitch()*Math.PI/180;
  model.material.uniforms.eye.value.set(-Math.sin(a)*Math.sin(p),Math.cos(p),Math.cos(a)*Math.sin(p));
- model.userData.tick969(now);
+ if(!this.map.isMoving())model.userData.tick969(now);
  this.camera.projectionMatrix.multiplyMatrices(this.matrix,model.userData.mapTransform968);if(!frustum.setFromProjectionMatrix(this.camera.projectionMatrix).intersectsSphere(model.geometry.boundingSphere))continue;
  model.visible=true;this.camera.projectionMatrixInverse.copy(this.camera.projectionMatrix).invert();this.renderer.render(this.scene,this.camera);model.visible=false;}
- if(!towers969.quiet&&window.ucPerf946?.effective()!=='low'&&!this.timer969&&!document.hidden&&!fight7)this.timer969=setTimeout(()=>{this.timer969=0;if(this.ready&&live7&&!document.hidden&&!fight7)this.map.triggerRepaint()},125);
+ if(!this.map.isMoving()&&!towers969.quiet&&window.ucPerf946?.effective()!=='low'&&!this.timer969&&!document.hidden&&!fight7)this.timer969=setTimeout(()=>{this.timer969=0;if(this.ready&&live7&&!document.hidden&&!fight7)this.map.triggerRepaint()},125);
  },
  onRemove(){clearTimeout(this.timer969);this.clear();this.renderer?.dispose();this.ready=false;mapTower967=null;}
  };
@@ -387,6 +400,7 @@ function setupTowerLayer967(){
 }
 function rebuild8(){
  if(!ready7||!live7)return
+ if(mapMoving1003()){settleMap1003();return}
  const points=atlas7.getZoom()>=14.6?targets8(atlas7.getCenter().toArray()).slice(0,70):[]
  const sig=[atlas7.getPitch()>=15,atlas7.getZoom()>=15.5].join('/')+(atlas7.getZoom()>=17?'close:':atlas7.getZoom()>=16?'detail:':'base:')+(window.ucPerf946?.effective()||'medium')+':'+points.map(p=>p.key+'~'+owner8(p.sector)+'~'+(state8.cells[p.sector]?.level||0)+'~'+(window.ucLandmarks980?.bonusFor(p.sector)?.id||'')).sort().join(';')
  if(sig===signature8)return
@@ -432,7 +446,7 @@ function setup8(){
  layer('spires8','fill-extrusion','build8',{'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-color':['get','t'],'fill-extrusion-opacity':1},{minzoom:15.5})
  layer('beacon950','fill-extrusion','beacons950',{'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-color':['get','t'],'fill-extrusion-opacity':.38,'fill-extrusion-vertical-gradient':false},{minzoom:17});
  atlas7.addLayer({id:'sectorNames97',type:'symbol',source:'icons8',minzoom:17,filter:['==',['get','claimed'],true],layout:{'text-field':['get','label'],'text-font':['Noto Sans Regular'],'text-size':11,'text-offset':[0,1.3],'text-anchor':'top','text-max-width':10,'symbol-sort-key':['get','priority'],'text-pitch-alignment':'viewport'},paint:{'text-color':'#f0fbff','text-halo-color':'#071321','text-halo-width':2}});
- setupTowerLayer967();atlas7.on('idle',rebuild8);atlas7.on('moveend',rebuild8)
+ setupTowerLayer967();atlas7.on('idle',rebuild8);atlas7.on('moveend',settleMap1003)
  atlas7.on('rotatestart',e=>{if(e.originalEvent)auto8=false})
  grid8();rebuild8()
 }
@@ -667,6 +681,7 @@ window.closeOnline91=function(){
 let syncAgain93=false;
 async function refreshOnline91(){
  if(!window.onlineMode91||!live7||!atlas7||document.hidden||!W7('gpsStartup9461').hidden||atlas7.getZoom()<10)return;
+ if(mapMoving1003()){mapRefresh1003=true;settleMap1003();return}
  if(onlineSync91){syncAgain93=true;return}
  const epoch=onlineEpoch91;onlineSync91=true;
  try{
@@ -1023,7 +1038,7 @@ function setupSupply956(){
  atlas7.on('click','supplyIcon956',e=>{const key=e.features?.[0]?.properties?.key;if(key&&!fight7)openSupply956(key)});
 }
 var supplySignature956='',supplyRenderAt958=0;
-function renderSupply956(){if(!ready7||!atlas7?.getSource('supply956')||document.hidden||!live7)return;const now=Date.now();if(now-supplyRenderAt958<1000)return;supplyRenderAt958=now;const rows=atlas7.getZoom()<14.6?[]:supplyDrops956(),sig=rows.map(x=>x.key+':'+x.reward+':'+(x.id||'online')).join(';');if(sig===supplySignature956)return;supplySignature956=sig;source7('supply956',rows.map(x=>feat7('Point',x.xy,{key:x.key,label:x.online?x.reward+' Ti':'SUPPLY +50 Ti'})))}
+function renderSupply956(){if(mapMoving1003()){settleMap1003();return}if(!ready7||!atlas7?.getSource('supply956')||document.hidden||!live7)return;const now=Date.now();if(now-supplyRenderAt958<1000)return;supplyRenderAt958=now;const rows=atlas7.getZoom()<14.6?[]:supplyDrops956(),sig=rows.map(x=>x.key+':'+x.reward+':'+(x.id||'online')).join(';');if(sig===supplySignature956)return;supplySignature956=sig;source7('supply956',rows.map(x=>feat7('Point',x.xy,{key:x.key,label:x.online?x.reward+' Ti':'SUPPLY +50 Ti'})))}
 
 // 0.9.61 relative manual aiming: no automatic lock; calibration establishes a local virtual heading.
 let aim961=null;
