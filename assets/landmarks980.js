@@ -34,7 +34,7 @@ function detail(row){
 }
 function icon(category){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+types[category][2]+'" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 function render(){
- if(!map||!live7||!ready7)return;
+ if(!map||!live7||!ready7||map.isMoving())return;
  const currentUID=window.onlineMode91?(window.ucOnline91?.profile()?.id||''):'';
  if(currentUID!==uid){reset();uid=currentUID}
  const center=map.getCenter(),view=map.getBounds(),zoomNow=map.getZoom();
