@@ -1,7 +1,7 @@
 name: Defense checks
 on:
   push:
-    branches: [tower-defense-09117]
+    branches: [tower-defense-09117, tactical-proximity-09118]
 permissions:
   contents: read
 jobs:
