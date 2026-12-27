@@ -124,6 +124,11 @@ public class Game extends Activity implements SensorEventListener {
   sensors=(SensorManager)getSystemService(SENSOR_SERVICE);
   if(sensors!=null)compass=sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
   w=new WebView(this); setContentView(w);
+  w.addJavascriptInterface(new Object(){
+   @JavascriptInterface public void landscape(boolean enabled){
+    runOnUiThread(()->setRequestedOrientation(enabled?android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE:android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
+   }
+  },"UCOrientation");
   WebSettings s=w.getSettings(); s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setGeolocationEnabled(true);
   s.setMediaPlaybackRequiresUserGesture(false);
   setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
@@ -194,7 +199,7 @@ public class Game extends Activity implements SensorEventListener {
  protected void onPause(){if(sensors!=null)sensors.unregisterListener(this);if(pending==null&&cameraPending==null)w.evaluateJavascript("if(window.suspendGame)suspendGame()",null);w.onPause();super.onPause();}
  protected void onResume(){super.onResume();w.onResume();if(compass!=null)sensors.registerListener(this,compass,SensorManager.SENSOR_DELAY_UI);if(!updateChecked){updateChecked=true;checkUpdates(false);}}
  public void onBackPressed(){
-  w.evaluateJavascript("(function(){return window.routeBack81 ? routeBack81() : false})()",new ValueCallback<String>(){public void onReceiveValue(String v){if(!"true".equals(v))finish();}});
+  w.evaluateJavascript("(function(){return window.closeARPreview1014 && window.closeARPreview1014() ? true : (window.routeBack81 ? routeBack81() : false)})()",new ValueCallback<String>(){public void onReceiveValue(String v){if(!"true".equals(v))finish();}});
  }
  protected void onDestroy(){if(cameraPending!=null){cameraPending.deny();cameraPending=null;}w.destroy();super.onDestroy();}
 }
