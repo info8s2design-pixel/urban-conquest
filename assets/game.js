@@ -130,7 +130,7 @@ function sectorName94(p){
 }
 function gpsBlock94(){
  const tr=(it,en)=>document.documentElement.lang==='en'?en:it;
- if(!fix7)return watch7===null?tr('Attiva il GPS','Enable GPS'):tr('Ricerca del segnale GPS…','Acquiring GPS…');
+ if(!fix7)return watch7===null?tr('Attiva il GPS','Enable GPS'):tr('Ricerca GPS…','Acquiring GPS…');
  if(fix7.speed>=2.8)return tr('Fermati per giocare','Stand still to play');
  if(!Number.isFinite(fix7.t)||Date.now()-fix7.t>=30000||Date.now()-fix7.t< -5000)return tr('Posizione GPS scaduta · Aggiornamento…','GPS fix expired · Refreshing…');
  if(!(fix7.acc>0&&fix7.acc<=40))return tr('GPS poco preciso','GPS accuracy too low')+' · ±'+Math.ceil(fix7.acc)+' m / 40 m';
@@ -141,8 +141,9 @@ function sectorDetail94(){
  if(!goal7?.sector||fight7)return
  const k=goal7.sector,o=owner8(k),c=state8.cells[k],online=window.onlineMode91
  const inside=fix7&&key8(fix7.xy)===k
- const status=!fresh7()?gpsBlock94():inside?'Sei nel settore':online?'Fuori dal settore':allowed7()?'Nel raggio di 40 m':'Fuori portata'
- const detail=online&&!onlineReady91?'Verifica del controllo in corso…':
+ const tr=(it,en)=>document.documentElement.lang==='en'?en:it;
+ const status=!fresh7()?gpsBlock94():inside?tr('Sei nel settore','Inside sector'):online?tr('Fuori dal settore','Outside sector'):allowed7()?tr('Nel raggio di 40 m','Within 40 m'):tr('Fuori portata','Out of range')
+ const detail=online&&!onlineReady91?tr('Verifica del controllo in corso…','Checking territory…'):
   (o<0?'Nucleo libero':label8(o)+(c?' · Torre LV '+c.level:' · Nucleo'))+' · '+status
  const name=sectorName94(goal7)
  W7('mission7').textContent=name;W7('mission7').title=name;W7('sectorCode97').textContent='ID '+k+' · '+(online?'ONLINE':'OFFLINE')
@@ -633,6 +634,7 @@ function go81(i){
  else{stats6();change6(0);visual96('view6',true);redraw6()}
 }
 function routeBack81(){
+ if($('defDialog122')?.open){$('defDialog122').close();return true}
  if($('panel92').open){$('panel92').close();return true}
  if($('daily83').open){$('daily83').close();return true}
  if(!$('launch92').hidden)return false
