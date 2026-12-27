@@ -1,0 +1,70 @@
+name: Landmark World recovery
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/landmarks984-world-recover.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  combine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: world-candidates-*
+          run-id: 52085057309
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: input
+      - run: |
+          mkdir output
+          python3 tests/landmarks984.py
+          python3 - <<'PY'
+          import json,pathlib,sys,re
+          from collections import Counter,defaultdict
+          sys.path.insert(0,'scripts')
+          from import_landmarks_984 import normalize,select_balanced,literal
+          pools=defaultdict(list)
+          files=sorted(pathlib.Path('input').glob('*.json'))
+          assert len(files)==19
+          rejected=0
+          for p in files:
+              for r in json.loads(p.read_text()):
+                  # Multi-country extract: country attribution is not safe without boundaries.
+                  if r.get('country_code')=='MY':
+                      rejected+=1; continue
+                  if re.search(r'closed to the public|private property|ruin|cave|grotto|grotte|propiedad privada|acesso privado',r.get('name',''),re.I):
+                      rejected+=1; continue
+                  try:
+                      n=normalize(r)
+                      pools[n['country_code']].append(n)
+                  except (ValueError,TypeError,KeyError,OverflowError): rejected+=1
+          pools={k:select_balanced(v,min(len(v),8000)) for k,v in pools.items()}
+          seen={k:set() for k in ('id','sector','wikidata_id','osm_id')}
+          rows=[]
+          for i in range(8000):
+              for k in sorted(pools):
+                  if i>=len(pools[k]) or len(rows)>=40000: continue
+                  r=pools[k][i]
+                  if any(r[k] is not None and r[k] in seen[k] for k in seen): continue
+                  for key in seen:
+                      if r[key] is not None: seen[key].add(r[key])
+                  r['icon']=r['category']
+                  rows.append(r)
+          for i in range(0,len(rows),250):
+              batch=rows[i:i+250]; cols=list(batch[0])
+              pathlib.Path(f'output/batch-{i//250:03}.sql').write_text('INSERT INTO public.landmarks_980 ('+','.join(cols)+') VALUES\n'+',\n'.join('('+','.join(literal(r[k]) for k in cols)+')' for r in batch)+'\nON CONFLICT DO NOTHING;\n')
+          report=dict(selected=len(rows),target=40000,rejected=rejected,active=False,countries=dict(Counter(r['country_code'] for r in rows)),rarities_provisional=True)
+          pathlib.Path('output/summary.json').write_text(json.dumps(report))
+          print(json.dumps(report))
+          PY
+          printf '%s\n' 'OpenStreetMap contributors (ODbL 1.0): https://www.openstreetmap.org/copyright' 'Adapted database ODbL 1.0. Inactive preview. Rarity and access require additional verification.' > output/SOURCE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: world-landmark-preview
+          path: output/
+          retention-days: 7
