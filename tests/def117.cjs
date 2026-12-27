@@ -15,16 +15,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    const press=async (b,label='button')=>{if(!b||b.disabled)throw Error('Missing or disabled '+label+' · '+document.querySelector('.def117')?.innerText);b.click();await new Promise(r=>setTimeout(r,100))};
    for(let i=0;i<4;i++){
     fix7={xy,acc:35,t:Date.now()-21000,speed:0};faction=i;state8.cells[sector]={owner:i,level:2,xy};ucDefense117.sync();await press($('defTower117'));
-    const imgs=[...document.querySelectorAll('.def117 img')];
+    await press(document.querySelector('[data-def-view=shop]'));const imgs=[...document.querySelectorAll('.def117 img')];
     if(imgs.length!==6)throw Error('catalog '+imgs.length);
     for(const img of imgs){await img.decode();if(!img.src.endsWith('-'+teams[i].toLowerCase()+'.webp'))throw Error('team')}
    }
    const card=()=>document.querySelector('[data-defense=energy_barrier]');
    fix7={xy,acc:35,t:Date.now(),speed:0};await press(card().querySelector('button:last-child'),'buy');if(!d.units117?.length)throw Error('purchase not recorded');
-   await press([...card().querySelectorAll('button')].find(b=>/Potenzia|Upgrade/.test(b.textContent)),'upgrade');
-   await press([...card().querySelectorAll('button')].find(b=>/Installa|Install/.test(b.textContent)),'install');
+   await press(document.querySelector('[data-def-view=inventory]'));await press([...card().querySelectorAll('button')].find(b=>/Potenzia|Upgrade/.test(b.textContent)),'upgrade');
+   await press(document.querySelector('[data-def-view=tower]'));await press(document.querySelector('[data-slot="1"]'));await press(document.querySelector('.defPicker121 button'),'install');
    if(d.units117[0].sector!==sector||d.units117[0].lv!==2)throw Error('install');
-   fix7=null;await press([...document.querySelectorAll('.def117 button')].find(b=>/Aggiorna posizione|Refresh position/.test(b.textContent)));if([...card().querySelectorAll('button')].some(b=>/Rimuovi|Remove/.test(b.textContent)))throw Error('remote remove exposed');fix7={xy,acc:5,t:Date.now(),speed:0};await press([...document.querySelectorAll('.def117 button')].find(b=>/Aggiorna posizione|Refresh position/.test(b.textContent)));await press([...card().querySelectorAll('button')].find(b=>/Rimuovi|Remove/.test(b.textContent)));
+   fix7=null;await press([...document.querySelectorAll('.def117 button')].find(b=>/Aggiorna posizione|Refresh position/.test(b.textContent)));if([...document.querySelectorAll('.def117 button')].some(b=>/Rimuovi|Remove/.test(b.textContent)))throw Error('remote remove exposed');fix7={xy,acc:5,t:Date.now(),speed:0};await press([...document.querySelectorAll('.def117 button')].find(b=>/Aggiorna posizione|Refresh position/.test(b.textContent)));await press(document.querySelector('[data-slot="1"]'));await press([...document.querySelectorAll('.def117 button')].find(b=>/Rimuovi|Remove/.test(b.textContent)));
    await press(document.querySelector('[data-tab=inventory]'));
    const count=document.querySelectorAll('[data-defense]').length;
    await press(document.querySelector('[data-tab=range]'));
