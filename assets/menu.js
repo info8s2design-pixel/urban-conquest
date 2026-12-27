@@ -40,6 +40,7 @@ function main92(){
  settingsGPS92();
 }
 function onlinePanel92(i){
+ if(i===5){window.openShop116();return}
  if(i===2){openProgress98('core');return}
  if(i===3){openClan916();return}
  if(i===4){++progressEpoch98;openProfile923();return}
@@ -118,6 +119,7 @@ panel92.addEventListener('close',()=>{
  $('onlinePassword90').value='';window.ucOnline91.cancel();
  if(page81===-1&&$('join81').hidden)launcher92.hidden=false;
  else if(window.onlineMode91&&live7&&(page81>1||(page81===1&&$('radar8').hidden)))active81(0);
+ else if(!window.onlineMode91&&page81===5)go81(0);
 });
 async function launch93(){
  settingsGPS92();launcher92.hidden=false;old6.hidden=true;P6.hidden=true;
@@ -358,9 +360,9 @@ function openProfile923(){
  const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
  const title=el('h2','Profilo agente'),name=el('h3',safe916(p.agent_name),'profileName973'),summary=el('p',teams[p.faction]+' · LV '+p.level+' · '+p.xp+' XP','profileSummary973');
  const account=el('button','Gestisci account');account.onclick=()=>show92('online90');
- const arsenal=el('button','◈ Arsenale agente','arsenalShortcut972');arsenal.type='button';arsenal.onclick=()=>window.openArsenal971();
+
  const status=el('p','Sincronizzazione medaglie…','rankStatus915'),body=el('div','','badges923');
- const arsenalSlot=el('div','','arsenalSlot974');arsenalSlot.append(arsenal);const evolution=el('div','','card profileEvolution973');box.append(title,name,summary,arsenalSlot,evolution,account,status,body);show92('detail92');renderEvolution953(evolution,p);
+ const evolution=el('div','','card profileEvolution973');box.append(title,name,summary,evolution,account,status,body);show92('detail92');renderEvolution953(evolution,p);
  const valid=()=>epoch===badgeEpoch923&&window.onlineMode91&&panel92.open&&!box.hidden&&body.isConnected;
  const labels={walk:'Esplorazione',capture:'Conquista',victory:'Combattimento',defense:'Difesa',resource:'Risorse',level:'Esperienza',days:'Fedeltà',founder:'Leadership',clan:'Collaborazione'};
  const symbols={walk:'↟',capture:'⚑',victory:'⚔',defense:'⛨',resource:'◆',level:'★',days:'⌛',founder:'♛',clan:'✦'};
