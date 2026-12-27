@@ -137,7 +137,7 @@ public class Game extends Activity implements SensorEventListener {
     if(u.equals(SITE+"/")||u.startsWith(SITE+"/#world"))try{return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(Exception e){}
     if(u.startsWith(SITE+"/assets/")){
      String p=r.getUrl().getPath();
-     if(p!=null&&p.matches("/assets/audio974/(intro|map|core|clan|battle)[.]mp3")){
+     if(p!=null&&p.matches("/assets/audio974/(intro|map|core|clan|battle|wandering|space-atmosphere)[.]mp3")){
       try{
        byte[] bytes;
        try(java.io.InputStream in=getAssets().open(p.substring(1));java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){
@@ -160,7 +160,7 @@ public class Game extends Activity implements SensorEventListener {
        return new WebResourceResponse("audio/mpeg",null,partial?206:200,partial?"Partial Content":"OK",headers,new java.io.ByteArrayInputStream(bytes,start,end-start+1));
       }catch(Exception e){return new WebResourceResponse("text/plain","UTF-8",404,"Not Found",java.util.Collections.emptyMap(),new java.io.ByteArrayInputStream(new byte[0]));}
      }
-     if(p!=null&&p.matches("/assets/[A-Za-z0-9_-]+[.](js|png)")){
+     if(p!=null&&p.matches("/assets/[A-Za-z0-9_-]+[.](js|png|mp3)")){
       try{return new WebResourceResponse(p.endsWith(".js")?"application/javascript":"image/png",p.endsWith(".js")?"UTF-8":null,getAssets().open(p.substring(1)));}catch(Exception e){}
      }
     }
