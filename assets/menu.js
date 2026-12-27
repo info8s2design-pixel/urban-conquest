@@ -52,21 +52,27 @@ function onlinePanel92(i){
  teams[p.faction]+' · '+towers.length+' torri alleate nella zona sincronizzata. I clan condivisi non sono ancora disponibili online.';
  const art=document.createElement('div');art.className='scene96 '+(i===2?'core96':'clan96');box.replaceChildren(title,art,desc);show92('detail92');
 }
+function restoreGPSCard1015(){
+ const card=$('gpsStartup9461'),host=$('world');
+ if(card.parentElement!==host)host.insertBefore(card,$('arena96'));
+ $('gpsStartupSkip9461').onclick=()=>cancelGPSStartup9461();
+ $('gpsStartupSkip9461').textContent='Esplora la mappa senza GPS';
+}
 function enterOnline92(){
  if(!panel92.open||$('online90').hidden||!window.ucOnline91.profile())return;
- panel92.close();
+ restoreGPSCard1015();showGPSStartup9461();panel92.close();
  if(window.onlineMode91)return;
  settingsGPS92();launcher92.hidden=true;window.startGPS979=true;window.openOnline91();
 }
 let startupEpoch979=0;
-$('startupCancel979').onclick=()=>{++startupEpoch979;window.ucOnline91.cancel();panel92.classList.remove('loading93');$('startupSync979').hidden=true;if(panel92.open)panel92.close();launcher92.hidden=false};
+$('startupCancel979').onclick=()=>{++startupEpoch979;window.ucOnline91.cancel();panel92.classList.remove('loading93');$('startupSync979').hidden=true;restoreGPSCard1015();hideGPSStartup9461();if(panel92.open)panel92.close();launcher92.hidden=false};
 $('net92').onclick=async()=>{
  if(!window.ucOnline91.saved()){show92('online90');window.ucOnline91.resume();return}
  const epoch=++startupEpoch979;
  try{const cached=localStorage.getItem('uc.onlineFaction979');if(cached!==null&&/^[0-3]$/.test(cached))theme95(Number(cached))}catch{}
- panel92.classList.add('loading93');$('startupSync979').hidden=false;show92('online90');
+ const card=$('gpsStartup9461');panel92.prepend(card);showGPSStartup9461();$('gpsStartupStatus9461').textContent='Sincronizzazione del profilo online…';$('gpsStartupSkip9461').textContent='Torna alla scelta modalità';$('gpsStartupSkip9461').onclick=()=> $('startupCancel979').click();panel92.classList.add('loading93');show92('online90');
  try{await window.ucOnline91.resume()}
- finally{if(epoch===startupEpoch979){panel92.classList.remove('loading93');$('startupSync979').hidden=true;if(!window.onlineMode91){launcher92.hidden=false;}}}
+ finally{if(epoch===startupEpoch979){panel92.classList.remove('loading93');$('startupSync979').hidden=true;if(!window.onlineMode91){restoreGPSCard1015();hideGPSStartup9461();launcher92.hidden=false;}}}
 };
 $('account92').onclick=()=>show92('online90');
 $('solo92').onclick=()=>{launcher92.hidden=true;window.startGPS979=true;offline92()};
@@ -108,6 +114,7 @@ $('offline93').onclick=()=>switch93(false);
 panel92.addEventListener('close',()=>{
  if(panel92.open)return;
  ++startupEpoch979;panel92.classList.remove('loading93');$('startupSync979').hidden=true;
+ if($('gpsStartup9461').parentElement===panel92){restoreGPSCard1015();hideGPSStartup9461();}
  $('onlinePassword90').value='';window.ucOnline91.cancel();
  if(page81===-1&&$('join81').hidden)launcher92.hidden=false;
  else if(window.onlineMode91&&live7&&(page81>1||(page81===1&&$('radar8').hidden)))active81(0);
