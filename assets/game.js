@@ -84,7 +84,7 @@ function enter7(){
  try{
  atlas7=new maplibregl.Map({container:'atlas',style:style7(),center:[0,20],zoom:2,minZoom:2,maxZoom:20,pitch:0,bearing:0,attributionControl:false,renderWorldCopies:true,fadeDuration:0})
  atlas7.on('load',setup7);atlas7.on('idle',check7);atlas7.on('move',locate7)
- atlas7.on('dragstart',()=>{clearTimeout(timer82);track7=false})
+ atlas7.on('dragstart',pause82);atlas7.on('zoomstart',e=>{if(e.originalEvent)pause82()})
  atlas7.on('dragend',pause82)
  atlas7.on('moveend',()=>{clearTimeout(window.geoSync925);if(window.onlineMode91)window.geoSync925=setTimeout(refreshOnline91,900)})
  atlas7.on('click',e=>{if(fight7)return;if(atlas7.getLayer('supplyIcon956')&&atlas7.queryRenderedFeatures(e.point,{layers:['supplyIcon956']}).length)return;
@@ -142,14 +142,10 @@ function target7(t){
  read7()
 }
 let timer82
-function pause82(){
- clearTimeout(timer82);track7=false
- timer82=setTimeout(()=>{
-  track7=true
-  if(live7&&fix7)atlas7.easeTo({center:fix7.xy,duration:550})
- },3500)
-}
-function center7(){clearTimeout(timer82);track7=true;manual83=false;if(!fix7){info7('Attiva il GPS per centrare la mappa sulla tua posizione.');return}track7=true;atlas7.easeTo({center:fix7.xy,zoom:17.3});if(!fight7)nearby83()}
+function syncFollow986(){const b=W7('follow83');if(b){b.dataset.follow=track7&&watch7!==null?'yes':'no';b.title=track7?'Segui GPS':'Torna alla posizione GPS'}const g=W7('explore986');if(g){g.dataset.active=String(!track7);g.setAttribute('aria-pressed',String(!track7))}}
+function pause82(){clearTimeout(timer82);track7=false;syncFollow986()}
+function explore986(){if(!atlas7||fight7)return;pause82();atlas7.stop();atlas7.easeTo({zoom:Math.min(atlas7.getZoom(),3),pitch:0,bearing:0});info7('Esplorazione globale · GPS reale invariato')}
+function center7(){clearTimeout(timer82);if(!fix7){info7('Attiva il GPS per centrare la mappa sulla tua posizione.');return}track7=true;manual83=false;syncFollow986();atlas7.easeTo({center:fix7.xy,zoom:17.3});if(!fight7)nearby83()}
 function fresh7(){return !!fix7&&Number.isFinite(fix7.t)&&Date.now()-fix7.t>=-5000&&Date.now()-fix7.t<20000&&fix7.acc>0&&fix7.acc<=25&&(fix7.speed==null||(fix7.speed>=0&&fix7.speed<2.8))}
 function allowed7(){return fresh7()&&goal7&&!goal7.inspect&&(dist7(fix7.xy,goal7.xy)<=40||goal7.sector===key8(fix7.xy))}
 function theme95(selected=faction){
@@ -173,7 +169,7 @@ function read7(){
  if(!goal7?.sector)W7('sectorCode97').textContent='';
  header95()
  sectorDetail94()
- W7('follow83').dataset.follow=track7&&watch7!==null?'yes':'no';
+ syncFollow986();
  W7('mode7').style.color=fix7?(fix7.acc<=15?'#49fa94':fix7.acc<=25?'#a3e635':fix7.acc<=50?'#facc15':'#ff614f'):'';
  W7('mode7').textContent=fix7?'±'+Math.ceil(fix7.acc)+' m':watch7!==null?'Ricerca…':'';
  W7('gps7').dataset.quality=fix7?(fresh7()?'good':'weak'):'none';W7('gps7').title=gpsBlock94()||'GPS pronto per giocare'
