@@ -1,0 +1,119 @@
+name: Landmark World supplement
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/landmarks984-world-supplement.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {country: KR, extract: asia/south-korea}
+          - {country: IN, extract: asia/india}
+          - {country: EG, extract: africa/egypt}
+          - {country: AR, extract: south-america/argentina}
+          - {country: CA, extract: north-america/canada/ontario}
+          - {country: CA, extract: north-america/canada/quebec}
+          - {country: CA, extract: north-america/canada/british-columbia}
+          - {country: US, extract: north-america/us/pennsylvania}
+          - {country: US, extract: north-america/us/illinois}
+          - {country: US, extract: north-america/us/ohio}
+          - {country: US, extract: north-america/us/massachusetts}
+          - {country: US, extract: north-america/us/washington}
+          - {country: US, extract: north-america/us/virginia}
+          - {country: TR, extract: asia/turkey}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y osmium-tool
+      - name: Acquire and normalize
+        env:
+          EXTRACT: ${{ matrix.extract }}
+          COUNTRY: ${{ matrix.country }}
+        run: |
+          mkdir -p work output
+          curl --fail --location --retry 5 --retry-all-errors --retry-max-time 2400 --connect-timeout 30 --max-time 1800 "https://download.geofabrik.de/${EXTRACT}-latest.osm.pbf" -o work/country.pbf
+          osmium tags-filter work/country.pbf n/historic=monument,castle,city_gate,tower n/tourism=museum n/man_made=obelisk n/artwork_type=statue -o work/filtered.pbf
+          osmium export work/filtered.pbf --add-unique-id=type_id -f geojson -o work/points.geojson
+          name="${EXTRACT//\//-}"
+          python3 scripts/collect_landmarks_984.py --country "$COUNTRY" --osm work/points.geojson --output "output/$name.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: supplement-candidates-${{ strategy.job-index }}
+          path: output/
+          retention-days: 7
+  combine:
+    needs: collect
+    if: always() && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: world-candidates-*
+          run-id: 52085057309
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: input
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: supplement-candidates-*
+          merge-multiple: true
+          path: input
+      - run: |
+          mkdir output
+          python3 tests/landmarks984.py
+          python3 - <<'PY'
+          import json,pathlib,sys,re
+          from collections import Counter,defaultdict
+          sys.path.insert(0,'scripts')
+          from import_landmarks_984 import normalize,select_balanced,literal
+          pools=defaultdict(list)
+          files=sorted(pathlib.Path('input').glob('*.json'))
+          assert len(files)>=19
+          rejected=0
+          for p in files:
+              for r in json.loads(p.read_text()):
+                  # Multi-country extract: country attribution is not safe without boundaries.
+                  if r.get('country_code')=='MY':
+                      rejected+=1; continue
+                  if re.search(r'closed to the public|private property|ruin|cave|grotto|grotte|propiedad privada|acesso privado',r.get('name',''),re.I):
+                      rejected+=1; continue
+                  try:
+                      n=normalize(r)
+                      pools[n['country_code']].append(n)
+                  except (ValueError,TypeError,KeyError,OverflowError): rejected+=1
+          pools={k:select_balanced(v,min(len(v),12000)) for k,v in pools.items()}
+          seen={k:set() for k in ('id','sector','wikidata_id','osm_id')}
+          rows=[]
+          for i in range(12000):
+              for k in sorted(pools):
+                  if i>=len(pools[k]) or len(rows)>=40000: continue
+                  r=pools[k][i]
+                  if any(r[k] is not None and r[k] in seen[k] for k in seen): continue
+                  for key in seen:
+                      if r[key] is not None: seen[key].add(r[key])
+                  r['icon']=r['category']
+                  rows.append(r)
+          for i in range(0,len(rows),250):
+              batch=rows[i:i+250]; cols=list(batch[0])
+              pathlib.Path(f'output/batch-{i//250:03}.sql').write_text('INSERT INTO public.landmarks_980 ('+','.join(cols)+') VALUES\n'+',\n'.join('('+','.join(literal(r[k]) for k in cols)+')' for r in batch)+'\nON CONFLICT DO NOTHING;\n')
+          report=dict(selected=len(rows),target=40000,rejected=rejected,active=False,countries=dict(Counter(r['country_code'] for r in rows)),rarities_provisional=True)
+          pathlib.Path('output/summary.json').write_text(json.dumps(report))
+          print(json.dumps(report))
+          PY
+          printf '%s\n' 'OpenStreetMap contributors (ODbL 1.0): https://www.openstreetmap.org/copyright' 'Adapted database ODbL 1.0. Inactive preview. Rarity and access require additional verification.' > output/SOURCE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: world-landmark-expanded
+          path: output/
+          retention-days: 7
