@@ -502,7 +502,7 @@ function win8(){
  if(first){d.w++;d.ti+=gain();save()}
  store8();try{localStorage.setItem('uc.win7',JSON.stringify(won7))}catch{}
  signature8='';gridState8='';grid8();rebuild8()
- wave97(p.xy);reward96(first?'+100 XP · +'+gain()+' Ti':'Torre LV 1');end7('Settore conquistato · Torre LV 1'+(first?' · +100 XP · +'+gain()+' Ti':''))
+ window.ucSound936?.conquest?.();wave97(p.xy);reward96(first?'+100 XP · +'+gain()+' Ti':'Torre LV 1');end7('Settore conquistato · Torre LV 1'+(first?' · +100 XP · +'+gain()+' Ti':''))
 }
 function strong8(){
  let c=state8.cells[goal7.sector],cost=towerPrice935(c.level)
@@ -750,7 +750,7 @@ async function fireOnline913(){
  f.defense970=r.defense970??f.defense970;f.h=r.hits;f.n=r.shots;updateCombat924();impactCombat924(r.hit,r.status==='won');const point=W7('arena96').querySelector('i');point.style.background=r.hit?'#8fffff':'#ff793d';
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)point.animate?.([{opacity:1,transform:'scale(.4)'},{opacity:0,transform:'scale(2.6)'}],{duration:340});
  W7('hit7').textContent='FUOCO · '+f.n;
- if(r.status==='won'){end7('Territorio conquistato');wave97(fix7?.xy);reward96(r.reward>0?'+100 XP · +'+r.reward+' Ti':'Territorio conquistato');await refreshOnline91()}
+ if(r.status==='won'){window.ucSound936?.conquest?.();end7('Territorio conquistato');wave97(fix7?.xy);reward96(r.reward>0?'+100 XP · +'+r.reward+' Ti':'Territorio conquistato');await refreshOnline91()}
  else if(r.status==='lost')end7('Tentativi finiti. Riprova.');
  }catch(e){if(fight7===f)end7(e.message);await refreshOnline91()}
  finally{onlineBusy91=false;W7('hit7').disabled=false;if(window.onlineMode91)read7()}
@@ -758,7 +758,7 @@ async function fireOnline913(){
 window.captureOnline91=async function(){
  if(!window.onlineMode91||!window.ucOnline91.profile()||onlineBusy91||!onlineReady91||!fresh7()||!goal7||goal7.sector!==key8(fix7.xy)||state8.cells[goal7.sector])return;
  const epoch=onlineEpoch91,fix={...fix7,xy:[...fix7.xy]};onlineBusy91=true;read7();
- try{const result=await window.ucOnline91.capture(fix);if(epoch===onlineEpoch91){const reward=result.reward??80;wave97(fix.xy);reward96('+100 XP · +'+reward+' Ti');info7('Conquista online registrata · +'+reward+' Ti · +100 XP');onlineReady91=false;await refreshOnline91()}}
+ try{const result=await window.ucOnline91.capture(fix);if(epoch===onlineEpoch91){const reward=result.reward??80;window.ucSound936?.conquest?.();wave97(fix.xy);reward96('+100 XP · +'+reward+' Ti');info7('Conquista online registrata · +'+reward+' Ti · +100 XP');onlineReady91=false;await refreshOnline91()}}
  catch(e){if(epoch===onlineEpoch91){info7('Conquista non riuscita: '+e.message);await refreshOnline91()}}
  finally{onlineBusy91=false;if(epoch===onlineEpoch91)read7();if(!window.ucOnline91.saved()&&window.onlineMode91){main92();$('net92').click()}}
 };
