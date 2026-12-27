@@ -1,7 +1,7 @@
 name: Defense checks
 on:
   push:
-    branches: [tower-defense-09117, tactical-proximity-09118, gps-proximity-09119, defense-management-09121, tower-defense-control-09122, quality-polish-09124, game-balance-09125]
+    branches: [tower-defense-09117, tactical-proximity-09118, gps-proximity-09119, defense-management-09121, tower-defense-control-09122, quality-polish-09124, game-balance-09125, performance-09126]
 permissions:
   contents: read
 jobs:
@@ -20,7 +20,7 @@ jobs:
         run: |
           python3 scripts/check_web_925.py
           node tests/tactical116.cjs
-          for f in assets/{account,menu,arsenal971,game,tactical116,defense117}.js sw.js; do if test -f "$f"; then node --check "$f"; fi; done
+          for f in assets/{account,menu,arsenal971,game,tactical116,defense117,energy970,performance946}.js sw.js; do if test -f "$f"; then node --check "$f"; fi; done
           test "$(find assets/tactical-shop-116-assets -name '*.webp'|wc -l)" = 36
           javac --release 8 -classpath "$ANDROID_HOME/platforms/android-35/android.jar" -d build/classes android/src/Game.java
       - name: Shop in Chrome
