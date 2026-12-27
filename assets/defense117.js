@@ -50,7 +50,7 @@ window.ucDefense117=(()=>{
   select.onchange=()=>{preview.hidden=!select.value;if(select.value)preview.replaceChildren(image(select.value))};
   host.append(select,preview);return select
  }
- function mount(shell,balance){
+ function mount(shell){
   const root=el('div','','def117');root.hidden=true;shell.append(root);
   let k=goal7?.sector&&state8.cells[goal7.sector]?.owner===faction?goal7.sector:null,prev=null,busy=false,tab='',state;
   const online=!!window.onlineMode91,who=online&&ucOnline91.profile()?.id;
@@ -59,7 +59,7 @@ window.ucDefense117=(()=>{
    if(busy||!valid())return;busy=true;root.inert=true;
    try{
     const r=await call({a,k,u,item,expected,prev});if(!valid())return;
-    state=r;prev=null;balance.textContent='◆ '+r.titanium+' Ti';draw()
+    state=r;prev=null;shell.querySelector(".meta116 strong").textContent='◆ '+r.titanium+' Ti';draw()
    }catch(e){if(valid()){root.replaceChildren(el('p',msg(e.message)),button(tr('Aggiorna','Refresh'),()=>{k=null;run()}))}}
    finally{root.inert=false;busy=false}
   }
