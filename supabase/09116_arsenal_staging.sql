@@ -1,6 +1,8 @@
 -- Arsenal Intelligence 0.9.116: staged economy foundation, NOT deployed.
 -- Existing arsenal_971 remains unchanged for older clients.
 BEGIN;
+ALTER TABLE public.agent_arsenal_971 DROP CONSTRAINT IF EXISTS agent_arsenal_971_owned_check;
+ALTER TABLE public.agent_arsenal_971 ADD CONSTRAINT agent_arsenal_971_owned_check CHECK (owned <@ ARRAY['pulse','plasma','railgun','precision','shield','emp','ion','arc','quantum','photon','gravity','fusion','nova','singularity']::text[]);
 ALTER TABLE public.agent_arsenal_971 ADD COLUMN IF NOT EXISTS upgrades_116 jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE public.agent_arsenal_971 ADD COLUMN IF NOT EXISTS devices_116 jsonb NOT NULL DEFAULT '{}'::jsonb;
 CREATE OR REPLACE FUNCTION public.arsenal_116(p_action text DEFAULT 'read', p_item text DEFAULT 'pulse')
