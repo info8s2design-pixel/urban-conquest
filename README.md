@@ -1,6 +1,6 @@
 # Urban Conquest
 
-GPS Territory Conquest Game · v0.9.86 Global Exploration
+GPS Territory Conquest Game · v0.9.87 International Edition
 
 [Gioca sul Web](https://info8s2design-pixel.github.io/urban-conquest/) · [APK Android firmato](https://github.com/info8s2design-pixel/urban-conquest/releases)
 
@@ -23,3 +23,7 @@ Android: installa l'APK ufficiale sopra la versione precedente senza disinstalla
 ## v0.9.86 – Global Exploration
 
 Sposta la mappa liberamente: il GPS non ricentra più dopo un timeout. Il globo apre la vista mondiale, il mirino torna alla posizione GPS; la lente cerca città, Paesi e monumenti del catalogo e filtra per rarità. I cluster a basso zoom usano uno snapshot di 49.944 Landmark attivi (27 dicembre 2026); i dati locali online vengono caricati per area. Le torri online sono consultabili a partire da zoom 10. La ricerca offline dei singoli luoghi è limitata alle anteprime locali. Le azioni di gioco mantengono le normali verifiche GPS.
+
+## v0.9.87 – International Edition
+
+Nuova introduzione cinematografica a nove capitoli, con immagini WebP locali e quattro fazioni. Lingua Italiano/English selezionabile nell’introduzione e nelle impostazioni, salvata sul dispositivo. Introduzione, tutorial, menu principali e numerosi testi dinamici localizzati; alcune stringhe server o avanzate possono ancora essere in italiano. Esplorazione globale anche nel Centro operativo del Radar.
