@@ -19,12 +19,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     for(const img of imgs){await img.decode();if(!img.src.endsWith('-'+teams[i].toLowerCase()+'.webp'))throw Error('team')}
    }
    const card=()=>document.querySelector('[data-defense=energy_barrier]');
-   fix7={xy,acc:35,t:Date.now(),speed:0};await press(card().querySelector('button:last-child'),'buy');if(!d.units117?.length)throw Error('purchase not recorded');
+   fix7={xy,acc:35,t:Date.now(),speed:0};await press(card().querySelector('button:last-child'),'buy');if(!/Difesa acquistata|Defense purchased/.test(document.querySelector('.defFeedback124').textContent))throw Error('missing purchase feedback');if(!d.units117?.length)throw Error('purchase not recorded');
    await press(document.querySelector('[data-tab=inventory]'));await press([...card().querySelectorAll('button')].find(b=>/Potenzia|Upgrade/.test(b.textContent)),'upgrade');
    if(document.querySelector('.shop116 .def117 [data-slot]'))throw Error('tower exposed in shop');go81(0);ucDefense117.sync();await press($('defTower117'));await press(document.querySelector('[data-slot="1"]'));await press(document.querySelector('.defPicker121 button'),'install');
    if(d.units117[0].sector!==sector||d.units117[0].lv!==2)throw Error('install');
    fix7=null;await press([...document.querySelectorAll('#defDialog122 .def117 button')].find(b=>/Aggiorna posizione|Refresh position/.test(b.textContent)));if([...document.querySelectorAll('.def117 button')].some(b=>/Rimuovi|Remove/.test(b.textContent)))throw Error('remote remove exposed');fix7={xy,acc:5,t:Date.now(),speed:0};await press([...document.querySelectorAll('.def117 button')].find(b=>/Aggiorna posizione|Refresh position/.test(b.textContent)));await press(document.querySelector('[data-slot="1"]'));await press([...document.querySelectorAll('.def117 button')].find(b=>/Rimuovi|Remove/.test(b.textContent)));
-   $('defDialog122').close();await new Promise(r=>setTimeout(r,100));go81(5);await press(document.querySelector('[data-tab=inventory]'));
+   if(!routeBack81()||$('defDialog122')?.open)throw Error('back did not close defense dialog');await new Promise(r=>setTimeout(r,100));go81(5);await press(document.querySelector('[data-tab=inventory]'));
    const count=document.querySelectorAll('.def117 [data-defense]').length;
    if(document.querySelector('.def117 progress')||document.querySelectorAll('.def117 .shopMeter116 i').length!==5)throw Error('weapon meter mismatch');
    fix7=null;ucDefense117.sync();if(!$('defTower117').hidden)throw Error('remote tower exposed');ucDefense117.open(sector);if($('defDialog122')?.open)throw Error('remote dialog opened');
