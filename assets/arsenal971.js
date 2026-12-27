@@ -11,7 +11,7 @@ window.openArsenal971=()=>{
  const make=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
  const title=make('h2','Arsenale agente'),back=make('button','‹ Profilo agente','arsenalBack973'),status=make('p','Sincronizzazione…','arsenalBalance973'),grid=make('div','','arsenalGrid973'),note=make('small','Un equipaggiamento attivo per battaglia · Bonus verificati dal server','arsenalNote973');
  back.type='button';back.onclick=()=>{++epoch;if(window.onlineMode91)openProfile923();else panel92.close()};status.setAttribute('role','status');
- box.replaceChildren(title,back,status,grid,note);show92('detail92');
+ const demo=make('button','Simulazione AR · Fotocamera','arsenalBack973');demo.type='button';demo.onclick=()=>window.openCameraDemo1011();box.replaceChildren(title,back,demo,status,grid,note);show92('detail92');
  let busy=false;
  const valid=()=>own===epoch&&grid.isConnected&&panel92.open&&!box.hidden;
  async function load(action='read',item='pulse'){
