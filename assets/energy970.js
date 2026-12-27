@@ -69,11 +69,22 @@ function flow970(lines,q,t){
 }
 
 // Animate at screen resolution without invalidating the cartographic tiles.
-let flowCanvas970;
+let flowCanvas970,flowMap997=null,flowResume997=0,flowPaused997=false,flowPhase997=0,flowLast997=0;
+function hideFlow997(){if(flowCanvas970)flowCanvas970.hidden=true;flowPaused997=true;flowLast997=0}
+function bindFlow997(){
+ if(!atlas7||flowMap997===atlas7)return;
+ flowMap997=atlas7;
+ atlas7.on('movestart',hideFlow997);
+ atlas7.on('move',hideFlow997);
+ atlas7.on('moveend',()=>{flowResume997=performance.now()+180;hideFlow997()});
+}
 function drawFlow970(){
+ bindFlow997();
+ if(atlas7&&(atlas7.isMoving()||performance.now()<flowResume997)){hideFlow997();return}
+
  const q=window.ucPerf946?.effective()||'medium';
  const on=ready7&&atlas7&&live7&&!document.hidden&&!fight7&&!window.ucPerf946?.reduced()&&q!=='low'&&atlas7.getZoom()>=16.5&&mapLinks950.length>0;
- if(!on){if(flowCanvas970)flowCanvas970.hidden=true;return}
+ if(!on){hideFlow997();return}
  const host=atlas7.getCanvasContainer(),map=atlas7.getCanvas();
  if(!flowCanvas970||flowCanvas970.parentNode!==host){
   flowCanvas970=document.createElement('canvas');
@@ -84,7 +95,8 @@ function drawFlow970(){
  if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;
  const ctx=c.getContext('2d');if(!ctx)return;
  c.hidden=false;ctx.clearRect(0,0,w,h);
- const dots=flow970(mapLinks950,q,(performance.now()%3000)/3000);
+ const now=performance.now();if(!flowPaused997&&flowLast997)flowPhase997=(flowPhase997+Math.min(now-flowLast997,100)/3000)%1;flowPaused997=false;flowLast997=now;
+ const dots=flow970(mapLinks950,q,flowPhase997);
  for(const d of dots){
   const {x,y}=atlas7.project(d.geometry.coordinates),{t,r,opacity}=d.properties;
   if(x<0||x>w||y<0||y>h)continue;
