@@ -39,9 +39,9 @@ window.ucDefense117=(()=>{
   const summary={};for(const [id,x] of Object.entries(state8.cells))if(x.owner===faction)summary[id]=[x.level,units.filter(v=>v.sector===id).length];
   return {units,titanium:d.ti,allow:mine,mine,level:t?.level,summary,alerts:[]}
  }
- const current=()=>{if(typeof fresh7!=='function'||!fresh7())return null;const k=key8(fix7.xy);return state8.cells[k]?.owner===faction?k:null};
+ const current=()=>{if(typeof fresh7!=='function'||!fresh7())return null;const k=key8(fix7.xy);return window.onlineMode91?k:(state8.cells[k]?.owner===faction?k:null)};
  const onsite=a=>['install','remove','open','close'].includes(a);
- const call=args=>{if(onsite(args.a)&&(!args.k||args.k!==current()))throw Error('proximity118');return window.onlineMode91?ucOnline91.defenses117(args,onsite(args.a)?fix913():null):local(args)};
+ const call=async args=>{if(onsite(args.a)&&(!args.k||args.k!==current()))throw Error('proximity118');return window.onlineMode91?ucOnline91.defenses117(args,onsite(args.a)?fix913():null):local(args)};
  const place=k=>state8.cells[k]?.name&&!String(state8.cells[k].name).includes(k)?state8.cells[k].name:tr('Torre territoriale','Territorial tower');
  const el=(tag,text='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
  const button=(label,fn,disabled=false)=>{const b=el('button',label);b.type='button';b.disabled=disabled;b.onclick=fn;return b};
@@ -58,19 +58,20 @@ window.ucDefense117=(()=>{
   let k=current(),prev=null,busy=false,tab='',state;
   const online=!!window.onlineMode91,who=online&&ucOnline91.profile()?.id;
   const valid=()=>root.isConnected&&online===!!window.onlineMode91&&(!online||who===ucOnline91.profile()?.id);
+  let lastGPS='';const gpsKey=()=>[faction,current(),gpsBlock94()].join('|');
   async function run(a='read',u=null,item=null,expected=null){
-   if(busy||!valid())return;busy=true;root.inert=true;if(a==='read')k=current();
+   if(busy||!valid())return;busy=true;root.inert=true;if(a==='read'){const next=current();if(next!==k)prev=null;k=next;lastGPS=gpsKey();}
    try{
-    const r=await call({a,k:onsite(a)||a==='read'?k:null,u,item,expected,prev});if(!valid())return;
-    if(a==='buy'||a==='upgrade'){k=current();state=k?await call({a:'read',k}):r;if(!valid())return;}else state=r;prev=null;shell.querySelector(".meta116 strong").textContent='◆ '+r.titanium+' Ti';draw()
-   }catch(e){if(valid()){root.replaceChildren(el('p',msg(e.message)),button(tr('Aggiorna','Refresh'),()=>{k=null;run()}))}}
+    let r;try{r=await call({a,k:onsite(a)||a==='read'?k:null,u,item,expected,prev})}catch(e){if(a!=='read'||e.message!=='tower117')throw e;r=await call({a:'read'});}if(!valid())return;
+    if(a==='buy'||a==='upgrade'){k=current();state=k?await call({a:'read',k}).catch(e=>{if(e.message==='tower117')return r;throw e}):r;if(!valid())return;}else state=r;prev=null;const balance=shell.querySelector('.meta116 strong');if(balance)balance.textContent='◆ '+r.titanium+' Ti';draw()
+   }catch(e){if(valid()){if(state){k=null;state={...state,allow:false,mine:false};draw();root.prepend(el('p',msg(e.message)))}else root.replaceChildren(el('p',msg(e.message)),button(tr('Aggiorna','Refresh'),()=>{k=null;run()}))}}
    finally{root.inert=false;busy=false}
   }
   function draw(){
    const {units,summary,alerts,allow,mine,level,titanium}=state;
    root.replaceChildren();
    root.append(el('strong',tr('Torre nel settore attuale','Tower in current sector')));
-   root.append(button(tr('Aggiorna posizione','Refresh position'),()=>run()));
+   root.append(button(tr('Aggiorna posizione','Refresh position'),()=>run()));const gps=el('small',gpsBlock94()||(tr('GPS valido','Valid GPS')+' · ±'+Math.ceil(fix7.acc)+' m'));gps.className='gpsStatus119';gps.style.color=fresh7()?'#49fa94':'#facc15';root.append(gps);
    if(!k||!allow)root.append(el('p',tr('Raggiungi una torre alleata autorizzata per gestire le difese.','Reach an authorized allied tower to manage defenses.')));
    else root.append(el('small',tr('Posizione GPS verificata','GPS position verified')));
    const here=units.filter(x=>k&&x.sector===k),slots=Math.min(5,level||0);
@@ -82,7 +83,7 @@ window.ucDefense117=(()=>{
      root.append(el('small',catalog[x.kind][0]+' '+roman[x.lv]+' · '+stats(x.kind,x.lv)));
      if(mine||x.own)root.append(button(tr('Rimuovi','Remove'),()=>run('remove',x.id)),button(prev===x.id?tr('Annulla','Cancel'):tr('Sostituisci','Replace'),()=>{prev=prev===x.id?null:x.id;draw()}))
     }
-   }else if(k)root.append(el('small',tr('Il proprietario deve autorizzare il clan.','The owner must allow clan support.')));
+   }else if(k&&level)root.append(el('small',tr('Il proprietario deve autorizzare il clan.','The owner must allow clan support.')));
    if(prev)root.append(el('strong',tr('Scegli una copia libera','Select a spare unit')));
    root.append(el('small',tr('Una copia per tipo e torre. Rimuovi per potenziare. Scudo e ripristino fino a 2 impulsi. Penalità mira massima 20%.','One copy per type per tower. Remove to upgrade. Shield and recovery capped at 2 shots. Aim penalty capped at 20%.')));
    for(const [,type,key] of alerts.slice(0,4))root.append(el('small',msg(type)+' · '+place(key)));
@@ -105,7 +106,7 @@ window.ucDefense117=(()=>{
     card.append(button(buy,()=>{if(confirm(name+' · '+buy+'?'))run('buy',crypto.randomUUID(),id)},titanium<price));grid.append(card)
    }
   }
-  return id=>{if(tab===id)return;tab=id;root.hidden=!['inventory','defenses'].includes(id);if(!root.hidden&&!busy)run()}
+  const timer=setInterval(()=>{if(!valid()){clearInterval(timer);return}if(root.hidden||busy)return;const now=gpsKey();if(now!==lastGPS){run();return}const gps=root.querySelector('.gpsStatus119');if(gps)gps.textContent=gpsBlock94()||(tr('GPS valido','Valid GPS')+' · ±'+Math.ceil(fix7.acc)+' m')},2000);return id=>{if(tab===id)return;tab=id;root.hidden=!['inventory','defenses'].includes(id);if(!root.hidden&&!busy)run()}
  }
  function sync(){
   const b=$('defTower117'),k=goal7?.sector;

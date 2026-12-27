@@ -129,16 +129,19 @@ function sectorName94(p){
  return o<0?'Settore neutrale':o===faction?'Settore alleato':'Settore nemico'
 }
 function gpsBlock94(){
- if(!fix7)return watch7===null?'Attiva il GPS':'Ricerca del segnale GPS…'
- if(fix7.speed>=2.8)return 'Fermati per giocare'
- return fresh7()?'':'In attesa di un GPS preciso (≤25 m)'
+ const tr=(it,en)=>document.documentElement.lang==='en'?en:it;
+ if(!fix7)return watch7===null?tr('Attiva il GPS','Enable GPS'):tr('Ricerca del segnale GPS…','Acquiring GPS…');
+ if(fix7.speed>=2.8)return tr('Fermati per giocare','Stand still to play');
+ if(!Number.isFinite(fix7.t)||Date.now()-fix7.t>=30000||Date.now()-fix7.t< -5000)return tr('Posizione GPS scaduta · Aggiornamento…','GPS fix expired · Refreshing…');
+ if(!(fix7.acc>0&&fix7.acc<=40))return tr('GPS poco preciso','GPS accuracy too low')+' · ±'+Math.ceil(fix7.acc)+' m / 40 m';
+ return fresh7()?'':tr('GPS da verificare','GPS needs verification');
 }
 let lastDetail94=''
 function sectorDetail94(){
  if(!goal7?.sector||fight7)return
  const k=goal7.sector,o=owner8(k),c=state8.cells[k],online=window.onlineMode91
  const inside=fix7&&key8(fix7.xy)===k
- const status=!fresh7()?'Posizione da verificare':inside?'Sei nel settore':online?'Fuori dal settore':allowed7()?'Nel raggio di 40 m':'Fuori portata'
+ const status=!fresh7()?gpsBlock94():inside?'Sei nel settore':online?'Fuori dal settore':allowed7()?'Nel raggio di 40 m':'Fuori portata'
  const detail=online&&!onlineReady91?'Verifica del controllo in corso…':
   (o<0?'Nucleo libero':label8(o)+(c?' · Torre LV '+c.level:' · Nucleo'))+' · '+status
  const name=sectorName94(goal7)
@@ -158,7 +161,7 @@ function syncFollow986(){const b=W7('follow83');if(b){b.dataset.follow=track7&&w
 function pause82(){clearTimeout(timer82);track7=false;syncFollow986()}
 function explore986(){if(!atlas7||fight7)return;pause82();atlas7.stop();atlas7.easeTo({zoom:Math.min(atlas7.getZoom(),3),pitch:0,bearing:0});info7('Esplorazione globale · GPS reale invariato')}
 function center7(){clearTimeout(timer82);if(!fix7){info7('Attiva il GPS per centrare la mappa sulla tua posizione.');return}track7=true;manual83=false;syncFollow986();atlas7.easeTo({center:fix7.xy,zoom:17.3});if(!fight7)nearby83()}
-function fresh7(){return !!fix7&&Number.isFinite(fix7.t)&&Date.now()-fix7.t>=-5000&&Date.now()-fix7.t<20000&&fix7.acc>0&&fix7.acc<=25&&(fix7.speed==null||(fix7.speed>=0&&fix7.speed<2.8))}
+function fresh7(){return !!fix7&&Number.isFinite(fix7.t)&&Date.now()-fix7.t>=-5000&&Date.now()-fix7.t<30000&&fix7.acc>0&&fix7.acc<=40&&(fix7.speed==null||(fix7.speed>=0&&fix7.speed<2.8))}
 function allowed7(){return fresh7()&&goal7&&!goal7.inspect&&(dist7(fix7.xy,goal7.xy)<=40||goal7.sector===key8(fix7.xy))}
 function theme95(selected=faction){
  const root=document.documentElement.style,i=Number.isInteger(selected)&&selected>=0&&selected<colors.length?selected:0;
@@ -187,7 +190,7 @@ function read7(){
  W7('gps7').dataset.quality=fix7?(fresh7()?'good':'weak'):'none';W7('gps7').title=gpsBlock94()||'GPS pronto per giocare'
  W7('range7').textContent=goal7&&fix7?Math.round(dist7(fix7.xy,goal7.xy)).toLocaleString('it')+' m':''
  let b=W7('pick7');b.hidden=!goal7||goal7.inspect||!!fight7
- if(!b.hidden){b.disabled=!allowed7();b.textContent=!fresh7()?'Serve GPS recente e preciso (≤25 m)':!allowed7()?'Fuori raggio · 40 m':won7[goal7.key]?'Obiettivo conquistato':'Conquista';if(won7[goal7.key])b.disabled=true}
+ if(!b.hidden){b.disabled=!allowed7();b.textContent=!fresh7()?'Serve GPS recente e preciso (≤40 m)':!allowed7()?'Fuori raggio · 40 m':won7[goal7.key]?'Obiettivo conquistato':'Conquista';if(won7[goal7.key])b.disabled=true}
  read8()
 }
 
@@ -724,7 +727,7 @@ window.readOnline91=function(){
  earn.hidden=true;b.hidden=!!fight7||!k;if(fight7||!k)return;
  const allied=tower?.owner===faction,own=!!p&&tower?.ownerId===p.id,cost=towerPrice935(tower?.level||1),ok=!!p&&onlineReady91&&!onlineBusy91&&inSector913(k),remote=!!p&&onlineReady91&&!onlineBusy91&&allied&&own&&inSector913(k);
  b.disabled=remote?tower.level>=10||p.titanium<cost:!ok||allied;
- b.textContent=onlineBusy91?'Operazione in corso…':!p?'Accedi per giocare':!onlineReady91?'Sincronizzazione online…':(allied&&own?(!inSector913(k)?(document.documentElement.lang==='en'?'Approach the tower':'Raggiungi la torre'):tower.level>=10?'Difesa massima · LV 10':p.titanium<cost?'Servono '+cost+' Ti':'Rinforza · '+cost+' Ti'):allied?'Torre alleata':gpsBlock94()||(!inSector913(k)?'Entra nel settore':!tower?'Conquista settore':'Attacca · '+label8(tower.owner)));
+ b.textContent=onlineBusy91?'Operazione in corso…':!p?'Accedi per giocare':!onlineReady91?'Sincronizzazione online…':(allied&&own?(!inSector913(k)?(gpsBlock94()||(document.documentElement.lang==='en'?'Enter the tower sector':'Entra nel settore della torre')):tower.level>=10?'Difesa massima · LV 10':p.titanium<cost?'Servono '+cost+' Ti':'Rinforza · '+cost+' Ti'):allied?'Torre alleata':gpsBlock94()||(!inSector913(k)?'Entra nel settore':!tower?'Conquista settore':'Attacca · '+label8(tower.owner)));
  earn.textContent='Raccogli '+income970(k).amount+' Ti';earn.hidden=!allied||!claimsReady975()||!onlineReady91||!inSector913(k)||collected913.has(collectionKey913(k));earn.disabled=!ok;
 };
 function onlineAction913(){
@@ -918,7 +921,7 @@ function tacticalData948(p){
  const lv=Math.max(1,Math.min(10,Number(t?.level)||1)),allied=o===faction,own=allied&&(!online||t?.ownerId===profile?.id),levels=online?window.ucOnline91.progression()?.levels:d.l;
  const dist=fix7?Math.round(dist7(fix7.xy,p.xy))+' m':'GPS non attivo';
  const valid=!!fix7&&fresh7()&&(online?key8(fix7.xy)===k:dist7(fix7.xy,p.xy)<=40||key8(fix7.xy)===k);
- const status=valid?'In portata':!fresh7()?'GPS da verificare':online?'Entra nel settore':'Fuori portata';
+ const status=valid?'In portata':!fresh7()?gpsBlock94():online?'Entra nel settore':'Fuori portata';
  const metrics=[['Distanza',dist],['Posizione',status]];
  const base=levels?coreGain934(levels[0]):null;
  const fmt=n=>n===null?'Da sincronizzare':n+' Ti';
