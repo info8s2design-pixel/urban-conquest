@@ -64,7 +64,7 @@ window.ucDefense117=(()=>{
    try{
     let r;try{r=await call({a,k:onsite(a)||a==='read'?k:null,u,item,expected,prev})}catch(e){if(a!=='read'||e.message!=='tower117')throw e;r=await call({a:'read'});}if(!valid())return;
     if(a==='buy'||a==='upgrade'){k=current();state=k?await call({a:'read',k}).catch(e=>{if(e.message==='tower117')return r;throw e}):r;if(!valid())return;}else state=r;if(a!=='read'){prev=null;selected=null;choosing=false}const balance=shell.querySelector('.meta116 strong');if(balance)balance.textContent='◆ '+r.titanium+' Ti';draw()
-   }catch(e){if(valid()){if(state){k=null;state={...state,allow:false,mine:false};draw();root.prepend(el('p',msg(e.message)))}else root.replaceChildren(el('p',msg(e.message)),button(tr('Aggiorna','Refresh'),()=>{k=null;run()}))}}
+   }catch(e){if(valid()){if(state){k=null;state={...state,allow:false,mine:false};draw();root.prepend(el('p',msg(e.message)));lastGPS=''}else root.replaceChildren(el('p',msg(e.message)),button(tr('Aggiorna','Refresh'),()=>{k=null;run()}))}}
    finally{root.inert=false;busy=false}
   }
   let view='tower',choosing=false,selected=null;
@@ -111,7 +111,7 @@ window.ucDefense117=(()=>{
      const tip=el('aside','','defHeader121');tip.append(el('strong','TACTICAL ASSISTANT'),el('small',here.length===slots?tr('Tutti gli slot sono occupati.','All slots are occupied.'):tr('Hai '+(slots-here.length)+' slot liberi. Combina scudo, disturbo e ripristino.','You have '+(slots-here.length)+' free slots. Combine shielding, jamming and recovery.')));root.append(tip)
     }
     const overview=el('div','','defOverview121');overview.append(el('strong',tr('Le tue torri','Your towers')));
-    for(const [key,[lv,n]] of Object.entries(summary)){const row=el('div','','defTowerRow121'),count=Math.min(5,lv);row.append(el('strong',place(key)+' · LV '+lv),el('small',n+'/'+count+' · '+(n===0?tr('Senza difese','Undefended'):n>=count?tr('Completa','Full'):tr('Parziale','Partial'))));const t=state8.cells[key];if(t?.xy)row.append(button(tr('Mostra sulla mappa','Show on map'),()=>{go81(0);if(atlas7){pause82();atlas7.easeTo({center:t.xy,zoom:17.3})}}));overview.append(row)}if(!Object.keys(summary).length)overview.append(el('small',tr('Nessuna torre personale.','No personal towers.')));root.append(overview);
+    for(const [key,[lv,n]] of Object.entries(summary)){const row=el('div','','defTowerRow121'),count=Math.min(5,lv);row.append(el('strong',place(key)+' · LV '+lv),el('small',n+'/'+count+' · '+(n===0?tr('Senza difese','Undefended'):n>=count?tr('Completa','Full'):tr('Parziale','Partial'))));row.append(button(tr('Mostra sulla mappa','Show on map'),()=>networkFocus954(key)));overview.append(row)}if(!Object.keys(summary).length)overview.append(el('small',tr('Nessuna torre personale.','No personal towers.')));root.append(overview);
     for(const [,type,key] of alerts.slice(0,4))root.append(el('small',msg(type)+' · '+place(key)));
     return
    }
