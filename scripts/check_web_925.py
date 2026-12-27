@@ -19,10 +19,13 @@ doc=Document()
 doc.feed(html)
 for src in doc.scripts:
     assert Path(urlsplit(src).path).is_file(), 'Missing script '+src
+# The defense dialog is created and removed at runtime by defense117.js.
+dynamic_ids={'defDialog122'}
+assert "dialog.id='defDialog122'" in Path('assets/defense117.js').read_text()
 for f in ['assets/game.js','assets/menu.js','assets/account.js','assets/app.js']:
     src=Path(f).read_text()
     for id in re.findall(r"(?:\$|W7|document\.getElementById)\(['\"]([a-zA-Z0-9_-]+)['\"]\)",src):
-        assert id in doc.ids, f'{f}: missing DOM ID {id}'
+        assert id in doc.ids or id in dynamic_ids, f'{f}: missing DOM ID {id}'
 version=re.search(r'<title>Urban Conquest[^<]*?([0-9]+\.[0-9]+\.[0-9]+)</title>',html).group(1)
 assert 'urban-conquest-'+version in Path('sw.js').read_text()
 print('Web assets, DOM IDs and cache version validated:',version)
