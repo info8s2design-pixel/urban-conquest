@@ -1,0 +1,24 @@
+name: Tactical Shop checks
+on:
+  push:
+    branches: [arsenal-intelligence-09116]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Isolated PostgreSQL
+        run: |
+          sudo systemctl start postgresql
+          cat tests/fixture116.sql supabase/09116_arsenal_staging.sql tests/shop116.sql | sudo -u postgres psql -v ON_ERROR_STOP=1
+      - name: Web and Android preflight
+        run: |
+          python3 scripts/check_web_925.py
+          for f in assets/{account,menu,arsenal971,game,tactical116}.js sw.js; do if test -f "$f"; then node --check "$f"; fi; done
+          test "$(find assets/tactical-shop-116-assets -name '*.webp'|wc -l)" = 36
+          javac --release 8 -classpath "$ANDROID_HOME/platforms/android-35/android.jar" -d build/classes android/src/Game.java
