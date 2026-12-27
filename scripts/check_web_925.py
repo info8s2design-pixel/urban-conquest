@@ -1,5 +1,6 @@
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 import re
 class Document(HTMLParser):
     def __init__(self):
@@ -17,7 +18,7 @@ html=Path('index.html').read_text()
 doc=Document()
 doc.feed(html)
 for src in doc.scripts:
-    assert Path(src).is_file(), 'Missing script '+src
+    assert Path(urlsplit(src).path).is_file(), 'Missing script '+src
 for f in ['assets/game.js','assets/menu.js','assets/account.js','assets/app.js']:
     src=Path(f).read_text()
     for id in re.findall(r"(?:\$|W7|document\.getElementById)\(['\"]([a-zA-Z0-9_-]+)['\"]\)",src):
