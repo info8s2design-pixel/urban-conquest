@@ -21,6 +21,17 @@ const fs = require('node:fs');
   assert.ok(await page.evaluate(()=>calls[0].west<11.9&&calls[0].east>12.1));
   await page.evaluate(()=>ucLandmarks980.render());
   assert.equal(await page.evaluate(()=>calls.length),1);
+  await page.addScriptTag({content:fs.readFileSync('assets/landmark-overview986.js','utf8')});
+  const totals=await page.evaluate(()=>Object.values(ucLandmarkOverview986.groups).map(cells=>cells.reduce((n,r)=>n+r[4]+r[5]+r[6],0)));
+  assert.deepEqual(totals,[49944,49944,49944]);
+  await page.evaluate(()=>{testMap.getZoom=()=>3;testMap.getCenter=()=>({lat:20,lng:0});testMap.getBounds=()=>({getWest:()=>-180,getEast:()=>180,getSouth:()=>-85,getNorth:()=>85,contains:()=>true});ucLandmarks980.render()});
+  assert.equal(await page.locator('.landmarkMarker980').count(),0);
+  assert.equal(await page.locator('.landmarkCluster986').count(),55);
+  const sum=await page.locator('.landmarkCluster986').evaluateAll(nodes=>nodes.reduce((n,e)=>n+Number(e.textContent.replace(/[^0-9]/g,'')),0));
+  assert.equal(sum,49944);
+  await page.evaluate(()=>ucLandmarks980.setFilter('legendary'));
+  const rareSum=await page.locator('.landmarkCluster986').evaluateAll(nodes=>nodes.reduce((n,e)=>n+Number(e.textContent.replace(/[^0-9]/g,'')),0));
+  assert.equal(rareSum,116);
   console.log('PASS simulated viewport '+viewport.width+'x'+viewport.height);
   await page.close();
  }
