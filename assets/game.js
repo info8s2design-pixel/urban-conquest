@@ -257,6 +257,7 @@ function play7(){
  W7('arena96').hidden=false;W7('world').classList.add('fight96');W7('reward96').hidden=true;active81(1);fight7={defense970:bonus970(goal7.sector)?.defense||0,n:ammo()+needed-3,h:0,x:0,needed};W7('gpsgame').hidden=false;W7('scan7').style.display='none';W7('hit7').textContent='Fuoco · '+fight7.n;info7('Inquadra la torre e premi Fuoco.');read7();setupCombat924();startAim961();startPreferredCamera914()
 }
 function hit7(){
+ if(window.ucLandscape1014?.blocked('battle'))return;
  if(fight7?.online)return fireOnline913();
  if(!fight7||Date.now()<stamp7)return
  if(!allowed7())return end7('Sfida sospesa. Verifica distanza e precisione GPS.')
@@ -778,6 +779,7 @@ window.captureOnline91=async function(){
 let cameraStream914=null,cameraEpoch914=0,cameraPending914=false;
 function combatMode914(){try{return localStorage.getItem('uc.combat914')==='camera'?'camera':'classic'}catch{return 'classic'}}
 function stopCamera914(){
+ window.ucLandscape1014?.release('battle');
  stopTower924();
  cameraEpoch914++;cameraPending914=false;
  if(cameraStream914){cameraStream914.getTracks().forEach(t=>t.stop());cameraStream914=null}
@@ -787,7 +789,9 @@ function stopCamera914(){
 async function toggleCamera914(){
  if(!fight7||!live7)return;
  if(cameraStream914||cameraPending914){stopCamera914();return}
- if(!navigator.mediaDevices?.getUserMedia){flash8('Fotocamera non disponibile. Modalità classica attiva.');return}
+ if(window.ucLandscape1014?.waiting('battle')){window.ucLandscape1014.release('battle');return}
+ if(window.ucLandscape1014&&!window.ucLandscape1014.request('battle',()=>{if(fight7&&live7)toggleCamera914();else window.ucLandscape1014.release('battle')}))return;
+ if(!navigator.mediaDevices?.getUserMedia){window.ucLandscape1014?.release('battle');flash8('Fotocamera non disponibile. Modalità classica attiva.');return}
  const f=fight7,epoch=++cameraEpoch914;cameraPending914=true;W7('cameraToggle914').textContent='…';
  try{
   const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
