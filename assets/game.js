@@ -634,7 +634,7 @@ function go81(i){
  else{stats6();change6(0);visual96('view6',true);redraw6()}
 }
 function routeBack81(){
- if($('defDialog122')?.open){$('defDialog122').close();return true}
+ const defenseDialog=document.getElementById('defDialog122');if(defenseDialog?.open){defenseDialog.close();return true}
  if($('panel92').open){$('panel92').close();return true}
  if($('daily83').open){$('daily83').close();return true}
  if(!$('launch92').hidden)return false
