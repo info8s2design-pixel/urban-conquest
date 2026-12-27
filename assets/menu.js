@@ -185,11 +185,10 @@ function emblem916(node,global=false){
 }
 emblem916(document.querySelector('#clan81 .clan96'));
 function hub916(box,ranking){
- const tabs=document.createElement('div');tabs.className='rankTabs915 hub916';
- for(const [label,selected,action] of [['Clan',!ranking,openClan916],['Classifiche',ranking,openRankings915]]){
-  const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String(selected));b.onclick=action;tabs.append(b);
- }
- const art=document.createElement('div');box.replaceChildren(tabs,art);emblem916(art,ranking);
+ const heading=document.createElement('h2');heading.textContent=ranking?'Classifiche':'Clan';
+ const art=document.createElement('div');emblem916(art,ranking);
+ box.replaceChildren(heading,art);
+ if(ranking){const back=document.createElement('button');back.type='button';back.className='clanReturn992';back.textContent='Torna al clan';back.onclick=openClan916;box.append(back)}
 }
 function openClan916(){
  if(!window.onlineMode91||!window.ucOnline91.profile())return;
@@ -204,6 +203,7 @@ function openClan916(){
   body.replaceChildren();status.textContent='';
   const tabs=add(body,'div','','rankTabs915');
   for(const [label,v] of [['Crea clan',true],['Entra con tag',false]])button(tabs,label,()=>form(v)).setAttribute('aria-pressed',String(create===v));
+  tabs.classList.add('clanActions992');button(tabs,'Classifiche',openRankings915);
   const f=add(body,'form','','clanForm972');
   function input(label,example,max){
    const el=add(add(f,'label',label),'input');el.maxLength=max;el.placeholder=example;el.required=true;el.autocomplete='off';return el
@@ -221,7 +221,7 @@ function openClan916(){
  function render(c){
   body.replaceChildren();status.textContent='';
   if(!c.tag)return form(true);
-  add(body,'h2','['+c.tag+'] '+c.name);
+  const actions=add(body,'div','','rankTabs915 clanActions992');button(actions,'Il tuo clan',()=>render(c)).setAttribute('aria-pressed','true');button(actions,'Classifiche',openRankings915);add(body,'h2','['+c.tag+'] '+c.name).setAttribute('translate','no');
   const role=r=>({leader:'Leader',deputy:'Vice leader',member:'Membro'}[r]||'Membro');
   add(body,'p',role(c.role)+' · '+c.members.length+' agenti');
   const stats=add(body,'div','','clanStats918');
