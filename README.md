@@ -1,6 +1,6 @@
 # Urban Conquest
 
-GPS Territory Conquest Game · v0.9.85 Global Landmark Expansion
+GPS Territory Conquest Game · v0.9.86 Global Exploration
 
 [Gioca sul Web](https://info8s2design-pixel.github.io/urban-conquest/) · [APK Android firmato](https://github.com/info8s2design-pixel/urban-conquest/releases)
 
@@ -19,3 +19,7 @@ Android: installa l'APK ufficiale sopra la versione precedente senza disinstalla
 - Catalogo derivato da OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright) e Wikidata (CC0, https://www.wikidata.org/). Dati derivati: https://github.com/info8s2design-pixel/urban-conquest/tree/landmark-data-985-world.
 - Rarità e bonus di gioco; caricamento per area visibile. L'accessibilità fisica non è verificata individualmente: gioca solo in luoghi pubblici accessibili, senza entrare in aree private o pericolose.
 - Mantiene gli aggiornamenti audio e grafici della v0.9.84. Il catalogo mondiale richiede la connessione online.
+
+## v0.9.86 – Global Exploration
+
+Sposta la mappa liberamente: il GPS non ricentra più dopo un timeout. Il globo apre la vista mondiale, il mirino torna alla posizione GPS; la lente cerca città, Paesi e monumenti del catalogo e filtra per rarità. I cluster a basso zoom usano uno snapshot di 49.944 Landmark attivi (27 dicembre 2026); i dati locali online vengono caricati per area. Le torri online sono consultabili a partire da zoom 10. La ricerca offline dei singoli luoghi è limitata alle anteprime locali. Le azioni di gioco mantengono le normali verifiche GPS.
