@@ -14,10 +14,18 @@ BEGIN
  SELECT * INTO a FROM public.agent_arsenal_971 WHERE player_id=p.id FOR UPDATE;
  IF p_action IS NULL OR p_action NOT IN ('read','buy','equip','upgrade','buy_device','upgrade_device') THEN RAISE EXCEPTION 'invalid_action'; END IF;
  IF p_action IN ('buy','equip') THEN
-   IF p_item IS NULL OR p_item NOT IN ('pulse','plasma','railgun','precision','shield','emp') THEN RAISE EXCEPTION 'invalid_item'; END IF;
-   old_result:=public.arsenal_971(p_action,p_item);
+   IF p_item IS NULL OR p_item NOT IN ('pulse','plasma','railgun','precision','shield','emp','ion','arc','quantum','photon','gravity','fusion','nova','singularity') THEN RAISE EXCEPTION 'invalid_item'; END IF;
+   price:=CASE p_item WHEN 'pulse' THEN 0 WHEN 'plasma' THEN 500 WHEN 'railgun' THEN 1200 WHEN 'precision' THEN 350 WHEN 'shield' THEN 600 WHEN 'emp' THEN 800 WHEN 'ion' THEN 1400 WHEN 'arc' THEN 1700 WHEN 'quantum' THEN 2100 WHEN 'photon' THEN 2400 WHEN 'gravity' THEN 3000 WHEN 'fusion' THEN 3800 WHEN 'nova' THEN 4800 WHEN 'singularity' THEN 6500 END;
+   IF p_action='buy' AND NOT(p_item=ANY(a.owned)) THEN
+     IF p.titanium<price THEN RAISE EXCEPTION 'insufficient_titanium'; END IF;
+     UPDATE public.profiles SET titanium=titanium-price WHERE id=p.id;
+     UPDATE public.agent_arsenal_971 SET owned=array_append(owned,p_item) WHERE player_id=p.id;
+   ELSIF p_action='equip' THEN
+     IF NOT(p_item=ANY(a.owned)) THEN RAISE EXCEPTION 'not_owned'; END IF;
+     UPDATE public.agent_arsenal_971 SET equipped=p_item WHERE player_id=p.id;
+   END IF;
  ELSIF p_action='upgrade' THEN
-   IF p_item IS NULL OR p_item NOT IN ('pulse','plasma','railgun','precision','shield','emp') OR NOT (p_item=ANY(a.owned)) THEN RAISE EXCEPTION 'not_owned'; END IF;
+   IF p_item IS NULL OR p_item NOT IN ('pulse','plasma','railgun','precision','shield','emp','ion','arc','quantum','photon','gravity','fusion','nova','singularity') OR NOT (p_item=ANY(a.owned)) THEN RAISE EXCEPTION 'not_owned'; END IF;
    lv:=coalesce((a.upgrades_116->>p_item)::integer,1);
    IF lv>=5 THEN RAISE EXCEPTION 'max_level'; END IF;
    price:=(ARRAY[500,1000,1500,3000])[lv];
