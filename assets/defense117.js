@@ -121,7 +121,7 @@ window.ucDefense117=(()=>{
     grid.append(card)
    }
   }
-  const timer=setInterval(()=>{if(!root.isConnected||!valid()){clearInterval(timer);return}if(root.hidden||busy||!towerKey)return;if(!shell.open){clearInterval(timer);return}if(goal7?.sector!==towerKey||fight7){shell.close();return}const now=gpsKey();if(now!==lastGPS){run();return}const gps=root.querySelector('.gpsStatus119');if(gps)gps.textContent=gpsBlock94()||(tr('GPS valido','Valid GPS')+' · ±'+Math.ceil(fix7.acc)+' m')},2000);return id=>{if(tab===id)return;tab=id;root.hidden=towerKey?id!=='tower':!['inventory','defenses'].includes(id);view=towerKey?'tower':id==='inventory'?'inventory':'shop';if(!root.hidden){if(busy)pendingTab=true;else run()}}
+  const timer=setInterval(()=>{if(!root.isConnected||!valid()){clearInterval(timer);return}if(document.hidden||root.hidden||busy||!towerKey)return;if(!shell.open){clearInterval(timer);return}if(goal7?.sector!==towerKey||fight7){shell.close();return}const now=gpsKey();if(now!==lastGPS){run();return}const gps=root.querySelector('.gpsStatus119');if(gps)gps.textContent=gpsBlock94()||(tr('GPS valido','Valid GPS')+' · ±'+Math.ceil(fix7.acc)+' m')},2000);return id=>{if(tab===id)return;tab=id;root.hidden=towerKey?id!=='tower':!['inventory','defenses'].includes(id);view=towerKey?'tower':id==='inventory'?'inventory':'shop';if(!root.hidden){if(busy)pendingTab=true;else run()}}
  }
  function sync(){
   const b=$('defTower117'),k=goal7?.sector;

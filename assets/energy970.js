@@ -79,6 +79,7 @@ function bindFlow997(){
  atlas7.on('moveend',()=>{flowResume997=performance.now()+180;hideFlow997()});
 }
 function drawFlow970(){
+ if(document.hidden||!live7||fight7||!ready7){if(flowCanvas970&&!flowCanvas970.hidden)hideFlow997();return}
  bindFlow997();
  if(atlas7&&(atlas7.isMoving()||performance.now()<flowResume997)){hideFlow997();return}
 
