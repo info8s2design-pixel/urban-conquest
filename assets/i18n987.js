@@ -304,6 +304,7 @@ for(const [it,en] of [['Aggiorna rete','Refresh network'],['Aggiorna riforniment
 dictionary.set('Esci da schermo intero','Exit full screen');dictionary.set('Usa F11 per lo schermo intero del browser','Use F11 for browser full screen');dictionary.set('Usa F11 per lo schermo intero del browser.','Use F11 for browser full screen.');
 for(const [it,en] of [['Torna al clan','Back to clan'],['Tag · 2–5 lettere o numeri','Tag · 2–5 letters or numbers'],['Tag o codice invito','Tag or invitation code'],['Sarai il leader. Chi conosce il tag potrà entrare.','You will be the leader. Anyone who knows the tag can join.'],['Inserisci il tag condiviso dal leader.','Enter the tag shared by the leader.'],['Entra nel clan','Join clan'],['XP condivisi','Shared XP'],['Torri controllate','Controlled towers'],['Vice leader','Deputy leader'],['Membro','Member'],['Aggiorna membri','Refresh members'],['Lascia clan','Leave clan'],['Aggiorna dati','Refresh data'],['Sincronizzazione non riuscita. Riprova.','Sync failed. Try again.']])dictionary.set(it,en);
 for(const [it,en] of [['Attiva o disattiva la bussola','Toggle compass'],['Orienta la mappa verso nord','Orient map north'],['Passa alla vista 2D o 3D','Switch between 2D and 3D'],['Torna alla posizione GPS','Return to GPS position']])dictionary.set(it,en);
+dictionary.set('Simulazione AR · Fotocamera','AR simulation · Camera');
 const key='uc.language987';
 let language='it';try{if(localStorage.getItem(key)==='en')language='en'}catch{}
 const originals=new WeakMap(),attrs=new WeakMap();
