@@ -39,7 +39,7 @@ window.ucDefense117=(()=>{
   const summary={};for(const [id,x] of Object.entries(state8.cells))if(x.owner===faction)summary[id]=[x.level,units.filter(v=>v.sector===id).length];
   return {units,titanium:d.ti,allow:mine,mine,level:t?.level,summary,alerts:[]}
  }
- const current=()=>typeof fresh7==='function'&&fresh7()?key8(fix7.xy):null;
+ const current=()=>{if(typeof fresh7!=='function'||!fresh7())return null;const k=key8(fix7.xy);return state8.cells[k]?.owner===faction?k:null};
  const onsite=a=>['install','remove','open','close'].includes(a);
  const call=args=>{if(onsite(args.a)&&(!args.k||args.k!==current()))throw Error('proximity118');return window.onlineMode91?ucOnline91.defenses117(args,onsite(args.a)?fix913():null):local(args)};
  const place=k=>state8.cells[k]?.name&&!String(state8.cells[k].name).includes(k)?state8.cells[k].name:tr('Torre territoriale','Territorial tower');
@@ -61,8 +61,8 @@ window.ucDefense117=(()=>{
   async function run(a='read',u=null,item=null,expected=null){
    if(busy||!valid())return;busy=true;root.inert=true;if(a==='read')k=current();
    try{
-    const r=await call({a,k,u,item,expected,prev});if(!valid())return;
-    state=r;prev=null;shell.querySelector(".meta116 strong").textContent='◆ '+r.titanium+' Ti';draw()
+    const r=await call({a,k:onsite(a)||a==='read'?k:null,u,item,expected,prev});if(!valid())return;
+    if(a==='buy'||a==='upgrade'){k=current();state=k?await call({a:'read',k}):r;if(!valid())return;}else state=r;prev=null;shell.querySelector(".meta116 strong").textContent='◆ '+r.titanium+' Ti';draw()
    }catch(e){if(valid()){root.replaceChildren(el('p',msg(e.message)),button(tr('Aggiorna','Refresh'),()=>{k=null;run()}))}}
    finally{root.inert=false;busy=false}
   }
