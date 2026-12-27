@@ -544,12 +544,12 @@ function north8(){
  W7('compass8').textContent='◈';W7('compass8').classList.remove('lit8');if(atlas7)atlas7.resetNorth()
 }
 
-const dock81=$('dock81'),names81=['Mappa','Battaglia','Nucleo','Clan','Profilo'],paths81=[
+const dock81=$('dock81'),names81=['Mappa','Battaglia','Nucleo','Clan','Profilo','Shop'],paths81=[
 '<path d="M3 8l5-2 8 3 5-2v13l-5 2-8-3-5 2zM8 11v8m8-7v10"/><path d="M16 5c0 3-4 7-4 7S8 8 8 5a4 4 0 1 1 8 0Z" fill="currentColor"/><circle cx="12" cy="5" r="1.5" fill="#05172a" stroke="none"/>',
 '<path d="M4 3l4 1 11 12-3 3L4 7zM14 20l6-6m-2 4 4 4M14 8l4-4 3-1-1 4-4 4M9 15l-6 7m1-8 6 6"/>',
 '<path d="M12 2 7 10l5 12 5-12zM7 10h10M6 13l-4-2 4 9 6 2 6-2 4-9-4 2"/>',
 '<path d="M12 2 3 5v6q0 7 9 11 9-4 9-11V5Z"/>',
-'<path d="M3 16Q5 2 12 2t9 14l-2 5H5zM4 14q8-11 16 0M6 12q6 15 12 0"/>']
+'<path d="M3 16Q5 2 12 2t9 14l-2 5H5zM4 14q8-11 16 0M6 12q6 15 12 0"/>','<path d="M3 3h2l3 13h11l3-10H6M9 10h10"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>']
 dock81.innerHTML=names81.map((n,i)=>'<button onclick="go81('+i+')"><svg aria-hidden="true" viewBox="0 0 24 24">'+paths81[i]+'</svg>'+n+'</button>').join('')
 let page81=-1,choice81=faction,resume81=false,clan81=''
 const locked81=()=>lockId81>=0
@@ -599,7 +599,7 @@ function saveClan81(){
 function active81(i){
  const prev=page81;
  page81=i;Array.from(dock81.children).forEach((el,j)=>{if(j===i)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
- if(prev!==i&&i>=0&&i<5){dock81.style.setProperty('--dockIndex932',String(i));dock81.classList.add('fluid932');if(!window.onlineMode91&&i>1)requestAnimationFrame(()=>{if(page81===i)animate932(i===2?old6:i===3?W7('clan81'):P6,'pane')});}
+ if(prev!==i&&i>=0&&i<6){dock81.style.setProperty('--dockIndex932',String(i));dock81.classList.add('fluid932');if(!window.onlineMode91&&i>1&&i<5)requestAnimationFrame(()=>{if(page81===i)animate932(i===2?old6:i===3?W7('clan81'):P6,'pane')});}
 }
 function go81(i){
  if(window.onlineMode91&&onlineBusy91)return flash8('Operazione online in corso');
@@ -623,6 +623,7 @@ function go81(i){
   }
  }else if(i===2){draw();choose(faction,2);visual96('stage',true);window.dispatchEvent(new Event('resize'))}
  else if(i===3)clanView81()
+ else if(i===5)window.openShop116();
  else{stats6();change6(0);visual96('view6',true);redraw6()}
 }
 function routeBack81(){
