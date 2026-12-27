@@ -8,7 +8,7 @@ assert.equal(stats.length,14);
 for(const [,id,aim,ammo,slow,double] of stats){
  for(let lv=1;lv<=5;lv++){
   const gain=['precision','emp','shield'].includes(id)?0:2*(lv-1);
-  assert.deepEqual(ucTactical116.stats(id,lv),{aim:Number(aim)+gain,ammo:+ammo,slow:+slow,double:+double});
+  assert.deepEqual(ucTactical116.stats(id,lv),{aim:Number(aim)+gain,ammo:+ammo+(+ammo&&gain===8?1:0),slow:+slow+(+slow?gain:0),double:+double+(+double&&gain===8?1:0)});
  }
 }
 for(const id of ['ion','arc','quantum','photon','gravity','fusion','nova','singularity','tactical_assistant']){

@@ -8,11 +8,11 @@ window.ucDefense117=(()=>{
   guardian_drone:['Guardian Drone',3500,70,'Intercettazione automatica','Automatic interception'],
   aegis_fortress:['Aegis Fortress',5000,90,'Scudo avanzato','Advanced shield']
  };
- const cost=[0,500,1000,1500,3000],roman=['','I','II','III','IV','V'];
+ const cost=[0,500,750,1250,2000],roman=['','I','II','III','IV','V'];
  const value=(id,lv)=>lv?catalog[id][2]*(9+lv)/10:0;
  const stats=(id,lv)=>{const x=catalog[id];return tr(x[3],x[4])+' '+(x[2]<=10?'−':'+')+value(id,lv).toLocaleString(tr('it','en'))+'%'};
  const from=units=>Object.fromEntries(units.map(x=>[x.kind,x.lv]));
- const shield=s=>Math.min(2000,['energy_barrier','guardian_drone','aegis_fortress'].reduce((n,id)=>n+Math.round(value(id,s[id])*10),0));
+ const shield=(s,cap=3000)=>Math.min(cap,['energy_barrier','guardian_drone','aegis_fortress'].reduce((n,id)=>n+Math.round(value(id,s[id])*10),0));
  const factor=g=>{const s=g?.def117||{};return 1-Math.min(20,value('emp_jammer',s.emp_jammer)+((g.initial116-g.n+1)%3===0?value('defense_turret',s.defense_turret):0))/100};
  const msg=id=>({
  attack:tr('Torre sotto attacco','Tower under attack'),shield:tr('Scudo danneggiato','Shield damaged'),breach:tr('Difese compromesse','Defenses breached'),lost:tr('Torre persa · unità recuperate','Tower lost · units returned'),weak:tr('Torre vulnerabile','Vulnerable tower'),
@@ -140,7 +140,7 @@ window.ucDefense117=(()=>{
   if(ids.length)fx($('arena96'),ids[(g.initial116-g.n)%ids.length],owner8(goal7.sector))
  }
  function damage(g,hit){
-  const s=g.def117||{},armor=shield(s),heal=Math.min(g.damage117||0,Math.round(value('regeneration_core',s.regeneration_core)*10),2000-armor-(g.healed117||0));
+  const s=g.def117||{},cap=g.online?(s.cap125||2000):3000,armor=shield(s,cap),heal=Math.max(0,Math.min(g.damage117||0,Math.round(value('regeneration_core',s.regeneration_core)*10),cap-armor-(g.healed117||0)));
   g.healed117=(g.healed117||0)+heal;
   g.damage117=(g.damage117||0)-heal+(hit?(g.initial116-g.n<=g.bonus.double?2000:1000):0);
   g.h=Math.max(0,Math.min(g.needed,Math.floor((g.damage117-armor)/1000)))

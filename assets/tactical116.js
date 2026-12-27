@@ -4,9 +4,10 @@ const base={"pulse": [0, 0, 0, 0], "plasma": [15, 0, 0, 0], "railgun": [0, 0, 0,
 const tr=(a,b)=>document.documentElement.lang==='en'?b:a;
 function stats(id,level=1){
  const [aim,ammo,slow,double]=base[id]||base.pulse;
- return {aim:aim+(['emp','shield','precision'].includes(id)?0:2*(Math.min(5,Math.max(1,level))-1)),ammo,slow,double}
+ const step=['emp','shield','precision'].includes(id)?0:Math.min(5,Math.max(1,level))-1;
+ return {aim:aim+2*step,ammo:ammo+(ammo&&step>=4?1:0),slow:slow+ (slow&&step?2*step:0),double:double+(double&&step>=4?1:0)}
 }
-function guide(){return tr('Shop · Acquista con titanio, equipaggia un oggetto e potenzia ogni arma fino a V (+2 punti di mira per livello). Prova le armi gratis al Poligono AR in orizzontale. Il Tactical Assistant aggiunge consigli nel Nucleo. I progressi online e offline sono separati.','Shop · Spend titanium, equip one item and upgrade each weapon to V (+2 aim percentage points per level). Try weapons for free at the AR Range in landscape. Tactical Assistant adds tips in Core. Online and offline progress is separate.')}
+function guide(){return tr('Shop · Acquista con titanio, equipaggia un oggetto e potenzia ogni arma fino a V (mira e bonus specifici dell’arma). Prova le armi gratis al Poligono AR in orizzontale. Il Tactical Assistant aggiunge consigli nel Nucleo. I progressi online e offline sono separati.','Shop · Spend titanium, equip one item and upgrade each weapon to V (aim and weapon-specific bonuses). Try weapons for free at the AR Range in landscape. Tactical Assistant adds tips in Core. Online and offline progress is separate.')}
 function fx(host,id='pulse'){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const [count,spread,curve,rings]=({pulse:[1,0,0,1],plasma:[2,4,0,1],railgun:[1,0,0,0],ion:[3,7,0,2],arc:[3,12,24,0],quantum:[2,8,13,3],photon:[5,5,0,0],gravity:[1,0,0,5],fusion:[4,9,7,2],nova:[8,17,0,4],singularity:[6,6,16,6]})[id]||[1,0,0,1];
