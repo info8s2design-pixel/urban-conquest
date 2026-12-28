@@ -571,6 +571,7 @@ function drawStory926(){
  $('storyTitle926').textContent=tr147(it,en);$('storyText926').textContent=storyIndex926===1?tr147('Scegli per chi combattere.','Choose your allegiance.'):tr147(body,english);
  $('storyPrev926').disabled=storyIndex926===0;
  $('storyNext926').textContent=storyIndex926===8?tr147('Inizia','Start'):tr147('Avanti ›','Next ›');
+ $('langLabel148').textContent=tr147('Italiano','English');
  $('storySkip926').textContent=tr147('Salta intro','Skip intro');
  if(storyIndex926===1){
   const strip=document.createElement('div');strip.className='teams147';
@@ -578,7 +579,22 @@ function drawStory926(){
   art.append(strip)
  }
  if(storyIndex926===5)art.insertAdjacentHTML('beforeend','<svg class="field147" viewBox="0 0 300 160"><path d="M150 28 40 127H260Z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="2"/><g fill="white"><circle cx="150" cy="28" r="4"/><circle cx="40" cy="127" r="4"/><circle cx="260" cy="127" r="4"/></g></svg>');
- if(storyIndex926===8){const logo=new Image();logo.alt='';logo.className='logo147';logo.src='./icon-180.png';art.append(logo)}
+ if(storyIndex926===8){
+  // Original icon geometry without the app tile.
+  art.insertAdjacentHTML('beforeend',`<svg class="logo147" viewBox="0 0 100 100" aria-hidden="true">
+   <defs>
+    <linearGradient id="light148" x2="0" y2="1"><stop stop-color="white"/><stop offset=".38" stop-color="currentColor"/><stop offset=".62" stop-color="currentColor" stop-opacity=".66"/><stop offset="1" stop-color="#ecffff"/></linearGradient>
+    <pattern id="lines148" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 0H2" stroke="#041431" stroke-width=".58"/></pattern>
+    <clipPath id="mark148"><path d="M46 12 16 30V70L46 88V72L30 62V38L46 28ZM54 12 84 30V70L54 88V72L70 62V38L54 28Z"/></clipPath>
+   </defs>
+   <g clip-path="url(#mark148)">
+    <rect width="100" height="100" fill="url(#light148)"/>
+    <rect width="100" height="100" fill="url(#lines148)" opacity=".55"/>
+    <path class="scan148" d="M0 0H100" stroke="white" stroke-width="3"/>
+   </g>
+   <path d="M46 12 16 30V70L46 88V72L30 62V38L46 28ZM54 12 84 30V70L54 88V72L70 62V38L54 28Z" fill="none" stroke="#eaffff" stroke-width=".58"/>
+  </svg>`)
+ }
  schedule147();
  const dots=$('storyDots926');dots.replaceChildren();story926.forEach((_,i)=>{const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label',tr147('Capitolo ','Chapter ')+(i+1));dot.setAttribute('aria-current',i===storyIndex926?'step':'false');dot.onclick=()=>{storyIndex926=i;drawStory926()};dots.append(dot)});
 }

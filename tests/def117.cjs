@@ -17,7 +17,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     check(storyIndex926===i,'Intro chapter');
     if(i===1)check(document.querySelectorAll('.teams147 span').length===4,'Factions');
     if(i===5)check(document.querySelector('.field147'),'Triangle');
-    if(i===8)check(document.querySelector('.logo147'),'Logo');
+    if(i===8){const skip=$('storySkip926'),picker=$('langLabel148').parentElement;check(document.querySelector('svg.logo147 .scan148')&&picker.offsetWidth===skip.offsetWidth&&picker.offsetHeight===skip.offsetHeight,'Logo and controls')}
     $('storyNext926').click()
    }
    openTutorial925();
