@@ -44,10 +44,16 @@ jobs:
           mkdir -p build/classes build/dex build/assets
           cp index.html build/assets/
           if [ -d assets ]; then cp -R assets build/assets/; fi
+          rm -f build/assets/assets/story-art929.js
           sed -E "s/versionCode=\"[0-9]+\"/versionCode=\"$CODE\"/; s/versionName=\"[^\"]+\"/versionName=\"$VERSION\"/" android/src/AndroidManifest.xml > build/AndroidManifest.xml
           javac --release 8 -classpath "$SDK" -d build/classes android/src/Game.java
           "$BT/d8" --lib "$SDK" --min-api 26 --output build/dex $(find build/classes -name '*.class')
           "$BT/aapt" package -f -M build/AndroidManifest.xml -I "$SDK" -A build/assets -S android/src/res -F build/base.apk
+          for n in {1..9}; do
+            file="assets/intro987/scene-0$n.webp"
+            unzip -p build/base.apk "assets/$file" | cmp - "$file"
+          done
+          echo "All nine cinematic scenes verified in APK"
           (cd build/dex && zip -q ../base.apk classes.dex)
           "$BT/zipalign" -f -P 16 4 build/base.apk build/aligned.apk
       - name: Sign and verify APK

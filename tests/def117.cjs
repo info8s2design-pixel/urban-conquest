@@ -36,6 +36,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    if(auto147)$('play147').click();
    for(let i=0;i<9;i++){
     check(storyIndex926===i,'Intro chapter');
+    const scene=document.querySelector('#storyArt926 img.introPhoto987');
+    await scene.decode();
+    check(scene.clientWidth>0&&scene.clientHeight>0&&scene.naturalWidth>0&&!scene.hidden&&scene.src.endsWith('/scene-0'+(i+1)+'.webp'),'Cinematic scene');
     if(i===1)check(document.querySelectorAll('.teams147 span').length===4,'Factions');
     if(i===5)check(document.querySelector('.field147'),'Triangle');
     if(i===8){const skip=$('storySkip926'),picker=$('langLabel148').parentElement;check(document.querySelector('svg.logo147 .scan148')&&picker.offsetWidth===skip.offsetWidth&&picker.offsetHeight===skip.offsetHeight,'Logo and controls')}
