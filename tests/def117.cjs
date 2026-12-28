@@ -133,6 +133,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     if(!fusion?.querySelector('svg')||!fusion.innerText.includes(teams[i])||meters.length!==3||meters.map(m=>m.querySelectorAll('.filled').length).join(',')!=='6,4,20')throw Error('Core faction or meters');
     if(getComputedStyle(fusion).color!==getComputedStyle(document.documentElement).getPropertyValue('--team').trim()&&fusion.scrollWidth>fusion.clientWidth+1)throw Error('Core overflow');
     if(!host.querySelector('.coreIntel141').innerText.includes('850 PT'))throw Error('Core seasonal data');
+    for(const card of host.querySelectorAll('.coreAdvisor141,.coreOverview141,.coreIntel141')){
+     const a=card.getBoundingClientRect(),parent=host.getBoundingClientRect();
+     if(getComputedStyle(card).textAlign!=='center'||getComputedStyle(card).justifyItems!=='center'||Math.abs((a.left+a.right)-(parent.left+parent.right))>2)throw Error('Core card alignment');
+     for(const b of card.querySelectorAll('button')){const r=b.getBoundingClientRect();if(Math.abs((r.left+r.right)-(a.left+a.right))>2)throw Error('Core button alignment')}
+    }
     if(!host.querySelector('.coreCompare141').innerText.includes(lang==='en'?'Current':'Attuale'))throw Error('Core localization');
     if(!host.querySelector('.progress98 article:last-child button').disabled)throw Error('Core max upgrade enabled');
    }
