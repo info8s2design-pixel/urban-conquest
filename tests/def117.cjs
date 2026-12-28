@@ -125,6 +125,21 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    if(panel92.open||!$('radar8').hidden)throw Error('Close must return to map');
    settings93();if(!$('radarBack138').hidden)throw Error('Back arrow leaked to settings');panel92.close();atlas7=savedMap;ready7=savedReady;
   },lang);
+  await page.evaluate(async lang=>{
+   const api=window.ucOnline91;window.onlineMode91=true;const p={id:'core-test',titanium:2500,xp:3800,level:8,levels:[6,4,20]};
+   let requested=null;window.ucOnline91={...api,profile:()=>({...p,faction}),progressionLoad:async()=>p,upgrade:async kind=>{requested=kind;return {...p,levels:[7,4,20]}},season133:async()=>({now:'2027-01-02T00:00:00Z',start:'2027-01-01',me:850})};
+   for(let i=0;i<4;i++){faction=i;theme95();openProgress98('core');await new Promise(r=>setTimeout(r,80));
+    const host=$('detail92'),fusion=host.querySelector('.coreFusion141'),meters=[...host.querySelectorAll('.coreMeter141')];
+    if(!fusion?.querySelector('svg')||!fusion.innerText.includes(teams[i])||meters.length!==3||meters.map(m=>m.querySelectorAll('.filled').length).join(',')!=='6,4,20')throw Error('Core faction or meters');
+    if(getComputedStyle(fusion).color!==getComputedStyle(document.documentElement).getPropertyValue('--team').trim()&&fusion.scrollWidth>fusion.clientWidth+1)throw Error('Core overflow');
+    if(!host.querySelector('.coreIntel141').innerText.includes('850 PT'))throw Error('Core seasonal data');
+    if(!host.querySelector('.coreCompare141').innerText.includes(lang==='en'?'Current':'Attuale'))throw Error('Core localization');
+    if(!host.querySelector('.progress98 article:last-child button').disabled)throw Error('Core max upgrade enabled');
+   }
+   $('detail92').querySelector('.progress98 article button').click();await new Promise(r=>setTimeout(r,100));
+   if(requested!=='extractor'||$('detail92').querySelector('.coreMeter141').getAttribute('aria-valuenow')!=='7')throw Error('Existing upgrade action');
+   panel92.close();window.onlineMode91=false;window.ucOnline91=api;
+  },lang);
   assert.deepEqual(result,[48900,null,1,7,lang]);assert.deepEqual(errors,[]);console.log('PASS',result);await page.close()
  }
  }finally{await browser.close()}

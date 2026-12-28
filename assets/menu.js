@@ -161,6 +161,7 @@ function renderProgress98(p){
   for(const [id,n,reward] of [['capture3',3,100],['capture5',5,200]]){const claimed=p.claims.includes(id);create('Conquista '+n+' settori',Math.min(p.captures,n)+' / '+n+' · '+reward+' Ti',[Math.min(p.captures,n),n],claimed?'Riscattata':'Riscatta '+reward+' Ti',claimed||p.captures<n,()=>window.ucOnline91.claim(id))}
   const note=document.createElement('small');note.textContent='Rinnovo a mezzanotte UTC · '+p.day;box.append(note);
  }
+ if(view==='core')window.ucCore940?.decorate(box,p,list);
  const other=document.createElement('button');other.textContent=view==='core'?'Missioni giornaliere':'Nucleo';other.onclick=()=>openProgress98(view==='core'?'missions':'core');box.append(other);
 }
 let rankView915='agents',rankSort915='xp',rankEpoch915=0,rankScope921='world';
