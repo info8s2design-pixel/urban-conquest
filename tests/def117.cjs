@@ -23,7 +23,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     if(!bounds.height||Math.abs(bounds.width/bounds.height-852/210)>.05||Math.abs(bounds.width-shop.getBoundingClientRect().width)>2||banner.nextElementSibling!==shop)throw Error("Arsenal hero layout");
     tints143.add(getComputedStyle(banner,"::before").backgroundColor);
     if(i===3&&tints143.size!==4)throw Error("Missing Arsenal faction tint");
+    const checkFrames146=()=>{
+     const arts=[...shop.querySelectorAll('.arsenalArt973,.weapon127')].filter(a=>a.clientWidth);
+     const rim=getComputedStyle(shop).getPropertyValue('--rim146').trim();
+     if(!arts.length||!rim.includes('data:image/webp')||arts.some(a=>{
+      const frame=getComputedStyle(a,'::before');
+      return frame.backgroundImage!==rim||Math.abs(parseFloat(frame.width)-Math.min(a.clientWidth,a.clientHeight))>2
+     }))throw Error('Shared frame or size mismatch');
+    };
     const checkGrid=grid=>{
+     checkFrames146();
      if(getComputedStyle(grid).gridTemplateColumns.split(' ').length<2||grid.scrollWidth>grid.clientWidth+1)throw Error('Shop grid overflow '+grid.className);
      for(const b of grid.querySelectorAll('button'))if(b.clientWidth&&b.scrollWidth>b.clientWidth+1)throw Error('Clipped '+b.textContent)
     };
@@ -41,7 +50,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    }
    const card=()=>document.querySelector('[data-defense=energy_barrier]');
    fix7={xy,acc:35,t:Date.now(),speed:0};await press(card().querySelector('button:last-child'),'buy');if(!/Difesa acquistata|Defense purchased/.test(document.querySelector('.defFeedback124').textContent))throw Error('missing purchase feedback');if(!d.units117?.length)throw Error('purchase not recorded');
-   await press(document.querySelector('[data-tab=inventory]'));await press([...card().querySelectorAll('button')].find(b=>/Potenzia|Upgrade/.test(b.textContent)),'upgrade');
+   await press(document.querySelector('[data-tab=inventory]'));checkFrames146();await press([...card().querySelectorAll('button')].find(b=>/Potenzia|Upgrade/.test(b.textContent)),'upgrade');
    if(document.querySelector('.shop116 .def117 [data-slot]'))throw Error('tower exposed in shop');go81(0);ucDefense117.sync();await press($('defTower117'));await press(document.querySelector('[data-slot="1"]'));await press(document.querySelector('.defPicker121 button'),'install');
    if(d.units117[0].sector!==sector||d.units117[0].lv!==2)throw Error('install');
    fix7=null;await press([...document.querySelectorAll('#defDialog122 .def117 button')].find(b=>/Aggiorna posizione|Refresh position/.test(b.textContent)));if([...document.querySelectorAll('.def117 button')].some(b=>/Rimuovi|Remove/.test(b.textContent)))throw Error('remote remove exposed');fix7={xy,acc:5,t:Date.now(),speed:0};await press([...document.querySelectorAll('.def117 button')].find(b=>/Aggiorna posizione|Refresh position/.test(b.textContent)));await press(document.querySelector('[data-slot="1"]'));await press([...document.querySelectorAll('.def117 button')].find(b=>/Rimuovi|Remove/.test(b.textContent)));

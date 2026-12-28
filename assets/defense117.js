@@ -114,7 +114,7 @@ window.ucDefense117=(()=>{
    if(view==='inventory'&&!units.some(x=>x.own))root.append(el('p',tr('Inventario vuoto. Acquista una difesa nello Shop.','Empty inventory. Buy a defense in the Shop.')));
    for(const [id,[name,price]] of Object.entries(catalog)){
     const own=units.filter(x=>x.own&&x.kind===id);if(view==='inventory'&&!own.length)continue;
-    const card=el('article','','arsenalCard973');card.dataset.defense=id;
+    const card=el('article','','arsenalCard973');card.dataset.defense=id;card.dataset.active=String(own.some(x=>x.sector));
     const art=el('div','','arsenalArt973');art.append(image(id));card.append(el('small',tr('DIFESA','DEFENSE'),'arsenalType973'),art,el('strong',name+' ×'+own.length));if(view==='shop')card.append(el('small',tr('Livello iniziale I / V','Starting level I / V'),'shopLevel116'),meter122(1),el('small',tr(...descriptions[id])),el('small',stats(id,1)));
     if(view==='shop'){card.append(button(tr('Acquista','Buy')+' · '+price+' Ti',()=>{if(confirm(name+' · '+price+' Ti?'))run('buy',crypto.randomUUID(),id)},titanium<price));if(titanium<price)card.append(el('small',tr('Mancano ','Need ')+(price-titanium)+' Ti','defShort124'))}
     else for(const x of own){card.append(el('small',tr('Livello ','Level ')+roman[x.lv]+' / V','shopLevel116'),meter122(x.lv),el('small',stats(id,x.lv)),el('small',x.sector?tr('Installato','Installed')+' · '+place(x.sector):tr('Disponibile','Available')));if(x.sector&&x.lv<5)card.append(el('small',tr('Rimuovi dalla torre per potenziare','Remove from tower to upgrade')));if(!x.sector&&x.lv<5)card.append(button(tr('Potenzia','Upgrade')+' · '+cost[x.lv]+' Ti',()=>{if(confirm(name+' · '+cost[x.lv]+' Ti?'))run('upgrade',x.id,null,x.lv)},titanium<cost[x.lv]));}
