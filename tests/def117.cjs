@@ -133,6 +133,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     if(!fusion?.querySelector('svg')||!fusion.innerText.includes(teams[i])||meters.length!==3||meters.map(m=>m.querySelectorAll('.filled').length).join(',')!=='6,4,20')throw Error('Core faction or meters');
     if(getComputedStyle(fusion).color!==getComputedStyle(document.documentElement).getPropertyValue('--team').trim()&&fusion.scrollWidth>fusion.clientWidth+1)throw Error('Core overflow');
     if(!fusion.matches('.scene96.core96')||getComputedStyle(fusion,'::before').backgroundImage==='none')throw Error('Original core artwork missing');
+    const heroRect=fusion.getBoundingClientRect(),hostRect=host.getBoundingClientRect();
+    if(Math.abs(heroRect.width-hostRect.width)>2||Math.abs(heroRect.left-hostRect.left)>2)throw Error('Core artwork must fill panel');
+    for(const meter of meters){
+     const card=meter.closest('article'),r=card.getBoundingClientRect(),m=meter.getBoundingClientRect();
+     if(m.left<r.left||m.right>r.right||meter.scrollWidth>meter.clientWidth+1)throw Error('Core meter overflow');
+     for(const segment of meter.children){const a=segment.getBoundingClientRect();if(a.left<m.left-.5||a.right>m.right+.5)throw Error('Core segment overflow')}
+     if(card.scrollWidth>card.clientWidth+1)throw Error('Core upgrade card overflow');
+    }
     if(!host.querySelector('.coreIntel141').innerText.includes('850 PT'))throw Error('Core seasonal data');
     for(const card of host.querySelectorAll('.coreAdvisor141,.coreOverview141,.coreIntel141')){
      const a=card.getBoundingClientRect(),parent=host.getBoundingClientRect();
