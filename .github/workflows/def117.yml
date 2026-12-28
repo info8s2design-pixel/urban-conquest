@@ -1,7 +1,7 @@
 name: Defense checks
 on:
   push:
-    branches: [tower-defense-09117, tactical-proximity-09118, gps-proximity-09119, defense-management-09121, tower-defense-control-09122, quality-polish-09124, game-balance-09125, performance-09126, ar-weapon-showcase-09127, visual-unification-09128, visual-security-09129, visual-restoration-09130, interface-update-09131, tactical-hud-09132, seasonal-war-09133, dynamic-events-09134, clan-intelligence-09135, seasonal-rewards-09136, event-visual-09137, radar-navigation-09138, radar-filter-09139, radar-layout-09140, core-intelligence-09141]
+    branches: [tower-defense-09117, tactical-proximity-09118, gps-proximity-09119, defense-management-09121, tower-defense-control-09122, quality-polish-09124, game-balance-09125, performance-09126, ar-weapon-showcase-09127, visual-unification-09128, visual-security-09129, visual-restoration-09130, interface-update-09131, tactical-hud-09132, seasonal-war-09133, dynamic-events-09134, clan-intelligence-09135, seasonal-rewards-09136, event-visual-09137, radar-navigation-09138, radar-filter-09139, radar-layout-09140, core-intelligence-09141, core-layout-09142]
 permissions:
   contents: read
 jobs:
