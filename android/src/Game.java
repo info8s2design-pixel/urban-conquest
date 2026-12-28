@@ -27,7 +27,7 @@ public class Game extends Activity implements SensorEventListener {
  String tr129(String it,String en){return english129?en:it;}
  void openRelease129(String version){
   if(!version.matches("[0-9]+\\.[0-9]+\\.[0-9]+"))return;
-  try{startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(RELEASES+"/tag/v"+version)).addCategory(android.content.Intent.CATEGORY_BROWSABLE));}
+  try{startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(RELEASES+"/download/v"+version+"/UrbanConquest-GPS-"+version+".apk")).addCategory(android.content.Intent.CATEGORY_BROWSABLE));}
   catch(Exception e){new android.app.AlertDialog.Builder(this).setTitle(tr129("Aggiornamenti","Updates")).setMessage(RELEASES+"/tag/v"+version).setPositiveButton("OK",null).show();}
  }
  void checkUpdates(boolean manual){
@@ -48,7 +48,7 @@ public class Game extends Activity implements SensorEventListener {
    runOnUiThread(()->{
     checking=false;if(isFinishing()||isDestroyed())return;
     if(a!=null&&z!=null&&newer(z,a)){
-     new android.app.AlertDialog.Builder(this).setTitle(tr129("Aggiornamento disponibile","Update available")).setMessage(tr129("Urban Conquest "+z+" è disponibile. Consulta la release ufficiale nel browser. Non procedere se Play Protect segnala un rischio.","Urban Conquest "+z+" is available. View the official release in your browser. Do not proceed if Play Protect warns of a risk.")).setPositiveButton(tr129("Apri release","Open release"),(d,i)->openRelease129(z)).setNegativeButton(tr129("Più tardi","Later"),null).show();
+     new android.app.AlertDialog.Builder(this).setTitle(tr129("Aggiornamento disponibile","Update available")).setMessage(tr129("Urban Conquest "+z+" è disponibile. Scarica l’APK ufficiale tramite il browser. Non procedere se Play Protect segnala un rischio.","Urban Conquest "+z+" is available. Download the official APK using your browser. Do not proceed if Play Protect warns of a risk.")).setPositiveButton(tr129("Aggiorna ora","Update now"),(d,i)->openRelease129(z)).setNegativeButton(tr129("Più tardi","Later"),null).show();
     }else if(manual){
      new android.app.AlertDialog.Builder(this).setTitle(tr129("Aggiornamenti","Updates")).setMessage(z==null?tr129("Controllo non disponibile. Riprova più tardi.","Update check unavailable. Try again later."):tr129("Versione installata: ","Installed version: ")+a+tr129(" · Ultima release: "," · Latest release: ")+z).setPositiveButton(tr129("Chiudi","Close"),null).show();
     }
