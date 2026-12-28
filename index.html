@@ -1586,8 +1586,8 @@ body:has(#panel92[open] #detail92:not([hidden]) .guide147[data-target="5"]) #doc
 #story926 .language148:focus-within{outline:2px solid #83d6ff}
 #story926 .language148 #storyLanguage987{position:absolute;inset:-1px;opacity:0;width:calc(100% + 2px)!important;cursor:pointer}
 
-/* Point-up axial grid behind the launcher only. */
-#launch92::before{
+/* Shared axial texture behind launch, story and GPS content. */
+#launch92::before,#story926[open]::before,#gpsStartup9461:not([hidden])::before{
  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
  --tile148:clamp(44px,4.2vw,78px);
  --grid148:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='180' viewBox='0 0 104 180'%3E%3Cpath d='M0 30L52 0L104 30V90L52 120L0 90V30M52 120V180' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E");
