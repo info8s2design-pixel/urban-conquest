@@ -86,7 +86,7 @@ window.openShop116=window.openArsenal971=()=>{
  const shell=make('section','','shop116'),status=make('div','','arsenalBalance973'),grid=make('div','','arsenalGrid973'),tabs=make('div','','shopTabs116'),range=make('div','','range116'),note=make('small','','arsenalNote973'),empty=make('p',tr('Inventario vuoto','Empty inventory')),balance=make('strong'),meta=make('div','','meta116');
  shell.style.setProperty('--accent116',paint8(faction));shell.translate=false;status.setAttribute('role','status');
  const button=(txt,fn,cls='')=>{const b=make('button',txt,cls);b.type='button';b.onclick=fn;return b};
- const image=id=>{const img=make('img');img.src=find(id).legacy?artwork[id][faction]:'./assets/tactical-shop-116-assets/'+id+'-'+['nexus','inferno','venom','eclipse'][faction]+'.webp';if(!find(id).legacy&&!find(id).device)frame128(img);img.alt=find(id).name;img.decoding='async';img.loading='lazy';return img};
+ const image=id=>{const img=make('img');img.src=find(id).legacy?artwork[id][faction]:'./assets/tactical-shop-116-assets/'+id+'-'+['nexus','inferno','venom','eclipse'][faction]+'.webp';if(!find(id).legacy)frame128(img);img.alt=find(id).name;img.decoding='async';img.loading='lazy';return img};
  const picker=make('select');picker.setAttribute('aria-label',tr('Simula arma','Preview weapon'));
  for(const x of items.filter(x=>!x.device))picker.add(new Option(x.name,x.id));
  let rangeState=null;
