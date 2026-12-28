@@ -1,4 +1,5 @@
 begin;
+delete from territories where id='0:0';
 do $$
 declare a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); j jsonb;
 begin
@@ -23,7 +24,7 @@ begin
  insert into territories(id,owner_id,tower_level,faction) select n,a,10,1 from adj145('0:0') on conflict do nothing;
  j:=triangulation145();
  assert (j->>'rate')::numeric=50 and (j->>'active')::int=5;
- delete from territories;
+ delete from territories where owner_id in (a,b);
  assert (triangulation145()->>'rate')::numeric=0;
 end $$;
 rollback;

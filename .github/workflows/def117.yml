@@ -17,7 +17,6 @@ jobs:
           sudo systemctl start postgresql
           sudo -u postgres createdb fields145
           cat tests/fixture116.sql supabase/09145_fields.sql tests/fields145.sql | sudo -u postgres psql -d fields145 -v ON_ERROR_STOP=1
-          sudo -u postgres dropdb fields145
           { tail -n +4 tests/fixture116.sql; cat supabase/09116_arsenal_staging.sql tests/clan117.sql supabase/09117_defenses.sql tests/def117.sql tests/fixture118.sql supabase/09118_proximity.sql tests/proximity118.sql supabase/09119_gps_tolerance.sql tests/gps119.sql supabase/09125_balance.sql tests/balance125.sql supabase/09133_season.sql tests/season133.sql tests/fixture134.sql supabase/09134_events.sql tests/events134.sql supabase/09135_clan.sql tests/clan135.sql supabase/09136_rewards.sql tests/rewards136.sql; } | sudo -u postgres psql -v ON_ERROR_STOP=1
       - name: Web and Android preflight
         run: |
