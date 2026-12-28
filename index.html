@@ -1585,4 +1585,14 @@ body:has(#panel92[open] #detail92:not([hidden]) .guide147[data-target="5"]) #doc
 #story926 .language148::after{content:'';position:absolute;right:11px;width:6px;height:6px;border:solid #edf6ff;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
 #story926 .language148:focus-within{outline:2px solid #83d6ff}
 #story926 .language148 #storyLanguage987{position:absolute;inset:-1px;opacity:0;width:calc(100% + 2px)!important;cursor:pointer}
+
+/* Point-up axial grid behind the launcher only. */
+#launch92::before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+ --tile148:clamp(44px,4.2vw,78px);
+ --grid148:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='180' viewBox='0 0 104 180'%3E%3Cpath d='M0 30L52 0L104 30V90L52 120L0 90V30M52 120V180' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E");
+ background:radial-gradient(ellipse at 50% 35%,transparent 5%,var(--team,#32e7ff) 68%,#789db0 115%);
+ -webkit-mask:var(--grid148) center/var(--tile148) auto repeat;
+ mask:var(--grid148) center/var(--tile148) auto repeat;opacity:.115
+}
 </style>
