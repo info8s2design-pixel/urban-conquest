@@ -13,8 +13,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    d.ti=50000;const xy=[12,42],sector=key8(xy);
    goal7={sector,xy,name:'Test'};fix7={xy,acc:5,t:Date.now(),speed:0};
    const press=async (b,label='button')=>{if(!b||b.disabled)throw Error('Missing or disabled '+label+' · '+document.querySelector('.def117')?.innerText);b.click();await new Promise(r=>setTimeout(r,100))};
+   const tints143=new Set();
    for(let i=0;i<4;i++){
     fix7={xy,acc:35,t:Date.now()-21000,speed:0};faction=i;state8.cells[sector]={owner:i,level:2,xy};go81(5);
+    theme95();
+    const banner=document.querySelector(".arsenal143"),shop=document.querySelector(".shop116");
+    await banner.querySelector("img").decode();
+    const bounds=banner.getBoundingClientRect();
+    if(!bounds.height||Math.abs(bounds.width/bounds.height-852/210)>.05||Math.abs(bounds.width-shop.getBoundingClientRect().width)>2||banner.nextElementSibling!==shop)throw Error("Arsenal hero layout");
+    tints143.add(getComputedStyle(banner,"::before").backgroundColor);
+    if(i===3&&tints143.size!==4)throw Error("Missing Arsenal faction tint");
     const checkGrid=grid=>{
      if(getComputedStyle(grid).gridTemplateColumns.split(' ').length<2||grid.scrollWidth>grid.clientWidth+1)throw Error('Shop grid overflow '+grid.className);
      for(const b of grid.querySelectorAll('button'))if(b.clientWidth&&b.scrollWidth>b.clientWidth+1)throw Error('Clipped '+b.textContent)

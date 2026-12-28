@@ -323,10 +323,15 @@ main,#clan81,#daily83{--a:var(--team)}
 .clan96{--art:none;--y:20.3%;aspect-ratio:852/546}
 .agent96{--art:var(--agentArt);--y:29.9%;aspect-ratio:852/666}
 .battle96{--art:var(--battleArt);--y:31.9%;aspect-ratio:852/750}
-#radar8 .battle96{aspect-ratio:852/210;--y:30.3%;margin-top:10px}
+#radar8 .battle96,#panel92 .scene96.arsenal143{aspect-ratio:852/210}
+#panel92 .scene96.arsenal143{max-width:none;pointer-events:none}
+#panel92 .arsenal143 img{display:block;width:100%;height:100%;object-fit:cover}
+#panel92 .arsenal143:before{z-index:1;background:var(--team);mix-blend-mode:color;opacity:.88;filter:none}
+#panel92 .arsenal143:after{z-index:2;background:radial-gradient(ellipse at 50% 56%,color-mix(in srgb,var(--team) 12%,transparent),transparent 58%)}
+#radar8 .battle96{--y:30.3%;margin-top:10px}
 #panel92 .agent96{aspect-ratio:852/454;--y:25.5%;margin-bottom:14px}
 #panel92 .scene96{max-width:380px;margin-bottom:14px}
-#panel92:has(.scene96:not([hidden])){width:min(95%,480px)}
+#panel92:has(.scene96:not([hidden],.arsenal143)){width:min(95%,480px)}
 #clan81 .crest81{display:none}
 #clan81 .clan96{margin:18px auto 0}
 #clan81 #clanTitle81{font-size:clamp(23px,7vw,35px);margin:14px 0 5px;text-align:center;letter-spacing:.04em;overflow-wrap:anywhere}

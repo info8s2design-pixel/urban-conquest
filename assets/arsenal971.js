@@ -124,7 +124,11 @@ window.openShop116=window.openArsenal971=()=>{
  }
  meta.append(make('small',online?'ONLINE':'OFFLINE'),balance);
  note.textContent=tr('Un equipaggiamento per battaglia. Assistente automatico nel Nucleo.','One equipped item per battle. Automatic assistant in Core.');
- shell.prepend(meta,tabs,status,grid,empty,range,note);box.replaceChildren(make('h2','Tactical Shop'),shell);show92('detail92');picker.onchange();filter();
+ shell.prepend(meta,tabs,status,grid,empty,range,note);const hero143=make('div','','scene96 arsenal143'),banner=make('img');
+ hero143.setAttribute('aria-hidden','true');
+ banner.alt='';banner.width=852;banner.height=210;banner.decoding='async';
+ banner.src='./assets/arsenal143.webp';hero143.append(banner);
+ box.replaceChildren(make('h2','Tactical Shop'),hero143,shell);show92('detail92');picker.onchange();filter();
  const valid=()=>own===epoch&&grid.isConnected&&panel92.open&&!box.hidden&&online===!!window.onlineMode91&&(!online||uid===ucOnline91.profile()?.id);
  async function load(action='read',id='pulse',expected=null){
   if(busy||!valid())return;busy=true;grid.querySelectorAll('button').forEach(b=>b.disabled=true);
