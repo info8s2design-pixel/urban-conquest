@@ -98,6 +98,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    }
   },lang);
   await page.evaluate(async lang=>{
+   // Earlier shop/HUD tests deliberately avoid starting MapLibre.
+   // Supply a minimal ready map for the real radar navigation and list rendering.
+   const savedMap=atlas7,savedReady=ready7;
+   const xy=[12,42];fix7=null;
+   atlas7={getCenter:()=>({lng:xy[0],lat:xy[1],toArray:()=>xy}),getZoom:()=>16,isMoving:()=>false,getLayer:()=>null,getSource:()=>null,queryRenderedFeatures:()=>[],querySourceFeatures:()=>[]};
+   ready7=true;
    panel92.close();active81(1);$('radar8').hidden=false;
    const grid=document.querySelector('.opsGrid958'),explore=grid.querySelector('.opsExplore138');
    const a=grid.getBoundingClientRect(),b=explore.getBoundingClientRect();
@@ -113,7 +119,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    }
    openBattle952();$('back92').click();await new Promise(r=>setTimeout(r,60));
    if(panel92.open||!$('radar8').hidden)throw Error('Close must return to map');
-   settings93();if(!$('radarBack138').hidden)throw Error('Back arrow leaked to settings');panel92.close();
+   settings93();if(!$('radarBack138').hidden)throw Error('Back arrow leaked to settings');panel92.close();atlas7=savedMap;ready7=savedReady;
   },lang);
   assert.deepEqual(result,[48900,null,1,7,lang]);assert.deepEqual(errors,[]);console.log('PASS',result);await page.close()
  }
