@@ -273,7 +273,7 @@ function hit7(){
  if(fight7?.online)return fireOnline913();
  if(!fight7||Date.now()<stamp7)return
  if(!allowed7())return end7('Sfida sospesa. Verifica distanza e precisione GPS.')
- stamp7=Date.now()+400;ucDefense117.shot(fight7);ucTactical116.fx(W7("arena96"),fight7.arsenal);window.ucSound936?.laser();let g=fight7;
+ stamp7=Date.now()+400;ucDefense117.shot(fight7);ucTactical116.fx(W7("arena96"),fight7.arsenal);let g=fight7;
  const hit=hybrid963Hit(aim961Angles(),Math.max(3,radius()/3),hybrid963Point(performance.now()-aim961.started,aim961.level))
  g.n--;ucDefense117.damage(g,hit)
  updateCombat924();impactCombat924(hit,g.h===g.needed);
@@ -783,7 +783,7 @@ async function beginOnline913(){
 async function fireOnline913(){
  const f=fight7;if(!f?.online||onlineBusy91||Date.now()<stamp7)return;
  if(!inSector913(f.sector))return end7('Sfida sospesa: verifica GPS');
- stamp7=Date.now()+450;ucDefense117.shot(fight7);ucTactical116.fx(W7("arena96"),fight7.arsenal);window.ucSound936?.laser();onlineBusy91=true;W7('hit7').disabled=true;
+ stamp7=Date.now()+450;ucDefense117.shot(fight7);ucTactical116.fx(W7("arena96"),fight7.arsenal);onlineBusy91=true;W7('hit7').disabled=true;
  try{const r=await window.ucOnline91.fireCombat(f.id,fix913(),aim961Angles(),Math.max(0,performance.now()-f.origin));if(fight7!==f)return;
  f.defense970=r.defense970??f.defense970;f.h=r.hits;f.n=r.shots;updateCombat924();impactCombat924(r.hit,r.status==='won');const point=W7('arena96').querySelector('i');point.style.background=r.hit?'#8fffff':'#ff793d';
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)point.animate?.([{opacity:1,transform:'scale(.4)'},{opacity:0,transform:'scale(2.6)'}],{duration:340});

@@ -99,6 +99,7 @@ window.openShop116=window.openArsenal971=()=>{
   const b=ucTactical116.stats(id,lv),img=image(id);
   img.loading='eager';art.replaceChildren(img);
   title.textContent=find(id).name+' · '+tr('Livello ','Level ')+roman[lv]+(rangeState&&!owned?tr(' · Prova',' · Trial'):'');
+  badge.textContent=tr('ARMA ATTIVA','ACTIVE WEAPON')+' · '+ucTactical116.shotLabel(id);
   meter.replaceChildren();metrics.replaceChildren();
   for(let n=1;n<=5;n++){const bar=make('i');bar.dataset.on=String(n<=lv);meter.append(bar)}
   for(const [label,value] of [
@@ -154,7 +155,7 @@ window.openShop116=window.openArsenal971=()=>{
      card.append(make('small',owned?tr('Livello ','Level ')+roman[lv]+' / V':tr('Non posseduto','Not owned'),'shopLevel116'));
      const meter=make('div','','shopMeter116');for(let i=1;i<=5;i++){const mark=make('i');mark.dataset.on=String(i<=lv);meter.append(mark)}card.append(meter)
     }
-    const desc=make('small',describe(id,lv),'arsenalDesc973');card.append(desc);
+    const desc=make('small',(device?'':ucTactical116.shotLabel(id)+' · ')+describe(id,lv),'arsenalDesc973');card.append(desc);
     if(id===assistant)card.append(make('small',tr('I Settori · II Difesa · III Luoghi e risorse · IV Reti · V Strategia','I Sectors · II Defense · III Landmarks and resources · IV Networks · V Strategy')));
     const b=button(active?(id===assistant?tr('Attivo','Active'):tr('Equipaggiato','Equipped')):owned?tr('Equipaggia','Equip'):tr('Acquista','Buy')+' · '+fmt(price)+' Ti',()=>{
      if(!owned&&!confirm(tr('Acquistare ','Buy ')+name+' · '+fmt(price)+' Ti?'))return;

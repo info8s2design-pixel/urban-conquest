@@ -111,6 +111,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    for(const option of picker.options){
     picker.value=option.value;picker.onchange();
     const img=hero.querySelector('img');await img.decode();checkFrames146();
+    if(!hero.querySelector(".badge127").textContent.includes(ucTactical116.shotLabel(option.value)))throw Error("Weapon effect description");
     if(hero.querySelectorAll('.metrics127 b').length!==4||hero.querySelectorAll('.shopMeter116 i').length!==5||hero.scrollWidth>hero.clientWidth+1||!hero.innerText.includes(option.text))throw Error('Showcase layout '+option.value);
    }
    if(saved!==localStorage.getItem('uc.fort07')||hero.querySelector('button').textContent!==(document.documentElement.lang==='en'?'Open camera':'Apri fotocamera'))throw Error('Preview state');

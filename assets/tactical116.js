@@ -8,21 +8,70 @@ function stats(id,level=1){
  return {aim:aim+2*step,ammo:ammo+(ammo&&step>=4?1:0),slow:slow+ (slow&&step?2*step:0),double:double+(double&&step>=4?1:0)}
 }
 function guide(){return tr('Shop · Acquista con titanio, equipaggia un oggetto e potenzia ogni arma fino a V (mira e bonus specifici dell’arma). Prova le armi gratis al Poligono AR in orizzontale. Il Tactical Assistant aggiunge consigli nel Nucleo. I progressi online e offline sono separati.','Shop · Spend titanium, equip one item and upgrade each weapon to V (aim and weapon-specific bonuses). Try weapons for free at the AR Range in landscape. Tactical Assistant adds tips in Core. Online and offline progress is separate.')}
+// Presentation only. Each trigger still resolves exactly one existing combat action.
+const styles149={
+ pulse:['Impulso singolo','Single pulse'],
+ plasma:['Sfera di plasma','Plasma orb'],
+ railgun:['Raggio perforante','Piercing beam'],
+ ion:['Carica ionica','Ion charge'],
+ arc:['Archi elettrici','Electric arcs'],
+ quantum:['Raffica quantistica','Quantum burst'],
+ photon:['Tracce fotoniche','Photon streaks'],
+ gravity:['Onda gravitazionale','Gravity wave'],
+ fusion:['Scia a fusione','Fusion trail'],
+ nova:['Esplosione radiale','Radial burst'],
+ singularity:['Implosione','Implosion']
+};
+function shotLabel(id){return styles149[id]?tr(...styles149[id]):''}
 function fx(host,id='pulse',point){
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const [count,spread,curve,rings]=({pulse:[1,0,0,1],plasma:[2,4,0,1],railgun:[1,0,0,0],ion:[3,7,0,2],arc:[3,12,24,0],quantum:[2,8,13,3],photon:[5,5,0,0],gravity:[1,0,0,5],fusion:[4,9,7,2],nova:[8,17,0,4],singularity:[6,6,16,6]})[id]||[1,0,0,1];
- const wrap=document.createElement('div'),c=paint8(faction);
- wrap.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:20;color:'+c;
- host.append(wrap);
- for(let i=0;i<count+rings;i++){
-  const el=document.createElement('i'),ring=i>=count,delay=(ring?i-count:i)*16;
-  el.style.cssText='position:absolute;top:50%;left:50%;box-shadow:0 0 7px currentColor,0 0 16px currentColor;'+(ring?'width:16vmin;height:16vmin;margin:-8vmin;border:2px solid;border-radius:50%':'background:white;width:2px;height:53%;transform-origin:top;rotate:'+((i-(count-1)/2)*spread)+'deg');
-  if(point){el.style.left=point.x+'px';el.style.top=point.y+'px'}
-  wrap.append(el);
-  const inward=id==='gravity'||id==='singularity';
-  el.animate(ring?[{transform:'scale('+(inward?3:.1)+')'},{transform:'scale('+(inward?.1:3)+')',opacity:0}]:[{transform:'translateY(90%)'},{transform:'skewX('+(i%2?curve:-curve)+'deg)'},{transform:'scaleY(.04)',opacity:0}],{duration:280,delay,fill:'both'})
+ if(!Object.hasOwn(styles149,id))id='pulse';
+ window.ucSound936?.laser(id);
+ if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
+ const low=document.documentElement.dataset.battery946==='yes'||document.documentElement.dataset.quality946==='low';
+ const w=host.clientWidth,h=host.clientHeight,x=point?.x??w/2,y=point?.y??h/2;
+ const dx=w/2-x,dy=h-y,length=Math.hypot(dx,dy),angle=-Math.atan2(dx,dy);
+ const layer=document.createElement('div');
+ layer.dataset.shot149=id;layer.setAttribute('aria-hidden','true');
+ layer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:20;color:'+paint8(faction);
+ host.append(layer);
+ function spark(css,frames,ms,delay=0){
+  const node=document.createElement('i');
+  node.style.cssText='position:absolute;box-sizing:border-box;left:'+x+'px;top:'+y+'px;box-shadow:0 0 7px currentColor;'+css;
+  layer.append(node);
+  node.animate(frames,{duration:ms,delay,fill:'both',easing:'ease-out'})
  }
- setTimeout(()=>wrap.remove(),450)
+ const ring=(size,delay=0,inward=false,extra='')=>spark('border:2px solid;border-radius:50%;width:'+size+'vmin;height:'+size+'vmin;translate:-50% -50%;'+extra,
+ [{transform:inward?'scale(1)':'scale(.08)',opacity:.95},{transform:inward?'scale(.05)':'scale(1)',opacity:0}],320,delay);
+ function beam(width,delay=0,offset=0,extra=''){
+  spark('height:'+length+'px;width:'+width+'px;margin-left:'+(-width/2)+'px;transform-origin:top;rotate:'+(angle+offset)+'rad;background:linear-gradient(90deg,currentColor,white,currentColor);'+extra,
+  [{opacity:1,transform:'scaleX(1.3)'},{opacity:0,transform:'scaleX(.1)'}],205,delay)
+ }
+ function bolt(size,delay=0,offset=0,extra=''){
+  spark('width:'+size+'px;height:'+size+'px;translate:-50% -50%;border-radius:50%;background:radial-gradient(white 12%,currentColor 55%,transparent 72%);'+extra,
+   [{transform:'translate('+(dx+offset)+'px,'+dy+'px) scale(1.5)'},{transform:'translate(0,0)',offset:.8},{opacity:0,transform:'scale(.4)'}],185,delay)
+ }
+ switch(id){
+  case 'pulse':bolt(13);ring(11,110);break;
+  case 'plasma':bolt(39);ring(24,125,false,'background:currentColor;opacity:.5');break;
+  case 'railgun':beam(6);beam(20,0,0,'background:linear-gradient(90deg,currentColor,transparent 12% 88%,currentColor)');break;
+  case 'ion':ring(29,0,true,'border-style:dashed');beam(12,180);ring(14,195);break;
+  case 'arc':
+   for(const a of [-.055,.055])beam(36,a>0?45:0,a,'background:currentColor;filter:drop-shadow(0 0 3px white);clip-path:polygon(50% 0,12% 28%,68% 24%,4% 62%,70% 59%,50% 100%,85% 55%,21% 58%,85% 20%,28% 24%)');
+   break;
+  case 'quantum':for(const i of [-1,0,1])bolt(17,(i+1)*50,i*110,'border-radius:20%;border:1px solid white');break;
+  case 'photon':for(let i=0;i<4;i++)beam(3,i*65,i%2?.04:-.04);break;
+  case 'gravity':for(const i of [0,1,2])ring(34,i*70,true,'scale:1 .38;rotate:-18deg');break;
+  case 'fusion':beam(11,0,0,'background:linear-gradient(currentColor,transparent);border-radius:100%');bolt(26);ring(26,140);ring(16,190);break;
+  case 'nova':
+   beam(4);ring(36,65);
+   for(let i=0;i<(low?6:12);i++)spark('width:3px;height:7vmin;rotate:'+i*(low?60:30)+'deg;transform-origin:top;background:white',
+    [{transform:'translateY(0)'},{opacity:0,transform:'translateY(15vmin)'}],250,70);
+   break;
+  case 'singularity':ring(38,0,true,'border-style:dotted');ring(23,60,true,'rotate:32deg;scale:1 .45');
+   spark('width:12vmin;height:12vmin;translate:-50% -50%;background:#000;border-radius:50%;border:2px solid;box-shadow:0 0 15px currentColor,inset 0 0 8px currentColor',
+    [{transform:'scale(.1)'},{transform:'scale(1)'},{transform:'scale(0)'}],420);break
+ }
+ setTimeout(()=>layer.remove(),530)
 }
 async function assist(host){
  host.querySelector('.assistant116')?.remove();
@@ -74,7 +123,7 @@ async function assist(host){
   if(voice){const b=document.createElement('button');b.textContent=tr('Ascolta / Ferma','Listen / Stop');b.onclick=()=>{if(speechSynthesis.speaking)return speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(tips.map(t=>t.label).join('. '));u.voice=voice;u.lang=voice.lang;speechSynthesis.speak(u)};el.append(b)}
  }catch{el.remove()}
 }
-return {guide:()=>guide()+' '+ucDefense117.guide(),stats,assist,fx}
+return {guide:()=>guide()+' '+ucDefense117.guide(),stats,assist,fx,shotLabel}
 })();
 
 // Training owns a single small 3D viewport. No world, account or inventory writes.
@@ -151,7 +200,7 @@ window.droneTraining148=function(d,mode,weapon,level,tr,close){
  function shoot(){
   if(ended||delay>0||!landscape.matches||t-lastShot<Math.max(.09,.18-stats.ammo*.015))return;
   lastShot=t;shots++;
-  ucTactical116.fx(d,weapon,{x:ax,y:ay});window.ucSound936?.laser();
+  ucTactical116.fx(d,weapon,{x:ax,y:ay});
   const r=target.offsetWidth*(.36+stats.aim/200);
   if(Math.hypot((ax-x)/r,(ay-y)/(r*.67))>1)return;
   hits++;hp-=1+(shots<=stats.double?1:0);bar.value=Math.max(0,hp);score+=10;
