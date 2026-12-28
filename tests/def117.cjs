@@ -56,6 +56,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     window.ucOnline91={...api,profile:()=>({id:'test'}),clan:async()=>joined?{name:'Test',tag:'UC',members:[],role:'member',xp:0,towers:0}:{}};
     openClan916();await new Promise(r=>setTimeout(r,120));
     const banner=document.querySelector('#detail92 .clanIdentity943'),mark=banner?.querySelector('svg');
+    if([...document.querySelectorAll('#detail92 button')].some(b=>['Difese clan','Clan defenses'].includes(b.textContent.trim())))throw Error('Obsolete clan defense shortcut');
+    if(parseFloat(getComputedStyle(document.querySelector('#detail92 .clanActions992')).columnGap)<10)throw Error('Clan button spacing');
     if(!mark||!getComputedStyle(banner,'::before').backgroundImage.includes('scene-02.webp'))throw Error('Restored clan artwork');
     const background=new Image();background.src='./assets/intro987/scene-02.webp';await background.decode();
     if(getComputedStyle(mark).fill!==getComputedStyle(mark).color)throw Error('Clan faction color');
