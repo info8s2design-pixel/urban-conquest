@@ -20,7 +20,13 @@ gps92.onchange=()=>{
  try{localStorage.setItem('uc.gps81',gps92.checked?'yes':'no')}
  catch{gps92.checked=false;$('appStatus85').textContent='Preferenza non salvata.'}
 };
-function show92(id){
+function show92(id,fromRadar=false){
+ const radarBack=$('radarBack138'),en=document.documentElement.lang==='en';
+ radarBack.hidden=!(id==='detail92'&&fromRadar&&live7&&!fight7);
+ radarBack.title=en?'Back to Battle Radar':'Torna a Battaglia · Radar';
+ radarBack.setAttribute('aria-label',radarBack.title);
+ panel92.classList.toggle('radarBack138',!radarBack.hidden);
+
  if(id!=='detail92'){++intelEpoch919;++rankEpoch915;++progressEpoch98;++missionsEpoch920;++badgeEpoch923;}
  for(const name of panes92)$(name).hidden=name!==id&&name!=='appSettings85';
  $('settingsNav99').hidden=id!=='settings92';$('home92').hidden=page81===-1;$('resume99').hidden=page81===-1;$('prefs93').hidden=id==='settings92';
@@ -80,6 +86,7 @@ $('solo92').onclick=()=>{window.startGPS979=false;const box=$('detail92'),tr=(it
 $('options92').onclick=settings93;
 $('check92').onclick=()=>{$('options92').click();$('update85').click()};
 $('back92').onclick=$('resume99').onclick=()=>panel92.close();
+$('radarBack138').onclick=()=>{if(!live7||fight7||onlineBusy91)return;++intelEpoch919;++rankEpoch915;++progressEpoch98;++missionsEpoch920;++badgeEpoch923;go81(1)};
 $('home92').onclick=main92;
 function rememberMode93(mode){
  try{if(mode)localStorage.setItem('uc.mode93',mode);else localStorage.removeItem('uc.mode93')}catch{}
@@ -314,7 +321,7 @@ function openIntel919(npcOnly=false){
  for(const ev of r.events.filter(e=>!npcOnly||/NPC/i.test(e.detail))){const row=el('article','','intelRow919'+(ev.seen?'':' intelNew919'));const kind=({capture:'CONQUISTA',lost:'TERRITORIO PERSO',victory:'VITTORIA',attack:'ATTACCO NEMICO',battle:'BATTAGLIA',defeat:'SCONFITTA',defended:'DIFESA',upgrade:'RINFORZO',clan_join:'CLAN',clan_leave:'CLAN',clan_role:'RUOLI',clan_leader:'LEADER'})[ev.kind]||'EVENTO';row.dataset.kind=ev.kind;row.append(el('small',/Assedio NPC/i.test(ev.detail)?'ASSEDIO NPC':kind),el('strong',ev.detail),el('small',new Date(ev.created_at).toLocaleString('it-IT')));list.append(row)}
  if(!list.childElementCount)list.append(el('p',npcOnly?'Nessun avviso NPC negli ultimi 50 eventi.':'Nessun evento registrato.'));
  }catch(e){if(valid())status.textContent='Registro non disponibile: '+e.message}finally{busy=false;refresh.disabled=false;seen.disabled=last===null}}
- refresh.onclick=()=>load();seen.onclick=()=>load(true);show92('detail92');load();
+ refresh.onclick=()=>load();seen.onclick=()=>load(true);show92('detail92',npcOnly);load();
 }
 setInterval(pollIntel919,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollIntel919()});
@@ -347,7 +354,7 @@ function openMissions920(){
  }catch(e){if(valid()){status.textContent='Missioni non disponibili: '+e.message;list.replaceChildren()}}
  finally{busy=false;for(const b of [...btns,refresh,core])b.disabled=false}
  }
- refresh.onclick=()=>load();show92('detail92');load();
+ refresh.onclick=()=>load();show92('detail92',true);load();
 }
 
 function renderGeo921(box,epoch){
@@ -619,7 +626,7 @@ function openBattle952(){
  const names={capture:'Conquista',victory:'Vittoria',defeat:'Sconfitta',lost:'Territorio perso',attack:'Attacco ricevuto',battle:'Attacco avviato',defended:'Difesa riuscita',upgrade:'Rinforzo',resource:'Raccolta',interrupted:'Interruzione'};
  const title=el('h2','Battle History'),status=el('p','','rankStatus915'),summary=el('div','','battleSummary952'),controls=el('div','','rankTabs915'),select=el('select'),refresh=el('button','Aggiorna'),list=el('div','','intelList919');
  select.setAttribute('aria-label','Filtra operazioni');for(const [v,t] of [['all','Tutte le operazioni'],...Object.entries(names)]){const o=el('option',t);o.value=v;select.append(o)}controls.append(select,refresh);const hero=el('div','','energy970');
- box.append(title,status,hero,summary,controls,list);show92('detail92');
+ box.append(title,status,hero,summary,controls,list);show92('detail92',true);
  let rows=[],busy=false;const valid=()=>list.isConnected&&panel92.open&&!box.hidden&&online===!!window.onlineMode91&&(!online||window.ucOnline91.profile()?.id===uid);
  function render(){if(!valid())return;summary.replaceChildren();for(const [label,k] of [['Vittorie','victory'],['Conquiste','capture'],['Sconfitte','defeat'],['Difese','defended']]){const cell=el('div');cell.append(el('strong',String(rows.filter(r=>r.kind===k).length)),el('small',label));summary.append(cell)}list.replaceChildren();const filtered=rows.filter(r=>select.value==='all'||r.kind===select.value);for(const r of filtered){const row=el('article','','intelRow919');row.dataset.kind=r.kind;row.append(el('small',names[r.kind]),el('strong',r.detail),el('small',new Date(r.created_at).toLocaleString('it-IT')));if(r.sector)row.append(el('small','Settore: '+r.sector));if(Number.isFinite(r.ti)&&Number.isFinite(r.xp))row.append(el('small',(r.ti>0?'+':'')+r.ti+' Ti · +'+r.xp+' XP'));list.append(row)}if(!filtered.length)list.append(el('p','Nessuna operazione per questo filtro.'))}
  async function load(){if(busy)return;busy=true;refresh.disabled=true;status.textContent='Caricamento…';try{const r=online?(await window.ucOnline91.intelligence()).events:localBattle952();if(!valid())return;rows=r.filter(e=>Object.prototype.hasOwnProperty.call(names,e.kind));status.textContent=online?'Online · Operazioni negli ultimi 50 eventi server · Ricompense non disponibili nel registro':'Offline · Ultime 200 operazioni locali';render()}catch(e){if(valid())status.textContent='Registro non disponibile: '+e.message}finally{busy=false;refresh.disabled=false}}
@@ -705,7 +712,7 @@ function openNetwork954(){
  const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
  const title=el('h2','Territory Network'),status=el('p','','rankStatus915'),summary=el('div','','battleSummary952'),controls=el('div','','rankTabs915'),refresh=el('button','Aggiorna rete'),scope=el('select'),list=el('div','','networkList954');
  for(const [v,t] of [['all','Tutta la fazione'],['connected','Reti connesse'],['bridges','Torri strategiche'],['isolated','Torri isolate'],['expansion','Espansione strategica']]){const o=el('option',t);o.value=v;scope.append(o)}scope.setAttribute('aria-label','Filtro rete territoriale');controls.append(scope,refresh);const hero=el('div','','energy970');
- box.append(title,status,hero,summary,controls,list);show92('detail92');
+ box.append(title,status,hero,summary,controls,list);show92('detail92',true);
  const valid=()=>list.isConnected&&panel92.open&&!box.hidden&&online===!!window.onlineMode91;
  function render(){if(!valid())return;const data=network970(faction),top=data.groups[0];
  hero.replaceChildren(el('strong','⚡ ENERGY NETWORK'),el('small',top?'Rete maggiore · '+top.keys.length+' '+(top.keys.length===1?'torre':'torri')+' · '+data.strategic.size+' strategiche':'Costruisci la prima torre per iniziare.'));
@@ -741,7 +748,7 @@ function openDefense955(){
  const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
  const title=el('h2','Defense Center'),status=el('p','','rankStatus915'),summary=el('div','','battleSummary952'),controls=el('div','','rankTabs915'),filter=el('select'),refresh=el('button','Aggiorna'),list=el('div','','networkList954'),events=el('div','','intelList919');
  for(const [v,t] of [['all','Tutte le torri'],['high','Vulnerabilità alta'],['medium','Vulnerabilità media'],['low','Vulnerabilità bassa'],['isolated','Torri isolate'],['max','Difesa massima']]){const o=el('option',t);o.value=v;filter.append(o)}
- filter.setAttribute('aria-label','Filtro difese');controls.append(filter,refresh);box.append(title,status,summary,controls,list,el('h3','Eventi difensivi recenti'),events);show92('detail92');
+ filter.setAttribute('aria-label','Filtro difese');controls.append(filter,refresh);box.append(title,status,summary,controls,list,el('h3','Eventi difensivi recenti'),events);show92('detail92',true);
  const valid=()=>list.isConnected&&panel92.open&&!box.hidden&&online===!!window.onlineMode91&&(!online||window.ucOnline91.profile()?.id===uid);
  const labels={high:'Alta',medium:'Media',low:'Bassa'};
  function render(){if(!valid())return;const rows=defenseState955(state8.cells,faction,online,uid),balance=online?(window.ucOnline91.profile()?.titanium??0):d.ti;status.textContent=online?(onlineReady91?'Online · Le tue torri nell’area caricata':'Online · Dati non sincronizzati, analisi indicativa'):'Offline · Torri locali della tua fazione';
@@ -761,7 +768,7 @@ function openSupply956(selected=null){
  const online=!!window.onlineMode91,box=$('detail92');++intelEpoch919;++rankEpoch915;++progressEpoch98;active81(0);$('radar8').hidden=true;box.replaceChildren();
  const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
  const title=el('h2','Supply Drop'),status=el('p','','rankStatus915'),summary=el('div','','battleSummary952'),refresh=el('button','Aggiorna rifornimenti'),list=el('div','','networkList954');
- box.append(title,status,summary,refresh,list);show92('detail92');
+ box.append(title,status,summary,refresh,list);show92('detail92',true);
  const valid=()=>list.isConnected&&panel92.open&&!box.hidden&&online===!!window.onlineMode91;
  function render(){if(!valid())return;const rows=supplyDrops956();summary.replaceChildren();list.replaceChildren();
  const minutes=Math.ceil(((supplyWindow956()+1)*21600000-Date.now())/60000);
@@ -785,7 +792,7 @@ function openEvents134(){
  const uid=window.ucOnline91.profile().id; ++intelEpoch919;++rankEpoch915;++progressEpoch98;active81(0);$('radar8').hidden=true;
  const box=$('detail92'),el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;e.translate=false;return e};
  const title=el('h2','Event Intelligence'),status=el('p','','rankStatus915'),body=el('div','','networkList954'),refresh=el('button',tr('Aggiorna','Refresh')),back=el('button',tr('Torna al radar','Back to radar'));
- box.replaceChildren(title,status,body,refresh,back);show92('detail92');back.onclick=()=>go81(1);
+ box.replaceChildren(title,status,body,refresh,back);show92('detail92',true);back.onclick=()=>go81(1);
  const valid=()=>body.isConnected&&panel92.open&&window.onlineMode91&&window.ucOnline91.profile()?.id===uid;let busy=false;
  const events={collect:['Titanium Rush',tr('Raccogli titanio in 3 settori distinti','Collect titanium in 3 distinct sectors')],capture:['Territory Offensive',tr('Conquista 3 settori distinti','Capture 3 distinct sectors')],upgrade:['Network Expansion',tr('Potenzia 2 torri distinte','Upgrade 2 distinct towers')]};
  async function load(claim=null){if(busy)return;busy=true;refresh.disabled=true;const old=body.querySelector('button');if(old)old.disabled=true;status.textContent=tr('Sincronizzazione…','Synchronizing…');
@@ -804,7 +811,7 @@ function openSeason133(){
  ++intelEpoch919;++rankEpoch915;++progressEpoch98;
  const box=$('detail92'),el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;e.translate=false;return e};
  const title=el('h2','Faction War · '+tr('Stagione','Season')),status=el('p','','rankStatus915'),summary=el('div','','battleSummary952'),list=el('div','','networkList954'),nav=el('div','','rankTabs915'),prev=el('button',tr('Precedente','Previous')),next=el('button',tr('Successiva','Next')),back=el('button',tr('Dominio territoriale','Territorial control')),refresh=el('button',tr('Aggiorna','Refresh'));
- nav.append(prev,next,refresh);box.replaceChildren(title,status,summary,list,nav,back);show92('detail92');back.onclick=openFactionWar957;
+ nav.append(prev,next,refresh);box.replaceChildren(title,status,summary,list,nav,back);show92('detail92',true);back.onclick=openFactionWar957;
  let selected=null,epoch=0,current=1;
  const valid=()=>list.isConnected&&panel92.open&&window.ucOnline91.profile()?.id===uid;
  async function load(n){const id=++epoch;status.textContent=tr('Sincronizzazione…','Synchronizing…');prev.disabled=next.disabled=refresh.disabled=true;
@@ -824,7 +831,7 @@ function openFactionWar957(){
  ++intelEpoch919;++rankEpoch915;++progressEpoch98;active81(0);$('radar8').hidden=true;
  const box=$('detail92');box.replaceChildren();const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
  const title=el('h2','Faction War'),art=el('div','','scene96 battle96'),status=el('p','','rankStatus915'),summary=el('div','','battleSummary952'),scope=el('select'),refresh=el('button','Aggiorna guerra'),controls=el('div','','rankTabs915'),bar=el('div','','warShare957'),list=el('div','','networkList954'),objective=el('div','','networkRow954');
- for(const [v,t] of (online?[['world','Mondiale'],['local','Zona 25 km'],['country','Nazionale']]:[['offline','Partita offline']])){const o=el('option',t);o.value=v;scope.append(o)}scope.setAttribute('aria-label','Area guerra');controls.append(scope,refresh);if(online){const season=el('button',document.documentElement.lang==='en'?'Seasonal war':'Guerra stagionale');season.translate=false;season.onclick=openSeason133;controls.append(season)}box.append(title,art,controls,status,summary,bar,list,objective);show92('detail92');
+ for(const [v,t] of (online?[['world','Mondiale'],['local','Zona 25 km'],['country','Nazionale']]:[['offline','Partita offline']])){const o=el('option',t);o.value=v;scope.append(o)}scope.setAttribute('aria-label','Area guerra');controls.append(scope,refresh);if(online){const season=el('button',document.documentElement.lang==='en'?'Seasonal war':'Guerra stagionale');season.translate=false;season.onclick=openSeason133;controls.append(season)}box.append(title,art,controls,status,summary,bar,list,objective);show92('detail92',true);
  let epoch=0;const valid=()=>list.isConnected&&panel92.open&&!box.hidden&&online===!!window.onlineMode91&&(!online||window.ucOnline91.profile()?.id===uid);
  function render(raw){if(!valid())return;const rows=teams.map((name,i)=>{const a=raw.find(x=>Number(x.faction)===i)||{};return {id:i,name,towers:Math.max(0,Number(a.towers)||0),agents:online?Math.max(0,Number(a.agents)||0):null,xp:scope.value==='world'?Math.max(0,Number(a.xp)||0):null}}).sort((a,b)=>b.towers-a.towers||a.id-b.id),total=rows.reduce((n,r)=>n+r.towers,0),mine=rows.find(r=>r.id===faction),leader=rows[0],leaders=rows.filter(r=>r.towers===leader.towers),rank=1+rows.filter(r=>r.towers>mine.towers).length;
  summary.replaceChildren();bar.replaceChildren();list.replaceChildren();objective.replaceChildren();

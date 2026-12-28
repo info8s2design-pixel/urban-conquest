@@ -83,7 +83,7 @@ function currentZone986(view){const w=view.getWest(),s=view.getSouth(),n=view.ge
 const countryNames986=typeof Intl.DisplayNames==='function'?new Intl.DisplayNames(['it'],{type:'region'}):null;
 function countryName986(code){try{return countryNames986?.of(code)||code}catch{return code}}
 function fold986(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it')}
-function openExplorer986(){
+function openExplorer986(fromRadar=false){
  if(!map||!live7||fight7)return;
  const box=document.getElementById('detail92');if(!box)return;
  ++badgeEpoch923;++progressEpoch98;++rankEpoch915;++intelEpoch919;++missionsEpoch920;
@@ -108,7 +108,7 @@ function openExplorer986(){
  if(!matched.length&&!found.length)results.append(el('p','Nessun risultato nel catalogo.'));
  if(!online)results.append(el('small','Offline: ricerca limitata alle anteprime locali. Le quantità globali sono uno snapshot del catalogo online.'));
  }catch(err){if(e===searchEpoch986&&current())status.textContent='Ricerca online non disponibile. Riprova.'}};
- const note=el('small','I numeri sulla mappa raggruppano i Landmark per area; aumenta lo zoom per vederli singolarmente.');box.replaceChildren(title,intro,form,filterLabel,select,note,results,close);show92('detail92');addCountries(countries());
+ const note=el('small','I numeri sulla mappa raggruppano i Landmark per area; aumenta lo zoom per vederli singolarmente.');box.replaceChildren(title,intro,form,filterLabel,select,note,results,close);show92('detail92',fromRadar);addCountries(countries());
 }
 
 const style=document.createElement('style');style.textContent=`
