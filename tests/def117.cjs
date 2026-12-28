@@ -73,7 +73,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    const wait=ms=>new Promise(r=>setTimeout(r,ms));
    const check=(expanded)=>{
     if(toggle.getAttribute('aria-expanded')!==String(expanded)||goal7.sector!==sector)throw Error('HUD state');
-    if(!panel.offsetHeight||panel.offsetHeight>$('world').clientHeight*(expanded?.35:.20)+1||panel.scrollWidth>panel.clientWidth+1)throw Error('HUD dimensions');
+    const desktop=matchMedia('(min-width:1000px) and (min-height:600px) and (hover:hover) and (pointer:fine)').matches&&!document.documentElement.classList.contains('native940');
+    const limit=desktop&&expanded?innerHeight-180:$('world').clientHeight*(expanded?.35:.20);
+    if(!panel.offsetHeight||panel.offsetHeight>limit+1||panel.scrollWidth>panel.clientWidth+1)throw Error('HUD dimensions');
+    if(desktop&&expanded&&panel.offsetHeight<limit-2&&panel.scrollHeight>panel.clientHeight+2)throw Error('HUD unnecessary desktop scrolling');
     const cells=[...$('tacticalStats948').children].filter(x=>x.offsetHeight);
     if(cells.length<3||(!expanded&&cells.length!==3)||new Set(cells.slice(0,3).map(x=>x.offsetTop)).size!==1)throw Error('HUD metrics');
    };
