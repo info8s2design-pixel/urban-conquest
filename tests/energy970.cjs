@@ -39,4 +39,4 @@ vm.runInContext(game.slice(game.indexOf('function selected128()'),game.indexOf('
 for(owner of [0,1,2,3,-1]){env.selected128();assert.equal(selected,env.colors[owner]||'#fff')}
 console.log('PASS map pause and resume, low power, motion preference, combat, background and ownership changes');
 
-assert.ok(game.includes("'selectedGlow129'"));assert.ok(game.includes("'line-color':'#101014'"));
+assert.ok(game.includes("'selectedGlow129'"));assert.ok(game.includes("layer('selectedEdge97','line','selected97',{'line-color':['get','t']"));
