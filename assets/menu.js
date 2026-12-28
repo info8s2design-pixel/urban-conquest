@@ -429,17 +429,17 @@ $('sound924').onchange=()=>{try{localStorage.setItem('uc.effects924',$('sound924
 
 const tutorialSteps925=[
  ['Tactical Shop',null],
- ['Benvenuto agente','Scegli una delle quattro fazioni. Online salvi il profilo e competi con altri agenti; offline giochi localmente. I progressi delle due modalità sono separati.'],
+ ['Benvenuto agente','Scegli una delle quattro fazioni. Online competi con altri agenti; in Addestramento provi il poligono AR senza modificare titanio, XP o territori.'],
  ['Esplora la mappa','Attiva il GPS preciso. Sposta la mappa per esplorare, usa il pulsante di centratura per tornare alla posizione reale. Per conquistare devi essere fisicamente nel settore.'],
  ['Conquista e risorse','In modalità online, raggiungi un settore neutrale con GPS preciso e seleziona Conquista settore. Le torri alleate permettono di raccogliere 25 Ti più il bonus di rete una volta al giorno per settore, le tue torri possono essere rinforzate.'],
  ['Combattimento','Raggiungi un settore nemico e avvia la battaglia. Premi Fuoco quando il cursore entra nella fascia azzurra. Il server determina i colpi online. La modalità AR Camera è opzionale e non usa ancoraggio spaziale.'],
  ['Nucleo e missioni','Potenzia Estrattore, Scudo e Radar usando titanio. Le missioni giornaliere e settimanali si riscattano dal pannello Missioni. I progressi e i premi online sono verificati dal server.'],
- ['Clan e classifiche','Crea o raggiungi un clan con tag o invito. Consulta le classifiche globali, nazionali e locali; le zone locali hanno raggio di 25 km dal centro della mappa.'],
+ ['Clan e classifiche','Crea o raggiungi un clan con tag o invito. Clan Intelligence mostra punti stagionali, contributi e missioni cooperative. I punti restano al clan rappresentato al momento dell’azione.'],
  ['Profilo e notifiche','Consulta i badge nel Profilo agente. I chilometri validati si accumulano durante il gioco online. La campanella mostra gli eventi personali registrati sul server.'],
  ['Agent Evolution','25 gradi fino al livello 200; il prestigio successivo è cosmetico. I livelli online e offline usano progressioni separate.'],
- ['Centro operativo','In Battaglia trovi Battle History, Territory Network e Defense Center. Le vulnerabilità sono stime: i livelli difensivi non rappresentano punti vita.'],
+ ['Centro operativo','In Battaglia trovi anche Event Intelligence: dal 1 gennaio 2027 gli eventi ruotano ogni giorno alle 00:00 UTC. Completa gli obiettivi e riscuoti il titanio prima della scadenza.'],
  ['Supply Drop','Offline: casse da 50 Ti, massimo tre al giorno, rotazione ogni sei ore. Online: 25 Ti di base più il bonus di produzione della rete.'],
- ['Faction War','Un punto per torre controllata. Online consulta la competizione mondiale, nazionale o locale; offline solo la tua partita. Non sono previsti premi stagionali.'],
+ ['Faction War','Il dominio territoriale resta separato dalla guerra stagionale di 30 giorni. Dal 1 gennaio 2027: conquista neutrale +10 PT, nemica +30 PT, potenziamento +5 PT. I progressi e i territori non si azzerano.'],
  ['Gioca in sicurezza','Gioca da fermo in luoghi pubblici accessibili. Non giocare guidando, attraversando strade o entrando in proprietà private. Non falsificare il GPS, automatizzare i colpi o condividere credenziali. La fotocamera non registra né invia immagini.']
 ];
 function openTutorial925(first=false){
@@ -476,12 +476,12 @@ const story926=[
   [
     "CONQUISTA TERRITORIALE",
     "Raggiungi. Conquista. Difendi.",
-    "Occupa settori neutrali, costruisci torri, raccogli titanio e proteggi le conquiste della tua fazione."
+    "Conquista settori reali, costruisci torri e raccogli titanio. Il pannello tattico mostra difese, rete e bonus."
   ],
   [
     "GUERRA TATTICA",
     "Il futuro si decide sul campo",
-    "Combatti con il tuo arsenale, usa la modalità AR e consulta l’intelligence NPC. Sfrutta tempismo e potenziamenti."
+    "Potenzia le armi, installa difese sulle torri e affronta combattimenti AR. Allenati nel poligono senza perdere risorse."
   ],
   [
     "RETE ENERGETICA",
@@ -491,12 +491,12 @@ const story926=[
   [
     "GUERRA TRA FAZIONI",
     "Insieme dominiamo",
-    "Crea un clan, collabora alle missioni e confronta la tua fazione nelle classifiche locali e mondiali."
+    "Competi nelle stagioni di 30 giorni. Unisciti a un clan, completa operazioni cooperative e contribuisci alla classifica della fazione."
   ],
   [
     "EVOLUZIONE AGENTE",
     "Il potere cresce con te",
-    "Potenzia il Nucleo, accumula esperienza, aumenta di grado e conquista nuove medaglie."
+    "Potenzia il Nucleo, aumenta di grado e conquista medaglie. Gli eventi giornalieri offrono nuovi obiettivi e ricompense in titanio."
   ],
   [
     "LA TUA MISSIONE",
