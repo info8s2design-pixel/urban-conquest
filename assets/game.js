@@ -1138,3 +1138,34 @@ async function calibrate961(){if(!aim961)return;const a=aim961;try{if(typeof Dev
 function stopAim961(){if(aim961)cancelAnimationFrame(aim961.frame);window.removeEventListener('deviceorientation',orientation961);aim961=null;const a=W7('arena96');if(a){delete a.dataset.aim;a.classList.remove('manual961')}}
 function startAim961(){stopAim961();aim961={x:14,y:0,alpha:null,beta:null,sensor:false,drag:null,started:performance.now(),level:fight7.defenseLevel||Math.max(1,Math.min(10,state8.cells[goal7?.sector]?.level||1)),frame:0};const a=W7('arena96');a.classList.add('manual961');W7('ar914').hidden=false;W7('ar914').style.setProperty('--enemy914',paint8(owner8(goal7?.sector)));window.addEventListener('deviceorientation',orientation961);startTower924();const a0=aim961;function animate(){if(aim961!==a0||!fight7)return;const now=performance.now();if(!document.hidden&&now-(a0.lastPaint126||0)>=1000/Math.max(30,window.ucPerf946?.fps()||30)-1){a0.lastPaint126=now;renderAim961()}a0.frame=requestAnimationFrame(animate)}animate()}
 (function(){const arena=W7('arena96');arena.addEventListener('pointerdown',e=>{if(!aim961||e.target.closest('button'))return;aim961.drag={id:e.pointerId,x:e.clientX,y:e.clientY};arena.setPointerCapture?.(e.pointerId)});arena.addEventListener('pointermove',e=>{const a=aim961;if(!a||!a.drag||a.drag.id!==e.pointerId)return;a.x=clamp961(a.x+(e.clientX-a.drag.x)*70/arena.clientWidth,-180,180);a.y=clamp961(a.y-(e.clientY-a.drag.y)*70/arena.clientHeight,-90,90);a.drag.x=e.clientX;a.drag.y=e.clientY;a.alpha=null;a.beta=null;renderAim961()});for(const ev of ['pointerup','pointercancel','lostpointercapture'])arena.addEventListener(ev,()=>{if(aim961)aim961.drag=null})})();
+
+// Event presentation is advisory only. The server remains authoritative.
+var eventVisual137={uid:null,data:null,end:0,retry:0,busy:false};
+function eventCandidate137(owner,tower,uid,kind,team){
+ if(kind==='collect')return !!tower&&owner===team;
+ if(kind==='capture')return owner!==team;
+ if(kind==='upgrade')return !!tower&&owner===team&&tower.ownerId===uid&&Number(tower.level)<10;
+ return false;
+}
+function eventVisualTick137(){
+ const b=W7('eventChip137'),note=W7('eventHint137');if(!b||!note)return;
+ const uid=window.onlineMode91?window.ucOnline91?.profile()?.id:null;
+ const s=eventVisual137;
+ if(uid!==s.uid){s.uid=uid;s.data=null;s.end=0;s.retry=0;}
+ const visible=!!uid&&live7&&!fight7&&!document.hidden&&!W7('world').hidden;
+ if(!visible){b.hidden=note.hidden=true;return}
+ if(Date.now()>=s.retry&&!s.busy&&!onlineBusy91){
+  s.busy=true;s.retry=Date.now()+60000;
+  window.ucOnline91.event134().then(r=>{if(s.uid!==uid)return;s.data=r;s.end=Date.now()+Math.max(0,Date.parse(r.end+'T00:00:00Z')-Date.parse(r.now));}).catch(()=>{if(s.uid===uid){s.data=null;s.end=0}}).finally(()=>{s.busy=false;});
+ }
+ const r=s.data;if(!r?.active||!Number.isFinite(s.end)||s.end<=Date.now()){b.hidden=note.hidden=true;return}
+ const en=document.documentElement.lang==='en',names={collect:'Titanium Rush',capture:'Territory Offensive',upgrade:'Network Expansion'},icons={collect:'◆',capture:'◎',upgrade:'⬡'},name=names[r.kind];
+ if(!name){b.hidden=note.hidden=true;return}
+ const minutes=Math.ceil((s.end-Date.now())/60000),progress=Math.min(r.progress,r.goal)+'/'+r.goal;
+ b.hidden=false;b.textContent=icons[r.kind]+' '+name+' · '+progress+' · '+Math.floor(minutes/60)+'h '+minutes%60+'m';b.title=en?'Open Event Intelligence':'Apri Event Intelligence';b.setAttribute('aria-label',b.title+' · '+b.textContent);
+ const k=goal7?.sector,tower=k?state8.cells[k]:null,owner=k?owner8(k):null;
+ const candidate=!!k&&!goal7.inspect&&onlineReady91&&!!atlas7&&atlas7.getZoom()>=10&&!r.claimed&&r.progress<r.goal&&eventCandidate137(owner,tower,uid,r.kind,faction);
+ note.hidden=!candidate;
+ if(candidate)note.textContent=icons[r.kind]+' '+(en?'Potential event objective':'Possibile obiettivo evento')+' · '+progress;
+}
+setInterval(eventVisualTick137,1000);
