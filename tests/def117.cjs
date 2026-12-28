@@ -138,7 +138,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    let requested=null;window.ucOnline91={...api,profile:()=>({...p,faction}),progressionLoad:async()=>p,upgrade:async kind=>{requested=kind;return {...p,levels:[7,4,20]}},season133:async()=>({now:'2027-01-02T00:00:00Z',start:'2027-01-01',me:850})};
    for(let i=0;i<4;i++){faction=i;theme95();openProgress98('core');await new Promise(r=>setTimeout(r,80));
     const host=$('detail92'),fusion=host.querySelector('.coreFusion141'),meters=[...host.querySelectorAll('.coreMeter141')];
-    if(!fusion?.querySelector('svg')||!fusion.innerText.includes(teams[i])||meters.length!==3||meters.map(m=>m.querySelectorAll('.filled').length).join(',')!=='6,4,20')throw Error('Core faction or meters');
+    if(!fusion?.querySelector('svg')||fusion.querySelector('strong,small')||!$('panelTitle941').textContent.includes((lang==='en'?'Core':'Nucleo')+' · '+teams[i]+'\n'+(lang==='en'?'System levels':'Livelli sistemi')+' · 30/60')||meters.length!==3||meters.map(m=>m.querySelectorAll('.filled').length).join(',')!=='6,4,20')throw Error('Core faction or meters');
     if(getComputedStyle(fusion).color!==getComputedStyle(document.documentElement).getPropertyValue('--team').trim()&&fusion.scrollWidth>fusion.clientWidth+1)throw Error('Core overflow');
     if(!fusion.matches('.scene96.core96')||getComputedStyle(fusion,'::before').backgroundImage==='none')throw Error('Original core artwork missing');
     const heroRect=fusion.getBoundingClientRect(),hostRect=host.getBoundingClientRect();

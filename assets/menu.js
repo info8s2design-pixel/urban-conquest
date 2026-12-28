@@ -138,13 +138,13 @@ function openProgress98(view){
  if(view==='missions')return openMissions920();
  if(!window.onlineMode91||!window.ucOnline91.profile())return;
  active81(view==='core'?2:1);progressView98=view;const epoch=++progressEpoch98;
- const box=$('detail92');box.replaceChildren();const title=document.createElement('h2');title.textContent=view==='core'?'Nucleo · Online':'Missioni giornaliere · Online';box.append(title);
+ const box=$('detail92');box.replaceChildren();const title=document.createElement('h2');title.textContent=view==='core'?'Nucleo':'Missioni giornaliere · Online';box.append(title);
  const status=document.createElement('p');status.textContent='Sincronizzazione con il server…';box.append(status);show92('detail92');
  window.ucOnline91.progressionLoad().then(p=>{if(epoch===progressEpoch98&&window.onlineMode91&&panel92.open&&!box.hidden)renderProgress98(p)}).catch(e=>{status.textContent='Progressione non disponibile: '+e.message;const retry=document.createElement('button');retry.textContent='Riprova';retry.onclick=()=>openProgress98(view);box.append(retry)});
 }
 function renderProgress98(p){
  const box=$('detail92'),view=progressView98,epoch=progressEpoch98;
- box.replaceChildren();const title=document.createElement('h2');title.textContent=view==='core'?'Nucleo · Online':'Missioni giornaliere · Online';box.append(title);
+ box.replaceChildren();const title=document.createElement('h2');title.textContent=view==='core'?'Nucleo':'Missioni giornaliere · Online';box.append(title);
  const art=document.createElement('div');art.className='scene96 '+(view==='core'?'core96':'battle96');box.append(art);
  if(view==='core')window.ucCore940?.attach(art,p.levels,window.ucOnline91.profile()?.faction);
  const balance=document.createElement('p');balance.className='balance98';balance.textContent=p.titanium+' Ti · '+p.xp+' XP · LV '+p.level;box.append(balance);if(view==='core')ucTactical116.assist(box);
