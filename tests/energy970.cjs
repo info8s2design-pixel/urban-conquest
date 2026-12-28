@@ -25,15 +25,18 @@ for(const [q,n] of [['low',7],['medium',42],['high',96],['ultra',168]]){
 }
 console.log('PASS 1023 topologies, boundary rates, split, fractional economy');
 const canvas={parentNode:null,hidden:false,getContext:()=>({clearRect(){},beginPath(){},fill(){},arc(x){positions.push(x)}})},positions=[];
-let clock=100,still=false;
-Object.assign(env,{canvas,performance:{now:()=>clock},mapLinks950:lines,atlas7:{getZoom:()=>17,isMoving:()=>true,getCanvasContainer:()=>null,getCanvas:()=>({clientWidth:300,clientHeight:250,after(){canvas.parentNode=null}}),project:([x])=>({x:x*100,y:50})},live7:true,ready7:true,fight7:false,document:{hidden:false},matchMedia:()=>({matches:still})});
+let clock=100,still=false,moving=false;const listeners={};
+Object.assign(env,{canvas,performance:{now:()=>clock},mapLinks950:lines,atlas7:{getZoom:()=>17,isMoving:()=>moving,on:(name,fn)=>{listeners[name]=fn},getCanvasContainer:()=>null,getCanvas:()=>({clientWidth:300,clientHeight:250,after(){canvas.parentNode=null}}),project:([x])=>({x:x*100,y:50})},live7:true,ready7:true,fight7:false,document:{hidden:false},matchMedia:()=>({matches:still})});
 env.window.ucPerf946={effective:()=>'low',reduced:()=>true};
 vm.runInContext('flowCanvas970=canvas',env);
 function render(){positions.length=0;clock+=120;env.drawFlow970();return positions[0]}
 assert.notEqual(render(),render());still=true;assert.equal(render(),render());
+moving=true;listeners.movestart();assert.ok(canvas.hidden);render();assert.ok(canvas.hidden);moving=false;listeners.moveend();render();assert.ok(canvas.hidden);render();assert.ok(!canvas.hidden);
 env.fight7=true;render();assert.ok(canvas.hidden);env.fight7=false;render();assert.ok(!canvas.hidden);env.document.hidden=true;render();assert.ok(canvas.hidden);
 let owner=0,selected;
 Object.assign(env,{owner8:()=>owner,colors:['cyan','red','green','purple'],goal7:{sector:'0:0'},gridOn7:true,source7:(_,features)=>selected=features[0].properties.t,hex97:()=>[]});
 vm.runInContext(game.slice(game.indexOf('function selected128()'),game.indexOf('function pin7()')),env);
 for(owner of [0,1,2,3,-1]){env.selected128();assert.equal(selected,env.colors[owner]||'#fff')}
-console.log('PASS moving map, low power, motion preference, combat, background and ownership changes');
+console.log('PASS map pause and resume, low power, motion preference, combat, background and ownership changes');
+
+assert.ok(game.includes("'selectedGlow129'"));assert.ok(game.includes("'line-color':'#101014'"));
