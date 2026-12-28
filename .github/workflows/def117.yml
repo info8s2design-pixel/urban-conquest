@@ -1,7 +1,7 @@
 name: Defense checks
 on:
   push:
-    branches: [tower-defense-09117, tactical-proximity-09118, gps-proximity-09119, defense-management-09121, tower-defense-control-09122, quality-polish-09124, game-balance-09125, performance-09126, ar-weapon-showcase-09127, visual-unification-09128, visual-security-09129, visual-restoration-09130, interface-update-09131, tactical-hud-09132, seasonal-war-09133, dynamic-events-09134, clan-intelligence-09135, seasonal-rewards-09136, event-visual-09137, radar-navigation-09138, radar-filter-09139, radar-layout-09140]
+    branches: [tower-defense-09117, tactical-proximity-09118, gps-proximity-09119, defense-management-09121, tower-defense-control-09122, quality-polish-09124, game-balance-09125, performance-09126, ar-weapon-showcase-09127, visual-unification-09128, visual-security-09129, visual-restoration-09130, interface-update-09131, tactical-hud-09132, seasonal-war-09133, dynamic-events-09134, clan-intelligence-09135, seasonal-rewards-09136, event-visual-09137, radar-navigation-09138, radar-filter-09139, radar-layout-09140, core-intelligence-09141]
 permissions:
   contents: read
 jobs:
@@ -25,7 +25,7 @@ jobs:
           ! grep -E 'REQUEST_INSTALL_PACKAGES|UpdateReceiver' android/src/AndroidManifest.xml
           ! grep -E 'PackageInstaller|canRequestPackageInstalls|ACTION_MANAGE_UNKNOWN_APP_SOURCES' android/src/Game.java
           grep -F 'RELEASES+"/download/v"+version+"/UrbanConquest-GPS-"+version+".apk"' android/src/Game.java
-          for f in assets/{account,menu,arsenal971,game,tactical116,defense117,energy970,performance946}.js sw.js; do if test -f "$f"; then node --check "$f"; fi; done
+          for f in assets/{core940,account,menu,arsenal971,game,tactical116,defense117,energy970,performance946}.js sw.js; do if test -f "$f"; then node --check "$f"; fi; done
           test "$(find assets/tactical-shop-116-assets -name '*.webp'|wc -l)" = 36
           javac --release 8 -classpath "$ANDROID_HOME/platforms/android-35/android.jar" -d build/classes android/src/Game.java
       - name: Shop in Chrome
