@@ -132,6 +132,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     const host=$('detail92'),fusion=host.querySelector('.coreFusion141'),meters=[...host.querySelectorAll('.coreMeter141')];
     if(!fusion?.querySelector('svg')||!fusion.innerText.includes(teams[i])||meters.length!==3||meters.map(m=>m.querySelectorAll('.filled').length).join(',')!=='6,4,20')throw Error('Core faction or meters');
     if(getComputedStyle(fusion).color!==getComputedStyle(document.documentElement).getPropertyValue('--team').trim()&&fusion.scrollWidth>fusion.clientWidth+1)throw Error('Core overflow');
+    if(!fusion.matches('.scene96.core96')||getComputedStyle(fusion,'::before').backgroundImage==='none')throw Error('Original core artwork missing');
     if(!host.querySelector('.coreIntel141').innerText.includes('850 PT'))throw Error('Core seasonal data');
     for(const card of host.querySelectorAll('.coreAdvisor141,.coreOverview141,.coreIntel141')){
      const a=card.getBoundingClientRect(),parent=host.getBoundingClientRect();
