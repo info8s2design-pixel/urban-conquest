@@ -2,7 +2,7 @@ const W7=id=>document.getElementById(id)
 let atlas7=null,watch7=null,fix7=null,track7=true,goal7=null,turn7=0,gridOn7=true,live7=false,ready7=false,armed7=false,fight7=null,stamp7=0,raf7=0,serial7=0,won7={}
 try{won7=JSON.parse(localStorage.getItem('uc.win7'))||{}}catch{}
 const rad7=Math.PI/180,dist7=(a,b)=>6371008.8*2*Math.asin(Math.min(1,Math.sqrt(Math.sin((b[1]-a[1])*rad7/2)**2+Math.cos(a[1]*rad7)*Math.cos(b[1]*rad7)*Math.sin((b[0]-a[0])*rad7/2)**2)))
-function info7(t){W7('notice7').textContent=t}
+function info7(t){W7('notice7').classList.remove('detail132');W7('notice7').textContent=t}
 function source7(name,features){if(atlas7&&atlas7.getSource(name))atlas7.getSource(name).setData({type:'FeatureCollection',features})}
 function feat7(type,coordinates,properties={}){return {type:'Feature',geometry:{type,coordinates},properties}}
 function ring7(c,r,n){let arr=[];for(let i=0;i<n;i++){let a=Math.PI*2*i/n;arr.push([c[0]+r*Math.sin(a)/111195/Math.cos(c[1]*rad7),c[1]+r*Math.cos(a)/111195])}arr.push(arr[0]);return arr}
@@ -153,7 +153,7 @@ function sectorDetail94(){
   (o<0?'Nucleo libero':label8(o)+(c?' · Torre LV '+c.level:' · Nucleo'))+' · '+status
  const name=sectorName94(goal7)
  W7('mission7').textContent=name;W7('mission7').title=name;W7('sectorCode97').textContent='ID '+k+' · '+(online?'ONLINE':'OFFLINE')
- if(detail!==lastDetail94){lastDetail94=detail;info7(detail)}
+ if(detail!==lastDetail94){lastDetail94=detail;info7(detail);W7('notice7').classList.add('detail132')}
 }
 function target7(t){
  goal7=t;manual83=true;pin7();lastDetail94='';W7('sectorCode97').textContent=''
@@ -885,7 +885,17 @@ function syncSectorPanel931(){
 (function(){
  const panel=W7('sectorPanel931'),toggle=W7('sectorToggle931');
  if(!panel||!toggle)return;
- function expand(v){const before=panel.getBoundingClientRect().height;panel.dataset.expanded=String(v);toggle.setAttribute('aria-expanded',String(v));toggle.setAttribute('aria-label',v?'Comprimi dettagli settore':'Espandi dettagli settore');toggle.querySelector('b').textContent=v?'Comprimi':'Dettagli';if(!v)panel.scrollTop=0;const after=panel.getBoundingClientRect().height;if(before&&after&&before!==after&&!W7('world').classList.contains('fight96'))animate932(panel,'resize',before-after)}
+ function labels132(){
+  const v=panel.dataset.expanded==='true',en=document.documentElement.lang==='en';
+  toggle.translate=false;
+  toggle.setAttribute('aria-label',en?(v?'Collapse sector details':'Expand sector details'):(v?'Comprimi dettagli settore':'Espandi dettagli settore'));
+  toggle.querySelector('b').textContent=en?(v?'Less':'Details'):(v?'Riduci':'Dettagli')
+ }
+ function expand(v){
+  panel.dataset.expanded=String(v);toggle.setAttribute('aria-expanded',String(v));panel.scrollTop=0;labels132()
+ }
+ labels132();
+ new MutationObserver(()=>{labels132();if(live7&&!fight7)renderTactical948()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  toggle.addEventListener('click',()=>expand(panel.dataset.expanded!=='true'));
  let touch=null;
  toggle.addEventListener('touchstart',e=>{touch=e.changedTouches[0].clientY},{passive:true});
@@ -967,6 +977,51 @@ function radarTactical948(p){
  return '';
 }
 var tacticalSignature948='',tacticalLoading948=false,tacticalRetry948=0;
+// Presentation only. Radar and action eligibility still use the original data.
+const paths132={
+ location:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ shield:'M12 2 3 6v5q1 7 9 11 8-4 9-11V6Z M12 7v9M8 11h8',
+ net:'M9 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M2 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M10 8l-4 7m8-7 4 7M8 18h8',
+ armor:'M12 2 3 6v5q1 7 9 11 8-4 9-11V6Z M8 12l3 3 5-6',
+ bolt:'M14 2 4 14h7l-1 8 10-13h-7Z',
+ stock:'M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10',
+ aim:'M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 1v6m0 10v6M1 12h6m10 0h6'
+};
+function renderHud132(x,owner,en){
+ const tr=(it,eng)=>en?eng:it,metrics=new Map(x.metrics),k=goal7.sector;
+ const title=W7('tacticalType948'),checking=x.type==='In verifica';
+ title.translate=false;
+ title.textContent=checking?tr('In verifica','Checking'):owner<0?tr('Neutrale','Neutral'):teams[owner]+' · '+(owner===faction?tr('Alleato','Allied'):tr('Nemico','Enemy'));
+ title.style.color=x.color;
+ const stats=W7('tacticalStats948');stats.translate=false;stats.replaceChildren();
+ function metric(icon,label,value){
+  const cell=document.createElement('div'),name=document.createElement('small'),val=document.createElement('strong');
+  cell.className='tacticalMetric948';cell.title=label+' · '+value;
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');path.setAttribute('d',paths132[icon]);svg.append(path);
+  name.textContent=label;val.textContent=value;cell.append(svg,name,val);stats.append(cell)
+ }
+ const pos=checking?'…':!fresh7()?(fix7?tr('Verifica GPS','Check GPS'):tr('GPS assente','No GPS')):metrics.get('Posizione')==='In portata'?tr('In portata','In range'):tr('Fuori raggio','Out of range');
+ const net=metrics.get('Rete'),def=metrics.get('Difesa');
+ metric('location',tr('Posizione','Position'),pos);
+ metric('shield',tr('Difesa','Defense'),def==='Nucleo'?tr('Nucleo','Core'):def||'—');
+ metric('net',tr('Rete','Network'),net?(en?net.replace('torri','towers'):net):'—');
+ if(!checking&&state8.cells[k]){
+  metric('armor',tr('Scudo','Shield'),metrics.get('Scudo')||'0%');
+  if(owner===faction){
+   metric('bolt',tr('Produzione','Production'),metrics.get('Produzione')||'0%');
+   metric('stock',tr('Raccolta prevista','Est. collection'),income970(k).amount+' Ti')
+  }
+ }
+ for(const [key,eng,icon] of [['Rinforzo','Reinforce','shield'],['Colpi a segno','Hits','aim'],['Impulsi','Shots','bolt'],['Ricompensa max','Max reward','stock'],['Aggancio','Lock-on','aim'],['Azione','Action','aim'],['Difesa iniziale','Initial defense','shield']]){
+  if(!metrics.has(key)||(key==='Rinforzo'&&metrics.has('Rete')&&metrics.get('Posizione')==='In portata'))continue;
+  const value=metrics.get(key);
+  metric(icon,tr(key,eng),en?({'Solo proprietario':'Owner only','Da sincronizzare':'Pending','Conquista diretta':'Capture','Costruisci torre':'Build tower'}[value]||value.replace(',','.')):value)
+ }
+ const note=W7('tacticalNote948');note.translate=false;
+ const strategic=x.note.startsWith('Torre strategica');
+ note.textContent=(strategic?tr('Torre strategica · ','Strategic tower · '):'')+(checking?tr('Sincronizzazione…','Synchronizing…'):metrics.has('Ricompensa max')?(window.onlineMode91?tr('Premio soggetto a verifica, una volta al giorno.','Reward subject to verification, once per day.'):tr('Premio solo alla prima conquista valida.','Reward on first valid capture only.')):'');
+}
 function renderTactical948(){
  const box=W7('tactical948');if(!box)return;
  if(fight7||!goal7?.sector||goal7.inspect){box.hidden=true;tacticalSignature948='';return}
@@ -975,11 +1030,10 @@ function renderTactical948(){
   tacticalLoading948=true;tacticalRetry948=Date.now()+15000;
   window.ucOnline91.progressionLoad().then(()=>{if(window.onlineMode91&&live7){renderTactical948();if(!W7('radar8').hidden)list8()}}).catch(()=>{}).finally(()=>{tacticalLoading948=false});
  }
- box.hidden=false;const sig=JSON.stringify(x);if(sig===tacticalSignature948)return;tacticalSignature948=sig;
- W7('tacticalType948').textContent=x.type;W7('tacticalType948').style.color=x.color;
- const stats=W7('tacticalStats948');stats.replaceChildren();
- for(const [label,value] of x.metrics){const cell=document.createElement('div'),name=document.createElement('small'),val=document.createElement('strong');cell.className='tacticalMetric948';name.textContent=label;val.textContent=value;cell.append(name,val);stats.append(cell)}
- W7('tacticalNote948').textContent=x.note;
+ box.hidden=false;
+ const owner=owner8(goal7.sector),en=document.documentElement.lang==='en';
+ const sig=JSON.stringify([goal7.sector,owner,en,x]);if(sig===tacticalSignature948)return;
+ tacticalSignature948=sig;renderHud132(x,owner,en);
 }
 
  // Cosmetic-only map enhancements. No changes to coordinates, sectors or server rules.

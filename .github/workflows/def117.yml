@@ -1,7 +1,7 @@
 name: Defense checks
 on:
   push:
-    branches: [tower-defense-09117, tactical-proximity-09118, gps-proximity-09119, defense-management-09121, tower-defense-control-09122, quality-polish-09124, game-balance-09125, performance-09126, ar-weapon-showcase-09127, visual-unification-09128, visual-security-09129, visual-restoration-09130, interface-update-09131]
+    branches: [tower-defense-09117, tactical-proximity-09118, gps-proximity-09119, defense-management-09121, tower-defense-control-09122, quality-polish-09124, game-balance-09125, performance-09126, ar-weapon-showcase-09127, visual-unification-09128, visual-security-09129, visual-restoration-09130, interface-update-09131, tactical-hud-09132]
 permissions:
   contents: read
 jobs:

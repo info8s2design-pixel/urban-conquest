@@ -66,6 +66,34 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    window.onlineMode91=false;window.ucOnline91=api;
    return [d.ti,JSON.parse(localStorage['uc.fort07']).units117[0].sector,count,countOptions,document.documentElement.lang]
   });
+  await page.evaluate(async lang=>{
+   panel92.close();active81(0);$('world').hidden=false;
+   const panel=$('sectorPanel931'),toggle=$('sectorToggle931'),xy=[12,42],sector=key8(xy);
+   goal7={sector,xy,name:'Settore '+sector};
+   const wait=ms=>new Promise(r=>setTimeout(r,ms));
+   const check=(expanded)=>{
+    if(toggle.getAttribute('aria-expanded')!==String(expanded)||goal7.sector!==sector)throw Error('HUD state');
+    if(!panel.offsetHeight||panel.offsetHeight>$('world').clientHeight*(expanded?.35:.20)+1||panel.scrollWidth>panel.clientWidth+1)throw Error('HUD dimensions');
+    const cells=[...$('tacticalStats948').children].filter(x=>x.offsetHeight);
+    if(cells.length<3||(!expanded&&cells.length!==3)||new Set(cells.slice(0,3).map(x=>x.offsetTop)).size!==1)throw Error('HUD metrics');
+   };
+   for(let i=0;i<4;i++){
+    faction=i;theme95();
+    for(const o of [i,(i+1)%4,-1]){
+     state8.cells={[sector]:{owner:o,level:2,xy}};resetEnergy970();
+     for(const inside of [true,false]){
+      fix7={xy:inside?xy:[12.01,42],acc:5,t:Date.now(),speed:0};
+      read7();check(false);
+      const text=$('tacticalStats948').firstChild.innerText;
+      const expected=lang==='en'?(inside?'In range':'Out of range'):(inside?'In portata':'Fuori raggio');
+      if(!text.includes(expected))throw Error('HUD range '+text);
+      toggle.click();read7();await wait(250);check(true);
+      if(o>=0&&!$('tacticalType948').innerText.includes(teams[o]))throw Error('HUD faction');
+      toggle.click();await wait(250);check(false)
+     }
+    }
+   }
+  },lang);
   assert.deepEqual(result,[48900,null,1,7,lang]);assert.deepEqual(errors,[]);console.log('PASS',result);await page.close()
  }
  }finally{await browser.close()}
