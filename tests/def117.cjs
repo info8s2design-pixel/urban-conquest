@@ -239,5 +239,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   },lang);
   assert.deepEqual(result,[48900,null,1,7,lang]);assert.deepEqual(errors,[]);console.log('PASS',result);await page.close()
  }
+ const combat=await browser.newPage({viewport:{width:844,height:390},serviceWorkers:'block'});
+ await combat.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8080/')?r.continue():r.abort());
+ await combat.addInitScript(()=>{localStorage.setItem('uc.story926','yes');localStorage.setItem('uc.lock81','3')});
+ await combat.goto('http://127.0.0.1:8080/',{waitUntil:'domcontentloaded'});
+ await combat.addScriptTag({path:'tests/combat151.js'});
+ assert.equal(await combat.evaluate(()=>combat151()),'PASS');
+ console.log('PASS combat recovery');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

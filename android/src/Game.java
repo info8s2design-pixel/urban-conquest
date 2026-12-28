@@ -148,7 +148,7 @@ public class Game extends Activity implements SensorEventListener {
   if(n==9&&pending!=null){pending.invoke(origin,checkSelfPermission(permission.ACCESS_FINE_LOCATION)==0,false);pending=null;}
  }
  protected void onPause(){if(sensors!=null)sensors.unregisterListener(this);if(pending==null&&cameraPending==null)w.evaluateJavascript("if(window.suspendGame)suspendGame()",null);w.onPause();super.onPause();}
- protected void onResume(){super.onResume();w.onResume();if(compass!=null)sensors.registerListener(this,compass,SensorManager.SENSOR_DELAY_UI);if(!updateChecked){updateChecked=true;w.evaluateJavascript("document.documentElement.lang",lang->{if("\"en\"".equals(lang)||"\"it\"".equals(lang))english129="\"en\"".equals(lang);checkUpdates(false);});}}
+ protected void onResume(){super.onResume();w.onResume();w.evaluateJavascript("if(window.resumeGame151)resumeGame151()",null);if(compass!=null)sensors.registerListener(this,compass,SensorManager.SENSOR_DELAY_UI);if(!updateChecked){updateChecked=true;w.evaluateJavascript("document.documentElement.lang",lang->{if("\"en\"".equals(lang)||"\"it\"".equals(lang))english129="\"en\"".equals(lang);checkUpdates(false);});}}
  public void onBackPressed(){
   w.evaluateJavascript("(function(){return window.closeARPreview1014 && window.closeARPreview1014() ? true : (window.routeBack81 ? routeBack81() : false)})()",new ValueCallback<String>(){public void onReceiveValue(String v){if(!"true".equals(v))finish();}});
  }
