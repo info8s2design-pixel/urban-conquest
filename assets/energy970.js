@@ -69,14 +69,17 @@ function flow970(lines,q,t){
 }
 
 // Animate at screen resolution without invalidating the cartographic tiles.
-let flowCanvas970,flowPhase997=0,flowLast997=0;
+let flowCanvas970,flowPhase997=0,flowLast997=0,flowMap129=null,flowResume129=0;
+function bindFlow129(){if(!atlas7||flowMap129===atlas7)return;flowMap129=atlas7;atlas7.on('movestart',hideFlow997);atlas7.on('move',hideFlow997);atlas7.on('moveend',()=>{flowResume129=performance.now()+180;hideFlow997()});}
 function hideFlow997(){if(flowCanvas970)flowCanvas970.hidden=true;flowLast997=0}
 function drawFlow970(){
  if(document.hidden||!live7||fight7||!ready7||!atlas7||!mapLinks950.length||atlas7.getZoom()<14.6){
   if(flowCanvas970&&!flowCanvas970.hidden)hideFlow997();
   return
  }
+ bindFlow129();
  const q=window.ucPerf946?.effective()||'medium',now=performance.now();
+ if(atlas7.isMoving()||now<flowResume129){hideFlow997();return}
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(flowLast997&&now-flowLast997<(q==='low'?95:q==='medium'?48:30))return;
  if(flowLast997&&!still)flowPhase997=(flowPhase997+Math.min(now-flowLast997,180)/3000)%1;
