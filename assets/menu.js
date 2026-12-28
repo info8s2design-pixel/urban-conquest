@@ -376,6 +376,25 @@ function renderGeo921(box,epoch){
 }
 
 let badgeEpoch923=0;
+function seasonalMedals136(host,valid){
+ const en=document.documentElement.lang==='en',tr=(it,eng)=>en?eng:it;
+ const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;e.translate=false;return e};
+ host.translate=false;host.replaceChildren(el('h3',tr('Medaglie stagionali','Seasonal medals')));
+ const status=el('p',tr('Sincronizzazione…','Synchronizing…'),'rankStatus915');host.append(status);
+ const palette={bronze:'#c28b56',silver:'#bac8d8',gold:'#ffd36a',champion:colors[faction]||'#bd87ff'};
+ const labels={bronze:tr('Bronzo','Bronze'),silver:tr('Argento','Silver'),gold:tr('Oro','Gold'),champion:'Faction Champion'};
+ function medal(r,kind){
+  const card=el('article','','medal923 unlocked923 seasonMedal136');card.style.setProperty('--medal',palette[kind]);
+  const icon=el('div','','medalIcon923');const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 100 110');svg.setAttribute('aria-hidden','true');
+  for(const [d,fill,stroke,width] of [['M50 5 91 28V77L50 103 9 77V28Z','#11151e',palette[kind],2],['M50 14 82 32V71L50 92 18 71V32Z','none',palette[kind],1],['M50 25 72 37V65L50 79 28 65V37Z','#202432',palette[kind],1],[kind==='champion'?'M33 40 42 49 50 34 58 49 67 40 62 65H38Z':'M46 35 35 42V58L46 65V58L41 54V46L46 43ZM54 35 65 42V58L54 65V58L59 54V46L54 43Z',palette[kind],'none',0]]){const p=document.createElementNS(ns,'path');p.setAttribute('d',d);p.setAttribute('fill',fill);p.setAttribute('stroke',stroke);p.setAttribute('stroke-width',width);svg.append(p)}
+  icon.append(svg);card.append(icon,el('strong',labels[kind]),el('small',tr('Stagione ','Season ')+r.season+' · '+r.points+' PT'));return card
+ }
+ if(!window.ucOnline91.seasonRewards136){status.textContent=tr('Medaglie non disponibili.','Medals unavailable.');return}
+ window.ucOnline91.seasonRewards136().then(r=>{if(!valid()||!host.isConnected)return;status.textContent=r.rewards.length?tr('Riconoscimenti permanenti · nessun bonus di combattimento','Permanent awards · no combat bonuses'):tr('Nessuna medaglia stagionale ancora ottenuta.','No seasonal medals earned yet.');
+ const grid=el('div','','badgeGrid923');for(const row of r.rewards){grid.append(medal(row,row.tier));if(row.champion)grid.append(medal(row,'champion'))}host.append(grid);
+ host.append(el('small',tr('A stagione conclusa: Bronzo 100 PT · Argento 500 PT · Oro 1.500 PT. Champion: almeno 100 PT per una fazione prima in classifica (anche a pari merito).','After season close: Bronze 100 PT · Silver 500 PT · Gold 1,500 PT. Champion: at least 100 PT for a first-place faction (ties included).')));
+ }).catch(()=>{if(valid()&&host.isConnected)status.textContent=tr('Medaglie stagionali non disponibili.','Seasonal medals unavailable.')});
+}
 function openProfile923(){
  if(!window.onlineMode91||!window.ucOnline91.profile())return;
  active81(4);++progressEpoch98;++rankEpoch915;++intelEpoch919;++missionsEpoch920;
@@ -388,6 +407,7 @@ function openProfile923(){
  const status=el('p','Sincronizzazione medaglie…','rankStatus915'),body=el('div','','badges923');
  const evolution=el('div','','card profileEvolution973');box.append(title,name,summary,evolution,account,status,body);show92('detail92');renderEvolution953(evolution,p);
  const valid=()=>epoch===badgeEpoch923&&window.onlineMode91&&panel92.open&&!box.hidden&&body.isConnected;
+ const seasonal=el('section','','seasonRewards136');box.append(seasonal);seasonalMedals136(seasonal,valid);
  const labels={walk:'Esplorazione',capture:'Conquista',victory:'Combattimento',defense:'Difesa',resource:'Risorse',level:'Esperienza',days:'Fedeltà',founder:'Leadership',clan:'Collaborazione'};
  const symbols={walk:'↟',capture:'⚑',victory:'⚔',defense:'⛨',resource:'◆',level:'★',days:'⌛',founder:'♛',clan:'✦'};
  const rarity={bronze:'Bronzo',silver:'Argento',gold:'Oro',legendary:'Leggendario'};
@@ -496,7 +516,7 @@ const story926=[
   [
     "EVOLUZIONE AGENTE",
     "Il potere cresce con te",
-    "Potenzia il Nucleo, aumenta di grado e conquista medaglie. Gli eventi giornalieri offrono nuovi obiettivi e ricompense in titanio."
+    "Potenzia il Nucleo, partecipa agli eventi giornalieri e guadagna medaglie permanenti nelle guerre stagionali."
   ],
   [
     "LA TUA MISSIONE",
