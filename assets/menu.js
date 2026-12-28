@@ -235,6 +235,30 @@ function openClan916(){
   add(body,'p',role(c.role)+' · '+c.members.length+' agenti');
   const stats=add(body,'div','','clanStats918');
   for(const [label,value] of [['XP condivisi',c.xp],['Torri controllate',c.towers],['Membri',c.members.length]]){const item=add(stats,'div');add(item,'strong',Number(value||0).toLocaleString('it-IT'));add(item,'small',label)}
+  const en135=document.documentElement.lang==='en',tr135=(it,eng)=>en135?eng:it;
+  const intelligence=add(body,'section','','networkRow954 clanIntel135');intelligence.translate=false;
+  add(intelligence,'h3','Clan Intelligence');
+  const seasonBox=add(intelligence,'div','','clanSeason135'),missionBox=add(intelligence,'div','','clanMission135');
+  add(seasonBox,'small',tr135('Sincronizzazione…','Synchronizing…'));
+  const current135=()=>valid()&&intelligence.isConnected;
+  if(window.ucOnline91.clanSeason135)window.ucOnline91.clanSeason135().then(r=>{
+   if(!current135()||r.tag!==c.tag)return;
+   seasonBox.replaceChildren();add(seasonBox,'small',tr135('Stagione ','Season ')+r.season);
+   const grid=add(seasonBox,'div','','clanStats918');
+   for(const [label,value] of [[tr135('Punti clan','Clan points'),r.total],[tr135('Contributo personale','Personal contribution'),r.me]]){const cell=add(grid,'div');add(cell,'strong',Number(value).toLocaleString(en135?'en-GB':'it-IT')+' PT');add(cell,'small',label)}
+   add(seasonBox,'h3',tr135('Contributi dei membri','Member contributions'));
+   for(const [i,row] of r.members.entries()){const item=add(seasonBox,'div','','defenseHead955');add(item,'strong','#'+(i+1)+' '+safe916(row.name)+(row.me?tr135(' · Tu',' · You'):''));add(item,'small',row.points+' PT')}
+   add(seasonBox,'small',tr135('I punti restano al clan rappresentato al momento dell’azione.','Points stay with the clan represented at the time of the action.'));
+  }).catch(()=>{if(current135())seasonBox.textContent=tr135('Statistiche stagionali non disponibili.','Season statistics unavailable.')});
+  add(missionBox,'h3',tr135('Operazione cooperativa','Cooperative operation'));
+  const missionStatus=add(missionBox,'p',tr135('Territory Domination · 20 settori','Territory Domination · 20 sectors'));
+  if(window.ucOnline91.missions)window.ucOnline91.missions().then(r=>{
+   if(!current135()||r.clan!==c.tag)return;const task=r.missions.find(t=>t.id==='clan20');if(!task)return;
+   missionStatus.textContent=tr135('Territory Domination · ','Territory Domination · ')+Math.min(task.progress,task.goal)+' / '+task.goal;
+   const bar=add(missionBox,'progress');bar.max=task.goal;bar.value=Math.min(task.progress,task.goal);bar.setAttribute('aria-label',tr135('Progresso clan','Clan progress'));
+   add(missionBox,'small',tr135('Ricompensa: ','Reward: ')+task.ti+' Ti · '+task.xp+' XP'+(task.claimed?tr135(' · Riscossa',' · Claimed'):''));
+  }).catch(()=>{});
+  button(intelligence,tr135('Apri missioni clan','Open clan missions'),()=>{missionsView920='clan';openMissions920()}).translate=false;
   for(const m of c.members){
    const row=add(body,'div','','member916');
    const who=add(row,'strong',safe916(m.name)+(m.me?' · Tu':''));who.style.color=colors[m.faction]||'white';
