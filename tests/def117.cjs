@@ -55,8 +55,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    for(const joined of [false,true]){
     window.ucOnline91={...api,profile:()=>({id:'test'}),clan:async()=>joined?{name:'Test',tag:'UC',members:[],role:'member',xp:0,towers:0}:{}};
     openClan916();await new Promise(r=>setTimeout(r,120));
-    const mark=document.querySelector('#detail92 .clanMark128 img');await mark.decode();
-    if(!document.querySelector(joined?'.clanStats918':'.clanForm972')||mark.offsetWidth!==mark.offsetHeight||!mark.offsetWidth)throw Error('Clan icon '+joined)
+    const banner=document.querySelector('#detail92 .clanIdentity943'),mark=banner?.querySelector('svg');
+    if(!mark||!getComputedStyle(banner,'::before').backgroundImage.includes('scene-02.webp'))throw Error('Restored clan artwork');
+    const background=new Image();background.src='./assets/intro987/scene-02.webp';await background.decode();
+    if(getComputedStyle(mark).fill!==getComputedStyle(mark).color)throw Error('Clan faction color');
+    if(!document.querySelector(joined?'.clanStats918':'.clanForm972')||Math.abs(mark.getBoundingClientRect().width-mark.getBoundingClientRect().height)>1||!mark.getBoundingClientRect().width)throw Error('Clan icon '+joined)
    }
    window.onlineMode91=false;window.ucOnline91=api;
    return [d.ti,JSON.parse(localStorage['uc.fort07']).units117[0].sector,count,countOptions,document.documentElement.lang]

@@ -89,6 +89,7 @@ public class Game extends Activity implements SensorEventListener {
     if(u.equals(SITE+"/")||u.startsWith(SITE+"/#world"))try{return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(Exception e){}
     if(u.startsWith(SITE+"/assets/")){
      String p=r.getUrl().getPath();
+     if("/assets/intro987/scene-02.webp".equals(p)){try{return new WebResourceResponse("image/webp",null,getAssets().open(p.substring(1)));}catch(java.io.IOException ex){return null;}}
      if(p!=null&&p.matches("/assets/(tactical-shop-116-assets|tower-defense-117-assets)/[a-z_]+-(nexus|inferno|venom|eclipse)[.]webp")){
       try{return new WebResourceResponse("image/webp",null,getAssets().open(p.substring(1)));}catch(java.io.IOException ex){return null;}
      }
