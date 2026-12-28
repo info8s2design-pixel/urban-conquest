@@ -190,15 +190,7 @@ function emblem916(node,global=false){
  node.className='emblem916'+(global?' ranking917':'');
  node.setAttribute('role','img');
  node.setAttribute('aria-label',global?'Terra olografica con collegamenti globali':'Emblema originale Urban Conquest nei colori della fazione');
- node.replaceChildren();
- if(!global){
-  node.classList.add('clanIdentity943','clanMark128');
-  node.setAttribute('aria-label','Urban Conquest');
-  const icon=document.createElement('img');icon.alt='';icon.width=88;icon.height=88;
-  // Exact icon.svg embedded for the Android asset loader as well as Web.
-  icon.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSIxOCIgZmlsbD0iIzA2MTQyNCIvPjxwYXRoIGZpbGw9IiMwMGVhZmYiIGQ9Ik00NiAxMiAxNiAzMFY3MEw0NiA4OFY3MkwzMCA2MlYzOEw0NiAyOFpNNTQgMTIgODQgMzBWNzBMNTQgODhWNzJMNzAgNjJWMzhMNTQgMjhaIi8+PC9zdmc+';
-  node.append(icon)
- }
+ node.replaceChildren();if(!global){node.classList.add('clanIdentity943');const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-hidden','true');path.setAttribute('d',"M46 12 16 30V70L46 88V72L30 62V38L46 28ZM54 12 84 30V70L54 88V72L70 62V38L54 28Z");path.setAttribute('fill','currentColor');svg.append(path);node.append(svg);}
 }
 emblem916(document.querySelector('#clan81 .clan96'));
 function hub916(box,ranking){
