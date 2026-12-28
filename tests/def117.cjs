@@ -8,6 +8,27 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8080/')?r.continue():r.abort());
   await page.addInitScript(l=>{localStorage.setItem('uc.language987',l);localStorage.setItem('uc.lock81','3');localStorage.setItem('uc.story926','yes')},lang);
   await page.goto('http://127.0.0.1:8080/',{waitUntil:'domcontentloaded'});
+  if(lang==='en')await page.evaluate(async()=>{
+   const before=[watch7,d.ti,JSON.stringify(state8.cells)];
+   $('solo92').click();
+   const mode=$('training148');
+   if(mode.options.length!==5||mode.nextElementSibling.hidden!==true)throw Error('Training menu');
+   mode.value='elite';mode.onchange();
+   if(mode.nextElementSibling.hidden)throw Error('Training instructions');
+   const original=navigator.mediaDevices.getUserMedia;
+   navigator.mediaDevices.getUserMedia=async()=>{throw Error('No camera')};
+   try{
+    await openCameraDemo1011(mode.value);
+    const demo=$('cameraDemo1011');
+    if(!demo.querySelector('.target148')||!demo.querySelector('.hud148').innerText.includes('0/8'))throw Error('Elite HUD');
+    demo.querySelector('.demoFire1011').click();
+    closeARPreview1014();
+    await openCameraDemo1011();
+    if($('cameraDemo1011').querySelector('.target148'))throw Error('Free range');
+    closeARPreview1014();
+    if(JSON.stringify(before)!==JSON.stringify([watch7,d.ti,JSON.stringify(state8.cells)]))throw Error('Training isolation');
+   }finally{navigator.mediaDevices.getUserMedia=original;panel92.close()}
+  });
   await page.evaluate(async lang=>{
    const check=(v,msg)=>{if(!v)throw Error(msg)};
    check(!$('story926').open,'Intro repeated');

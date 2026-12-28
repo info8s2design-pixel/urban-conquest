@@ -60,29 +60,35 @@ function onlinePanel92(i){
  const art=document.createElement('div');art.className='scene96 '+(i===2?'core96':'clan96');box.replaceChildren(title,art,desc);show92('detail92');
 }
 function restoreGPSCard1015(){
- const card=$('gpsStartup9461'),host=$('world');
- if(card.parentElement!==host)host.insertBefore(card,$('arena96'));
+ syncing148=false;
  $('gpsStartupSkip9461').onclick=()=>cancelGPSStartup9461();
  $('gpsStartupSkip9461').textContent='Esplora la mappa senza GPS';
 }
 function enterOnline92(){
- if(!panel92.open||$('online90').hidden||!window.ucOnline91.profile())return;
- restoreGPSCard1015();showGPSStartup9461();panel92.close();
+ if((!syncing148&&(!panel92.open||$('online90').hidden))||!window.ucOnline91.profile())return;
+ restoreGPSCard1015();if(panel92.open)panel92.close();
  if(window.onlineMode91)return;
+ showGPSStartup9461();
  settingsGPS92();launcher92.hidden=true;window.startGPS979=true;window.openOnline91();
 }
-let startupEpoch979=0;
-$('startupCancel979').onclick=()=>{++startupEpoch979;window.ucOnline91.cancel();panel92.classList.remove('loading93');$('startupSync979').hidden=true;restoreGPSCard1015();hideGPSStartup9461();if(panel92.open)panel92.close();launcher92.hidden=false};
+let startupEpoch979=0,syncing148=false;
+$('startupCancel979').onclick=()=>{++startupEpoch979;window.ucOnline91.cancel();panel92.classList.remove('loading93');$('startupSync979').hidden=true;restoreGPSCard1015();hideGPSStartup9461();if(panel92.open)panel92.close();$('world').hidden=true;launcher92.hidden=false};
 $('net92').onclick=async()=>{
  if(!window.ucOnline91.saved()){show92('online90');window.ucOnline91.resume();return}
  const epoch=++startupEpoch979;
  try{const cached=localStorage.getItem('uc.onlineFaction979');if(cached!==null&&/^[0-3]$/.test(cached))theme95(Number(cached))}catch{}
- const card=$('gpsStartup9461');panel92.prepend(card);showGPSStartup9461();$('gpsStartupStatus9461').textContent='Sincronizzazione del profilo online…';$('gpsStartupSkip9461').textContent='Torna alla scelta modalità';$('gpsStartupSkip9461').onclick=()=> $('startupCancel979').click();panel92.classList.add('loading93');show92('online90');
+ syncing148=true;launcher92.hidden=true;$('world').hidden=false;showGPSStartup9461();$('gpsStartupStatus9461').textContent='Sincronizzazione del profilo online…';$('gpsStartupSkip9461').textContent='Torna alla scelta modalità';$('gpsStartupSkip9461').onclick=()=> $('startupCancel979').click();
  try{await window.ucOnline91.resume()}
- finally{if(epoch===startupEpoch979){panel92.classList.remove('loading93');$('startupSync979').hidden=true;if(!window.onlineMode91){restoreGPSCard1015();hideGPSStartup9461();launcher92.hidden=false;}}}
+ finally{if(epoch===startupEpoch979){panel92.classList.remove('loading93');$('startupSync979').hidden=true;if(!window.onlineMode91){restoreGPSCard1015();hideGPSStartup9461();$('world').hidden=true;launcher92.hidden=false;show92('online90');}}}
 };
 $('account92').onclick=()=>show92('online90');
-$('solo92').onclick=()=>{window.startGPS979=false;const box=$('detail92'),tr=(it,en)=>document.documentElement.lang==='en'?en:it;box.replaceChildren();const make=(tag,label)=>{const e=document.createElement(tag);e.textContent=label;return e};const title=make('h2',tr('Addestramento','Training')),note=make('p',tr('Prova gratuita · Nessun GPS, titanio, XP o territorio.','Free practice · No GPS, titanium, XP or territory.'));const weapon=make('select',''),level=make('select',''),defense=make('select','');for(const [id,name] of [['pulse','Pulse'],['plasma','Plasma'],['railgun','Railgun'],['ion','Ion Cannon'],['arc','Arc Disruptor'],['quantum','Quantum Rifle'],['photon','Photon Repeater'],['gravity','Gravity Cannon'],['fusion','Fusion Launcher'],['nova','Nova Cannon'],['singularity','Singularity X']])weapon.add(new Option(name,id));for(let i=1;i<=5;i++)level.add(new Option(['','I','II','III','IV','V'][i],i));for(const [id,name] of [['',tr('Nessuna difesa','No defense')],['energy_barrier','Energy Barrier'],['defense_turret','Defense Turret'],['emp_jammer','EMP Jammer'],['regeneration_core','Regeneration Core'],['guardian_drone','Guardian Drone'],['aegis_fortress','Aegis Fortress']])defense.add(new Option(name,id));const stat=make('p','');const refresh=()=>{const v=ucTactical116.stats(weapon.value,Number(level.value));stat.textContent=tr('Mira','Aim')+' +'+v.aim+'% · '+tr('Impulsi extra','Extra shots')+' '+v.ammo+' · '+tr('Rallentamento','Slow')+' '+v.slow+'% · '+tr('Impulsi doppi','Double shots')+' '+v.double};weapon.onchange=level.onchange=refresh;refresh();const launch=make('button',tr('Avvia simulazione AR','Start AR simulation'));launch.type='button';launch.onclick=()=>{window.rangeWeapon116=weapon.value;window.rangeDefense117=defense.value;window.rangeLevel118=Number(level.value);window.openCameraDemo1011()};const guide=make('button',tr('Guida al gioco','Game guide'));guide.onclick=()=>$('help925').click();box.append(title,note,make('label',tr('Arma','Weapon')),weapon,make('label',tr('Livello','Level')),level,stat,make('label',tr('Difesa','Defense')),defense,launch,guide);show92('detail92')};
+$('solo92').onclick=()=>{window.startGPS979=false;const box=$('detail92'),tr=(it,en)=>document.documentElement.lang==='en'?en:it;box.replaceChildren();const make=(tag,label)=>{const e=document.createElement(tag);e.textContent=label;return e};const title=make('h2',tr('Addestramento','Training')),note=make('p',tr('Prova gratuita · Nessun GPS, titanio, XP o territorio.','Free practice · No GPS, titanium, XP or territory.'));const mode=make('select','');mode.id='training148';mode.translate=false;
+ for(const [key,it,en] of [['free','Poligono libero','Free range'],['rookie','Recluta · 3 droni','Recruit · 3 drones'],['veteran','Veterano · 5 droni','Veteran · 5 drones'],['elite','Élite · 8 droni','Elite · 8 drones'],['survival','Sopravvivenza · Ondate infinite','Survival · Endless waves']])mode.add(new Option(tr(it,en),key));
+ const instructions=make('small',tr('Tocca un drone per sparare o trascina il mirino e premi Fuoco. Abbattilo prima che scada il tempo. In Élite e Sopravvivenza i droni rispondono al fuoco.','Tap a drone to shoot or drag the sight and press Fire. Destroy it before time runs out. In Elite and Survival drones fire back.'));
+ const weapon=make('select',''),level=make('select',''),defense=make('select','');for(const [id,name] of [['pulse','Pulse'],['plasma','Plasma'],['railgun','Railgun'],['ion','Ion Cannon'],['arc','Arc Disruptor'],['quantum','Quantum Rifle'],['photon','Photon Repeater'],['gravity','Gravity Cannon'],['fusion','Fusion Launcher'],['nova','Nova Cannon'],['singularity','Singularity X']])weapon.add(new Option(name,id));for(let i=1;i<=5;i++)level.add(new Option(['','I','II','III','IV','V'][i],i));for(const [id,name] of [['',tr('Nessuna difesa','No defense')],['energy_barrier','Energy Barrier'],['defense_turret','Defense Turret'],['emp_jammer','EMP Jammer'],['regeneration_core','Regeneration Core'],['guardian_drone','Guardian Drone'],['aegis_fortress','Aegis Fortress']])defense.add(new Option(name,id));const stat=make('p','');const refresh=()=>{const v=ucTactical116.stats(weapon.value,Number(level.value));stat.textContent=tr('Mira','Aim')+' +'+v.aim+'% · '+tr('Impulsi extra','Extra shots')+' '+v.ammo+' · '+tr('Rallentamento','Slow')+' '+v.slow+'% · '+tr('Impulsi doppi','Double shots')+' '+v.double};weapon.onchange=level.onchange=refresh;refresh();const launch=make('button',tr('Avvia simulazione AR','Start AR simulation'));launch.type='button';launch.onclick=()=>{window.rangeWeapon116=weapon.value;window.rangeDefense117=defense.value;window.rangeLevel118=Number(level.value);window.openCameraDemo1011(mode.value)};const guide=make('button',tr('Guida al gioco','Game guide'));guide.onclick=()=>$('help925').click();const modeLabel=make('label',tr('Modalità','Mode'));modeLabel.htmlFor=mode.id;
+ const defenseLabel=make('label',tr('Difesa','Defense'));
+ mode.onchange=()=>{stat.hidden=mode.value!=='free';instructions.hidden=mode.value==='free';defenseLabel.hidden=defense.hidden=!instructions.hidden};mode.onchange();
+ box.append(title,note,modeLabel,mode,instructions,make('label',tr('Arma','Weapon')),weapon,make('label',tr('Livello','Level')),level,stat,defenseLabel,defense,launch,guide);show92('detail92')};
 $('options92').onclick=settings93;
 $('check92').onclick=()=>{$('options92').click();$('update85').click()};
 $('back92').onclick=$('resume99').onclick=()=>panel92.close();
@@ -122,7 +128,7 @@ $('offline93').onclick=()=>{$('solo92').click()};
 panel92.addEventListener('close',()=>{
  if(panel92.open)return;
  ++startupEpoch979;panel92.classList.remove('loading93');$('startupSync979').hidden=true;
- if($('gpsStartup9461').parentElement===panel92){restoreGPSCard1015();hideGPSStartup9461();}
+ 
  $('onlinePassword90').value='';window.ucOnline91.cancel();
  if(page81===-1&&$('join81').hidden)launcher92.hidden=false;
  else if((window.onlineMode91||page81===5)&&live7&&(page81>1||(page81===1&&$('radar8').hidden)))active81(0);
@@ -493,6 +499,7 @@ function rules147(){
  [tr147('Bonus di rete','Network bonuses'),tr147('Torri collegate · difesa / produzione. I bonus della rete non si sommano tra loro.','Connected towers · defense / production. Network bonuses do not stack.')+' '+[2,3,5,10,20].map(n=>{const r=rates970(n);return n+'+ → '+r.defense+'% / '+r.production+'%'}).join(' · ')],
  [tr147('Produzione dei campi','Field production'),tr147('Livello medio arrotondato per difetto. Ogni torre assegna al proprietario un terzo della produzione. Contano le cinque quote migliori, anche a gioco chiuso. Se perdi una torre, conservi il maturato.','Average level rounded down. Each tower gives its owner one third of production. Your five best shares count even while away. Losing a tower preserves accrued income.')+' LV 1–2 / 3–4 / 5–6 / 7–8 / 9–10 → 2 / 4 / 6 / 8 / 10 Ti/h.'],
  ['Landmark',tr147('Cerca città e luoghi speciali nel Radar. Seleziona un landmark per verificarne rarità e bonus disponibili.','Search for cities and special places in Radar. Select a landmark to check rarity and available bonuses.')],
+ [tr147('Addestramento droni','Drone training'),tr147('Dal menu principale scegli Addestramento. Trascina il mirino e premi Fuoco oppure tocca il bersaglio. I record restano sul dispositivo. Nessun premio o costo.','Select Training from the main menu. Drag the sight and press Fire or tap the target. Records stay on this device. No rewards or costs.')],
  ['Tactical Shop',ucTactical116.guide()]);
  return rows.concat(extraRules147)
 }

@@ -1160,11 +1160,11 @@ html[data-battery946="yes"] #cameraHud1010 .hudScan1010,html[data-quality946="lo
 (function(){
  let epoch=0,stream=null,dialog=null;
  const tr=(it,en)=>window.ucI18n987?.language==='en'?en:it;
- function stop(){window.ucLandscape1014?.release('demo');epoch++;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(dialog){const v=dialog.querySelector('video');v.pause();v.srcObject=null;const old=dialog;dialog=null;if(old.open)old.close();old.remove()}}
+ function stop(){dialog?.dispose148?.();window.ucLandscape1014?.release('demo');epoch++;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(dialog){const v=dialog.querySelector('video');v.pause();v.srcObject=null;const old=dialog;dialog=null;if(old.open)old.close();old.remove()}}
  window.closeARPreview1014=()=>{if(!dialog&&!window.ucLandscape1014?.waiting('demo'))return false;stop();return true};
- window.openCameraDemo1011=async function(){
+ window.openCameraDemo1011=async function(mode='free'){
   if(dialog)return;
-  if(window.ucLandscape1014&&!window.ucLandscape1014.request('demo',()=>window.openCameraDemo1011()))return;
+  if(window.ucLandscape1014&&!window.ucLandscape1014.request('demo',()=>window.openCameraDemo1011(mode)))return;
   const n=++epoch,d=document.createElement('dialog');dialog=d;d.id='cameraDemo1011';d.dataset.hudFaction=String(faction);d.style.setProperty('--team',colors[faction]||'#32e7ff');d.setAttribute('aria-label',tr('Simulazione AR','AR simulation'));
   d.innerHTML='<video autoplay muted playsinline></video><div class="demoShade1011"></div><header></header><button class="demoClose1011" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button><div class="demoReticle1011"></div><div class="demoPulse1011"></div><div class="demoFooter1012"><div class="demoStatus1011" role="status"></div><button class="demoFire1011" type="button"></button><div class="demoHint1011"></div></div><div class="demoTelemetry1012" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="demoRadar1012" aria-hidden="true"></div>';
   const hud=document.getElementById('cameraHud1010').cloneNode(true);hud.id='demoHud1011';d.append(hud);
@@ -1177,7 +1177,12 @@ html[data-battery946="yes"] #cameraHud1010 .hudScan1010,html[data-quality946="lo
   fire.onclick=()=>{ucDefense117.fx(d,window.rangeDefense117,faction);ucTactical116.fx(d,window.rangeWeapon116);window.ucSound936?.laser();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.querySelector('.demoPulse1011').animate([{opacity:0},{opacity:1},{opacity:0}],{duration:320});};
   d.querySelector('.demoClose1011').onclick=stop;d.addEventListener('cancel',e=>{e.preventDefault();stop()});d.addEventListener('close',()=>{if(dialog===d)stop()});
   document.body.append(d);d.showModal();
+  if(mode!=='free')fire.disabled=true;
   try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});if(epoch!==n||dialog!==d){s.getTracks().forEach(t=>t.stop());return}stream=s;const v=d.querySelector('video');v.srcObject=s;await v.play();if(epoch!==n)return;status.textContent=tr('Fotocamera attiva','Camera active');s.getVideoTracks().forEach(t=>t.addEventListener('ended',()=>{if(dialog===d)stop()}))}catch(e){if(epoch===n)status.textContent=tr('Fotocamera non disponibile · Anteprima grafica','Camera unavailable · Visual preview')}
+  if(mode!=='free'&&epoch===n&&dialog===d){
+   const weapon=window.rangeWeapon116,level=window.rangeLevel118;
+   d.dispose148=window.droneTraining148(d,mode,weapon,level,tr,stop)
+  }
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});window.addEventListener('pagehide',stop);
 })();
@@ -1222,6 +1227,21 @@ html[data-battery946="yes"] #cameraDemo1011 *,html[data-quality946="low"] #camer
 @media(prefers-reduced-motion:reduce){#cameraHud1010 *{animation:none!important}}
 html[data-battery946="yes"] #cameraHud1010 *,html[data-quality946="low"] #cameraHud1010 *{animation:none!important}
 </style><style id="landscapeAR1014">
+#cameraDemo1011.training148 .flight148{position:absolute;inset:0;touch-action:none;z-index:3;cursor:crosshair;overflow:hidden}
+.training148 .target148{position:absolute;width:min(23vw,36vh);aspect-ratio:1.6;transform:translate(-50%,-50%);pointer-events:none}
+.target148 canvas,.target148 img{width:100%;height:100%;display:block}
+.target148 .hp148{position:absolute;top:0;left:15%;width:70%;height:8px;accent-color:#ff575b}
+#cameraDemo1011.training148 .demoReticle1011{z-index:4;width:min(10vw,14vh)}
+#cameraDemo1011.training148 header{top:3%;font-size:clamp(10px,2.7vh,16px);pointer-events:none}
+#cameraDemo1011.training148 .hud148{position:absolute;z-index:4;pointer-events:none;top:11%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#061221dd;color:#fff;padding:4px 10px;border-bottom:2px solid var(--team);font:700 clamp(11px,3vh,17px) system-ui}
+.training148 .shield148{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:4;box-shadow:inset 0 0 54px #f34}
+.training148 .bolt148,.training148 .burst148{position:absolute;border-radius:50%;pointer-events:none;background:white;width:9px;height:9px;box-shadow:0 0 15px 6px #ff324b}
+.training148 .burst148{width:60px;height:60px;translate:-50% -50%;background:radial-gradient(white,orange 13%,#ff5119aa,transparent 70%);animation:burst148 .5s ease-out forwards}
+@keyframes burst148{to{transform:scale(2.6);opacity:0}}
+#cameraDemo1011 .result148:not([hidden]){position:absolute;z-index:7;inset:0;display:grid;place-content:center;text-align:center;color:#fff;background:#040910ed;gap:8px;padding:8px;font-size:clamp(12px,3vh,18px)}
+.result148 strong{color:var(--team);font-size:1.35em}
+.result148 p{margin:0}
+.result148 button{min-height:40px}
 #rotateAR1014{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:24px;border:0;background:#080e17;color:#edf6ff;text-align:center;box-sizing:border-box}
 #rotateAR1014[open]{display:grid;align-content:center;justify-items:center;gap:18px}
 #rotateAR1014::backdrop{background:#080e17}
