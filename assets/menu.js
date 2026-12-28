@@ -409,11 +409,11 @@ function openProfile923(){
  const box=$('detail92'),epoch=++badgeEpoch923,p=window.ucOnline91.profile();
  box.replaceChildren();
  const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
- const title=el('h2','Profilo agente'),name=el('h3',safe916(p.agent_name),'profileName973'),summary=el('p',teams[p.faction]+' · LV '+p.level+' · '+p.xp+' XP','profileSummary973');
+ const title=el('h2','Profilo agente');
  const account=el('button','Gestisci account');account.onclick=()=>show92('online90');
 
  const status=el('p','Sincronizzazione medaglie…','rankStatus915'),body=el('div','','badges923');
- const evolution=el('div','','card profileEvolution973');box.append(title,name,summary,evolution,account,status,body);show92('detail92');renderEvolution953(evolution,p);
+ const evolution=el('div','','profileEvolution973');box.append(title,evolution,account,status,body);show92('detail92');renderEvolution953(evolution,p);
  const valid=()=>epoch===badgeEpoch923&&window.onlineMode91&&panel92.open&&!box.hidden&&body.isConnected;
  const seasonal=el('section','','seasonRewards136');box.append(seasonal);seasonalMedals136(seasonal,valid);
  const labels={walk:'Esplorazione',capture:'Conquista',victory:'Combattimento',defense:'Difesa',resource:'Risorse',level:'Esperienza',days:'Fedeltà',founder:'Leadership',clan:'Collaborazione'};
@@ -642,7 +642,17 @@ function renderEvolution953(host,profile=null){
  const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.textContent=txt;e.className=cls;return e};
  host.replaceChildren();const wrap=el('div','','evolution953'),hero=el('div','','evoHero953'),bar=el('progress');
  bar.max=step;bar.value=xp%step;bar.setAttribute('aria-label','Esperienza verso il prossimo livello');
- hero.append(el('small','AGENT EVOLUTION · '+(online?'ONLINE':'OFFLINE')),rankBadge953(rank,online?profile.faction:faction),el('strong',rank[1]),el('small','LV '+lv+' · '+xp.toLocaleString('it-IT')+' XP'),bar,el('small',(step-xp%step)+' XP al livello successivo'),el('small',next?'Prossimo grado: '+next[1]+' · LV '+next[0]:'Urban Legend · Prestigio '+Math.floor((lv-200)/25)+' · Prossimo prestigio LV '+(200+25*(Math.floor((lv-200)/25)+1))));
+ const badge=rankBadge953(rank,online?profile.faction:faction),grade=el('strong',rank[1]);
+ if(online){
+  const portrait=el('div','','agentPortrait143'),identity=el('div','','agentIdentity143');
+  portrait.setAttribute('aria-hidden','true');
+  portrait.style.backgroundPosition=(profile.faction*100/3)+'% top';
+  const name=el('h3',safe916(profile.agent_name),'profileName973');
+  name.translate=false;
+  identity.append(name,el('p',teams[profile.faction]+' · LV '+lv+' · '+xp+' XP','profileSummary973'),badge,grade);
+  hero.append(portrait,identity);
+ }else hero.append(el('small','AGENT EVOLUTION · OFFLINE'),badge,grade,el('small','LV '+lv+' · '+xp.toLocaleString('it-IT')+' XP'));
+ hero.append(bar,el('small',(step-xp%step)+' XP al livello successivo'),el('small',next?'Prossimo grado: '+next[1]+' · LV '+next[0]:'Urban Legend · Prestigio '+Math.floor((lv-200)/25)+' · Prossimo prestigio LV '+(200+25*(Math.floor((lv-200)/25)+1))));
  const journey=el('details','','journey973');journey.append(el('summary','Percorso evolutivo'));wrap.append(hero,journey);const grid=el('div','','evoRanks953');for(const [i,group] of ['Reclutamento','Specializzazione','Comando','Élite','Leggenda'].entries()){const section=el('details','','rankGroup953');section.open=Math.floor(rank[2]/5)===i;section.append(el('summary',group+' · '+ranks.slice(i*5,i*5+5).filter(r=>r[0]<=lv).length+'/5'));const tiles=el('div','','rankTiles953');for(const r of ranks.slice(i*5,i*5+5)){const [n,label]=r,tile=el('div');tile.dataset.state=n===rank[0]?'current':n<=lv?'unlocked':'locked';tile.append(rankBadge953(r,online?profile.faction:faction),el('strong',label),el('small','LV '+n+' · '+(n===rank[0]?'Attuale':n<=lv?'Sbloccato':'Bloccato')));tiles.append(tile)}section.append(tiles);grid.append(section)}
  journey.append(grid);wrap.append(el('h3','Abilità operative'));const skills=el('div','','evoSkills953');wrap.append(skills);
  const renderSkills=levels=>{skills.replaceChildren();if(!Array.isArray(levels)||levels.length!==3){skills.append(el('small','Livelli delle abilità non disponibili. Apri Nucleo per consultarli.'));return}for(const [i,label] of ['Estrattore','Scudo','Radar'].entries()){const n=levels[i],tile=el('div'),p=el('progress');p.max=20;p.value=n;p.setAttribute('aria-label',label);tile.append(el('strong',label+' · LV '+n+'/20'),el('small',[()=>coreGain934(n)+' Ti per conquista',()=>coreAmmo934(n)+' impulsi base',()=>coreRadar934(n).toLocaleString('it-IT')+'% di aggancio'][i]()),p);skills.append(tile)}};
