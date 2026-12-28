@@ -8,6 +8,32 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8080/')?r.continue():r.abort());
   await page.addInitScript(l=>{localStorage.setItem('uc.language987',l);localStorage.setItem('uc.lock81','3');localStorage.setItem('uc.story926','yes')},lang);
   await page.goto('http://127.0.0.1:8080/',{waitUntil:'domcontentloaded'});
+  await page.evaluate(async lang=>{
+   const check=(v,msg)=>{if(!v)throw Error(msg)};
+   check(!$('story926').open,'Intro repeated');
+   openStory926();
+   if(auto147)$('play147').click();
+   for(let i=0;i<9;i++){
+    check(storyIndex926===i,'Intro chapter');
+    if(i===1)check(document.querySelectorAll('.teams147 span').length===4,'Factions');
+    if(i===5)check(document.querySelector('.field147'),'Triangle');
+    if(i===8)check(document.querySelector('.logo147'),'Logo');
+    $('storyNext926').click()
+   }
+   openTutorial925();
+   const next=()=>$('detail92').querySelector('.rankTabs915 button:last-child').click();
+   next();next();$('detail92').lastElementChild.click();
+   await new Promise(r=>setTimeout(r,60));
+   openTutorial925();
+   check($('detail92').querySelector('progress').value===3,'Resume');
+   for(let i=3;i<12;i++)next();
+   $('detail92').querySelector('.rankTabs915+button').click();
+   const search=$('detail92').querySelector('input');
+   search.value=lang==='en'?'networks':'reti';search.oninput();
+   check($('detail92').querySelector('details[open]'),'Search');
+   search.nextElementSibling.click();next();
+   check(!localStorage.getItem('uc.guide147'),'Guide finish')
+  },lang);
   const result=await page.evaluate(async()=>{
    launcher92.hidden=true;live7=true;dock81.hidden=false;active81(0);
    d.ti=50000;const xy=[12,42],sector=key8(xy);

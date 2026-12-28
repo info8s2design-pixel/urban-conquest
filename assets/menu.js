@@ -132,6 +132,14 @@ async function launch93(){
  settingsGPS92();launcher92.hidden=false;old6.hidden=true;P6.hidden=true;
  // The last mode is recorded for compatibility, but never launched automatically.
  if(window.authReturn93){show92('online90');return}
+ if(!existingPlayer926()){
+  if(!storySeen926())window.addEventListener('load',()=>{if(!panel92.open&&!launcher92.hidden&&!$('story926').open&&!storySeen926())openStory926(true)},{once:true});
+  const observer=new MutationObserver(()=>{
+   if(!live7||dock81.hidden||!launcher92.hidden||!$('gpsStartup9461').hidden||panel92.open||fight7||page81!==0)return;
+   observer.disconnect();maybeTutorial925()
+  });
+  for(const node of [dock81,launcher92,$('gpsStartup9461'),panel92,$('world')])observer.observe(node,{attributes:true,attributeFilter:['hidden','open']})
+ }
 }
 let progressBusy98=false,progressView98='',progressEpoch98=0;
 function openProgress98(view){
@@ -455,101 +463,132 @@ function openProfile923(){
 
 $('sound924').onchange=()=>{try{localStorage.setItem('uc.effects924',$('sound924').checked?'yes':'no')}catch{}if($('sound924').checked)primeAudio924()};
 
-const tutorialSteps925=[
- ['Tactical Shop',null],
- ['Benvenuto agente','Scegli una delle quattro fazioni. Online competi con altri agenti; in Addestramento provi il poligono AR senza modificare titanio, XP o territori.'],
- ['Esplora la mappa','Attiva il GPS preciso. Sposta la mappa per esplorare, usa il pulsante di centratura per tornare alla posizione reale. Per conquistare devi essere fisicamente nel settore.'],
+const extraRules147=[
  ['Conquista e risorse','In modalità online, raggiungi un settore neutrale con GPS preciso e seleziona Conquista settore. Le torri alleate permettono di raccogliere 25 Ti più il bonus di rete una volta al giorno per settore, le tue torri possono essere rinforzate.'],
- ['Combattimento','Raggiungi un settore nemico e avvia la battaglia. Premi Fuoco quando il cursore entra nella fascia azzurra. Il server determina i colpi online. La modalità AR Camera è opzionale e non usa ancoraggio spaziale.'],
- ['Nucleo e missioni','Potenzia Estrattore, Scudo e Radar usando titanio. Le missioni giornaliere e settimanali si riscattano dal pannello Missioni. I progressi e i premi online sono verificati dal server.'],
- ['Clan e classifiche','Crea o raggiungi un clan con tag o invito. Clan Intelligence mostra punti stagionali, contributi e missioni cooperative. I punti restano al clan rappresentato al momento dell’azione.'],
- ['Profilo e notifiche','Consulta i badge nel Profilo agente. I chilometri validati si accumulano durante il gioco online. La campanella mostra gli eventi personali registrati sul server.'],
  ['Agent Evolution','25 gradi fino al livello 200; il prestigio successivo è cosmetico. I livelli online e offline usano progressioni separate.'],
  ['Centro operativo','In Battaglia trovi anche Event Intelligence: dal 1 gennaio 2027 gli eventi ruotano ogni giorno alle 00:00 UTC. Completa gli obiettivi e riscuoti il titanio prima della scadenza.'],
  ['Supply Drop','Offline: casse da 50 Ti, massimo tre al giorno, rotazione ogni sei ore. Online: 25 Ti di base più il bonus di produzione della rete.'],
  ['Faction War','Il dominio territoriale resta separato dalla guerra stagionale di 30 giorni. Dal 1 gennaio 2027: conquista neutrale +10 PT, nemica +30 PT, potenziamento +5 PT. I progressi e i territori non si azzerano.'],
  ['Gioca in sicurezza','Gioca da fermo in luoghi pubblici accessibili. Non giocare guidando, attraversando strade o entrando in proprietà private. Non falsificare il GPS, automatizzare i colpi o condividere credenziali. La fotocamera non registra né invia immagini.']
 ];
-function openTutorial925(first=false){
- let step=0;
- const box=$('detail92');if(fight7||onlineBusy91)return;
+const tr147=(it,en)=>document.documentElement.lang==='en'?en:it;
+const steps147=[
+ [0,'Mappa e GPS','Map and GPS','Attiva la posizione precisa. Il cerchio indica il raggio operativo. Tocca il mirino per tornare alla tua posizione. Gioca solo da fermo.','Enable precise location. The circle shows your operating radius. Tap the crosshair to return to your position. Play only while stationary.'],
+ [0,'Prima conquista','First capture','Seleziona un settore neutrale. Online entra nel settore e attendi la conferma GPS. Controlla la distanza prima di toccare Conquista.','Select a neutral sector. Online, enter the sector and wait for GPS confirmation. Check the distance before tapping Capture.'],
+ [0,'Torri e rinforzi','Towers and upgrades','La conquista crea una torre. Apri la scheda di una tua torre per verificare costo e rinforzi disponibili fino al livello 10.','Capturing creates a tower. Select one of your towers to check costs and available upgrades up to level 10.'],
+ [1,'Reti e triangolazioni','Networks and triangles','Apri Rete territoriale. Le torri alleate adiacenti si collegano. Online, tre torri collegate a coppie formano un campo produttivo.','Open Territory Network. Adjacent allied towers link automatically. Online, three mutually linked towers form a productive field.'],
+ [2,'Raccogli titanio','Collect titanium','Online, apri Campi energetici nel Nucleo. Raccogli prima di raggiungere 12 ore di produzione. La raccolta giornaliera dei settori è separata.','Online, open Energy fields in Core. Collect before you reach 12 production hours. Daily sector collection is separate.'],
+ [5,'Armi e Shop','Weapons and Shop','Prova Pulse gratuitamente. Confronta le statistiche, conferma il prezzo e scegli Equipaggia. Ogni arma ha cinque livelli indipendenti.','Try Pulse for free. Compare stats, confirm the price and select Equip. Each weapon has five independent levels.'],
+ [5,'Dispositivi e difese','Devices and defenses','Controlla le unità in Inventario. Installa le difese dalla scheda della torre. Ogni livello aggiunge uno slot fino a cinque.','Check your units in Inventory. Install defenses from the tower panel. Each level adds a slot up to five.'],
+ [5,'Combattimento e Poligono AR','Combat and AR Range','Apri il Poligono AR in orizzontale. Prova il fuoco senza consumare risorse. In battaglia segui il bersaglio mobile e spara nella fascia di aggancio.','Open the AR Range in landscape. Practice without spending resources. In battle, track the moving target and fire inside the lock zone.'],
+ [2,'Nucleo e Tactical Assistant','Core and Tactical Assistant','Confronta Estrattore, Scudo e Radar. Se possiedi il Tactical Assistant, consulta i suggerimenti nel Nucleo. Dal livello IV individua anche possibili triangolazioni.','Compare Extractor, Shield and Radar. If you own the Tactical Assistant, check Core for tips. From level IV it can also spot possible triangles.'],
+ [3,'Clan e classifiche','Clans and rankings','Online, crea un clan o entra con tag o invito. Passa a Classifiche per confrontare i risultati.','Online, create a clan or join with a tag or invitation. Switch to Rankings to compare results.'],
+ [1,'Missioni, eventi e stagioni','Missions, events and seasons','Controlla obiettivi e scadenze in Battaglia. Riscatta le missioni completate e consulta i punti della tua fazione nella guerra stagionale.','Check goals and deadlines in Battle. Claim completed missions and view your faction points in the seasonal war.'],
+ [4,'Profilo e medaglie','Profile and medals','Apri il profilo per vedere XP, grado, medaglie e requisiti del prossimo livello. I progressi online restano separati da quelli locali.','Open your profile to view XP, rank, medals and next level requirements. Online and local progress stay separate.']
+];
+function rules147(){
+ const rows=steps147.map(([,a,b,c,d])=>[tr147(a,b),tr147(c,d)]);
+ rows.push(
+ [tr147('Fazioni e obiettivi','Factions and goals'),tr147('Nexus, Inferno, Venom ed Eclipse competono per il territorio. Scegli la tua fazione prima della conquista. Difendi le torri alleate e interrompi le reti nemiche.','Nexus, Inferno, Venom and Eclipse compete for territory. Choose a faction before capturing. Defend allied towers and break enemy networks.')],
+ [tr147('Bonus di rete','Network bonuses'),tr147('Torri collegate · difesa / produzione. I bonus della rete non si sommano tra loro.','Connected towers · defense / production. Network bonuses do not stack.')+' '+[2,3,5,10,20].map(n=>{const r=rates970(n);return n+'+ → '+r.defense+'% / '+r.production+'%'}).join(' · ')],
+ [tr147('Produzione dei campi','Field production'),tr147('Livello medio arrotondato per difetto. Ogni torre assegna al proprietario un terzo della produzione. Contano le cinque quote migliori, anche a gioco chiuso. Se perdi una torre, conservi il maturato.','Average level rounded down. Each tower gives its owner one third of production. Your five best shares count even while away. Losing a tower preserves accrued income.')+' LV 1–2 / 3–4 / 5–6 / 7–8 / 9–10 → 2 / 4 / 6 / 8 / 10 Ti/h.'],
+ ['Landmark',tr147('Cerca città e luoghi speciali nel Radar. Seleziona un landmark per verificarne rarità e bonus disponibili.','Search for cities and special places in Radar. Select a landmark to check rarity and available bonuses.')],
+ ['Tactical Shop',ucTactical116.guide()]);
+ return rows.concat(extraRules147)
+}
+function openTutorial925(first=false,full=false){
+ if(fight7||onlineBusy91)return;
+ const box=$('detail92'),key='uc.guide147';
  ++progressEpoch98;++rankEpoch915;++intelEpoch919;++missionsEpoch920;++badgeEpoch923;
+ let step=0;
+ try{const saved=Number(localStorage.getItem(key));if(!first&&Number.isInteger(saved)&&steps147[saved])step=saved}catch{}
  const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
- function finish(){try{localStorage.setItem('uc.tutorial925','yes')}catch{}if(panel92.open)panel92.close()}
- function draw(){box.replaceChildren();box.append(el('h2','Guida agente'),el('p',(step+1)+' / '+tutorialSteps925.length,'rankStatus915'));const progress=el('progress');progress.max=tutorialSteps925.length;progress.value=step+1;box.append(progress);const card=el('section','','tutorialCard925');card.append(el('h3',tutorialSteps925[step][0]),el('p',tutorialSteps925[step][1]??ucTactical116.guide()));box.append(card);const nav=el('div','','rankTabs915');const back=el('button',step?'Indietro':'Salta');back.onclick=()=>{if(step){step--;draw()}else finish()};const next=el('button',step===tutorialSteps925.length-1?'Inizia a giocare':'Avanti');next.onclick=()=>{if(step===tutorialSteps925.length-1)finish();else{step++;draw()}};nav.append(back,next);box.append(nav);const rules=el('button','Regolamento completo','tutorialFull930');rules.onclick=()=>{box.replaceChildren(el('h2','Regolamento'));const list=el('div','','tutorialRules930');for(const [title,detail] of tutorialSteps925){const section=el('section','','tutorialCard925');section.append(el('h3',title),el('p',detail??ucTactical116.guide()));list.append(section)}box.append(list);const b=el('button','Torna alla guida','tutorialFull930');b.onclick=draw;box.append(b);panel92.scrollTop=0};box.append(rules)}
- draw();show92('detail92');panel92.scrollTop=0;
+ const button=(label,fn)=>{const b=el('button',label);b.onclick=fn;return b};
+ function finish(done){try{localStorage.setItem('uc.tutorial925','yes');if(done)localStorage.removeItem(key)}catch{}panel92.close()}
+ function rules(){
+  box.replaceChildren(el('h2',tr147('Regolamento','Rulebook')));
+  const search=el('input'),list=el('div','','tutorialRules930'),empty=el('p',tr147('Nessun risultato','No results'));
+  search.type='search';search.placeholder=tr147('Cerca nel regolamento','Search rules');search.setAttribute('aria-label',search.placeholder);
+  const items=rules147().map(([title,detail])=>{const item=el('details','','tutorialCard925');item.append(el('summary',title),el('p',detail));list.append(item);return item});
+  search.oninput=()=>{const q=search.value.trim().toLowerCase();for(const item of items){item.hidden=!item.textContent.toLowerCase().includes(q);item.open=!!q&&!item.hidden}empty.hidden=items.some(x=>!x.hidden)};
+  empty.hidden=true;box.append(search,button(tr147('Torna alla guida','Back to guide'),draw),empty,list);panel92.scrollTop=0
+ }
+ function draw(){
+  try{localStorage.setItem(key,String(step))}catch{}
+  const [target,it,en,body,english]=steps147[step],card=el('section','','tutorialCard925 guide147'),progress=el('progress');
+  const label=tr147(it,en);
+  box.replaceChildren(el('h2',tr147('Guida agente','Agent guide')+' · '+(step+1)+'/12'));
+  progress.max=steps147.length;progress.value=step+1;progress.setAttribute('aria-label',label);
+  card.dataset.target=target;card.translate=false;card.setAttribute('aria-live','polite');
+  const icon=dock81.children[target].querySelector('svg').cloneNode(true);
+  icon.setAttribute('viewBox','0 0 24 24');card.append(icon,el('h3',label),el('p',tr147(body,english)));
+  const nav=el('div','','rankTabs915'),last=step===steps147.length-1;
+  if(step)nav.append(button(tr147('Indietro','Back'),()=>{step--;draw()}));
+  nav.append(button(last?tr147('Fine','Finish'):tr147('Avanti','Next'),()=>{if(last)finish(true);else{step++;draw()}}));
+  box.append(progress,card,nav,button(tr147('Regolamento completo','Full rulebook'),rules),button(tr147('Salta e salva','Skip and save'),()=>finish(false)));
+  panel92.scrollTop=0
+ }
+ if(full)rules();else draw();show92('detail92')
 }
 function maybeTutorial925(){
  try{if(localStorage.getItem('uc.tutorial925')||localStorage.getItem('uc.tutorialSeen925'))return;localStorage.setItem('uc.tutorialSeen925','yes')}catch{return}
- setTimeout(()=>{if(live7&&!fight7&&!panel92.open&&page81===0)openTutorial925(true)},750)
+ setTimeout(()=>{if(live7&&!fight7&&!panel92.open&&$('gpsStartup9461').hidden&&page81===0)openTutorial925(true)},750)
 }
 $('tutorial925').onclick=()=>openTutorial925();
 $('help925').onclick=()=>openTutorial925();
 const story926=[
-  [
-    "2089 · IL MONDO",
-    "Il conflitto è globale",
-    "Una rete energetica attraversa le metropoli del pianeta. Il controllo dei territori determina il futuro della civiltà."
-  ],
-  [
-    "LE QUATTRO FAZIONI",
-    "Quattro identità. Un mondo.",
-    "Nexus, Inferno, Venom ed Eclipse competono per il dominio della rete. Scegli la tua alleanza."
-  ],
-  [
-    "ESPLORAZIONE GLOBALE",
-    "Il mondo è la tua mappa",
-    "Esplora 43 Paesi e quasi 50.000 Landmark reali. Cerca città e monumenti, scopri obiettivi rari e leggendari."
-  ],
-  [
-    "CONQUISTA TERRITORIALE",
-    "Raggiungi. Conquista. Difendi.",
-    "Conquista settori reali, costruisci torri e raccogli titanio. Il pannello tattico mostra difese, rete e bonus."
-  ],
-  [
-    "GUERRA TATTICA",
-    "Il futuro si decide sul campo",
-    "Potenzia le armi, installa difese sulle torri e affronta combattimenti AR. Allenati nel poligono senza perdere risorse."
-  ],
-  [
-    "RETE ENERGETICA",
-    "Ogni connessione conta",
-    "Collega torri alleate per formare reti energetiche. Aumenta la difesa e la produzione di titanio."
-  ],
-  [
-    "GUERRA TRA FAZIONI",
-    "Insieme dominiamo",
-    "Competi nelle stagioni di 30 giorni. Unisciti a un clan, completa operazioni cooperative e contribuisci alla classifica della fazione."
-  ],
-  [
-    "EVOLUZIONE AGENTE",
-    "Il potere cresce con te",
-    "Potenzia il Nucleo, partecipa agli eventi giornalieri e guadagna medaglie permanenti nelle guerre stagionali."
-  ],
-  [
-    "LA TUA MISSIONE",
-    "La città ti aspetta, agente",
-    "Scegli la tua fazione e inizia la missione. Gioca solo da fermo in luoghi pubblici accessibili."
-  ]
+ ['2089','Terra','Earth','Le città sono collegate da una rete energetica.','An energy network connects the cities of Earth.'],
+ ['01','Quattro fazioni','Four factions','Nexus · Inferno · Venom · Eclipse','Nexus · Inferno · Venom · Eclipse'],
+ ['02','La tua città','Your city','Cerca i landmark sulla mappa reale.','Find landmarks on the real map.'],
+ ['03','Una torre alla volta','One tower at a time','Conquista settori e fortifica le torri.','Capture sectors and fortify towers.'],
+ ['04','Battaglia AR','AR battle','Segui il bersaglio. Scegli quando sparare.','Track your target. Time your shot.'],
+ ['05','Triangolazione','Triangulation','Tre torri alleate collegate producono titanio.','Three linked allied towers produce titanium.'],
+ ['06','Guerra stagionale','Seasonal war','Unisciti al tuo clan. Difendi la rete.','Join your clan. Defend the network.'],
+ ['07','Evoluzione','Evolution','Potenzia il Nucleo. Sali di grado.','Upgrade your Core. Rise through the ranks.'],
+ ['08','URBAN CONQUEST','URBAN CONQUEST','Agente, la città ti aspetta.','Agent, your city awaits.']
 ];
+let timer147,auto147=false;
+const reduced147=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.battery946==='yes';
+function schedule147(){
+ clearTimeout(timer147);
+ const play=$('play147');$('story926').classList.toggle('paused147',!auto147);
+ play.textContent=auto147?tr147('Pausa','Pause'):tr147('Riproduci','Play');
+ if(auto147&&!document.hidden)timer147=setTimeout(()=>{if($('story926').open)stepStory926(1)},2650)
+}
+$('play147').onclick=()=>{auto147=!auto147;schedule147()};
+document.addEventListener('visibilitychange',()=>{if($('story926').open)schedule147()});
+$('storyLanguage987').addEventListener('change',()=>queueMicrotask(drawStory926));
 let storyIndex926=0,storyFirst926=false,storyFromSettings926=false,storyTouch926=null;
 function storySeen926(){try{return localStorage.getItem('uc.story926')==='yes'}catch{return false}}
 function existingPlayer926(){try{return !!localStorage.getItem('uc.mode93')||!!window.ucOnline91.saved()||!!locked81()}catch{return false}}
 function drawStory926(){
- const s=story926[storyIndex926],art=$('storyArt926');
+ const [chapter,it,en,body,english]=story926[storyIndex926],art=$('storyArt926');
  art.className='storyVisual926 sceneStory'+storyIndex926;
- renderStoryArt928(art,storyIndex926);animate932(art,'story');
- $('storyChapter926').textContent=String(storyIndex926+1).padStart(2,'0')+' / '+String(story926.length).padStart(2,'0')+' · '+s[0];
- $('storyTitle926').textContent=s[1];$('storyText926').textContent=s[2];animate932($('storyTitle926'),'story');animate932($('storyText926'),'story');
- $('storyPrev926').disabled=storyIndex926===0;$('storyNext926').textContent=storyIndex926===story926.length-1?'INIZIA LA MISSIONE':'Avanti ›';
- const dots=$('storyDots926');dots.replaceChildren();story926.forEach((_,i)=>{const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label','Capitolo '+(i+1));dot.setAttribute('aria-current',i===storyIndex926?'step':'false');dot.onclick=()=>{storyIndex926=i;drawStory926()};dots.append(dot)});
+ renderStoryArt928(art,storyIndex926);
+ const photo=art.querySelector('img');if(photo)art.style.setProperty('--scene147','url("'+photo.src+'")');
+ animate932(art,'story');
+ $('storyChapter926').textContent=storyIndex926===0?'2089 · '+tr147('RETE GLOBALE','GLOBAL NETWORK'):tr147('CAPITOLO ','CHAPTER ')+chapter;
+ $('storyTitle926').textContent=tr147(it,en);$('storyText926').textContent=storyIndex926===1?tr147('Scegli per chi combattere.','Choose your allegiance.'):tr147(body,english);
+ $('storyPrev926').disabled=storyIndex926===0;
+ $('storyNext926').textContent=storyIndex926===8?tr147('Inizia','Start'):tr147('Avanti ›','Next ›');
+ $('storySkip926').textContent=tr147('Salta intro','Skip intro');
+ if(storyIndex926===1){
+  const strip=document.createElement('div');strip.className='teams147';
+  teams.slice(0,4).forEach((team,i)=>{const chip=document.createElement('span');chip.textContent=team;chip.style.color=paint8(i);chip.style.animationDelay=(i*.27)+'s';strip.append(chip)});
+  art.append(strip)
+ }
+ if(storyIndex926===5)art.insertAdjacentHTML('beforeend','<svg class="field147" viewBox="0 0 300 160"><path d="M150 28 40 127H260Z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="2"/><g fill="white"><circle cx="150" cy="28" r="4"/><circle cx="40" cy="127" r="4"/><circle cx="260" cy="127" r="4"/></g></svg>');
+ if(storyIndex926===8){const logo=new Image();logo.alt='';logo.className='logo147';logo.src='./icon-180.png';art.append(logo)}
+ schedule147();
+ const dots=$('storyDots926');dots.replaceChildren();story926.forEach((_,i)=>{const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label',tr147('Capitolo ','Chapter ')+(i+1));dot.setAttribute('aria-current',i===storyIndex926?'step':'false');dot.onclick=()=>{storyIndex926=i;drawStory926()};dots.append(dot)});
 }
 function openStory926(first=false,fromSettings=false){
  if(fight7||onlineBusy91)return;
- storyFirst926=first;storyFromSettings926=fromSettings;storyIndex926=0;
+ auto147=!reduced147();storyFirst926=first;storyFromSettings926=fromSettings;storyIndex926=0;
  if(panel92.open)panel92.close();drawStory926();$('story926').showModal();$('storyNext926').focus();
 }
 function closeStory926(){
+ clearTimeout(timer147);auto147=false;
  if(storyFirst926){try{localStorage.setItem('uc.story926','yes')}catch{}}
  $('story926').close();
  if(storyFirst926){launcher92.hidden=false;launcher92.scrollTop=0; $('net92').focus()}
