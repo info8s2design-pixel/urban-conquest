@@ -97,6 +97,24 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     }
    }
   },lang);
+  await page.evaluate(async lang=>{
+   panel92.close();active81(1);$('radar8').hidden=false;
+   const grid=document.querySelector('.opsGrid958'),explore=grid.querySelector('.opsExplore138');
+   const a=grid.getBoundingClientRect(),b=explore.getBoundingClientRect();
+   if(!b.width||Math.abs((a.left+a.right)-(b.left+b.right))>2)throw Error('Global exploration not centered');
+   for(const name of ['openBattle952','openNetwork954','openDefense955','openSupply956','openFactionWar957']){
+    window[name]();await new Promise(r=>setTimeout(r,60));
+    const back=$('radarBack138'),close=$('back92');
+    if(!panel92.open||back.hidden||!back.getBoundingClientRect().width)throw Error('Missing radar return '+name);
+    if(back.getBoundingClientRect().right>close.getBoundingClientRect().left+1)throw Error('Back arrow overlaps close');
+    if(back.getAttribute('aria-label')!==(lang==='en'?'Back to Battle Radar':'Torna a Battaglia · Radar'))throw Error('Back label');
+    back.click();await new Promise(r=>setTimeout(r,60));
+    if(panel92.open||$('radar8').hidden||page81!==1)throw Error('Return to radar '+name);
+   }
+   openBattle952();$('back92').click();await new Promise(r=>setTimeout(r,60));
+   if(panel92.open||!$('radar8').hidden)throw Error('Close must return to map');
+   settings93();if(!$('radarBack138').hidden)throw Error('Back arrow leaked to settings');panel92.close();
+  },lang);
   assert.deepEqual(result,[48900,null,1,7,lang]);assert.deepEqual(errors,[]);console.log('PASS',result);await page.close()
  }
  }finally{await browser.close()}
