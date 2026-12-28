@@ -106,6 +106,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    ready7=true;
    panel92.close();active81(1);$('radar8').hidden=false;
    const filter=$('filter83'),refresh=filter.nextElementSibling,filterRow=filter.parentElement;
+   if(!$('from8').previousElementSibling.matches('.ops958')||$('from8').nextElementSibling!==filterRow||filterRow.nextElementSibling!==$('entries8'))throw Error('Radar controls must follow operations and precede results');
    const fr=filterRow.getBoundingClientRect(),ff=filter.getBoundingClientRect(),rr=refresh.getBoundingClientRect();
    if(!ff.width||!rr.width||Math.abs((fr.left+fr.right)-(ff.left+rr.right))>2)throw Error('Radar filter controls not centered');
    const grid=document.querySelector('.opsGrid958'),explore=grid.querySelector('.opsExplore138');
