@@ -3,7 +3,7 @@ window.ucCore940=(()=>{
 const tr=(it,en)=>document.documentElement.lang==='en'?en:it;
 const el=(tag,txt='',cls='')=>{const n=document.createElement(tag);n.textContent=txt;n.className=cls;n.translate=false;return n};
 const names=()=>[tr('Estrattore','Extractor'),tr('Scudo','Shield'),tr('Radar','Radar')];
-const effects=[coreGain=>coreGain934(coreGain),lv=>coreAmmo934(lv),lv=>coreRadar934(lv)];
+const effects=[lv=>coreGain934(lv),lv=>coreAmmo934(lv),lv=>coreRadar934(lv)];
 const effect=(i,lv)=>effects[i](lv).toLocaleString(document.documentElement.lang==='en'?'en-GB':'it-IT')+[' Ti',tr(' impulsi',' pulses'),'%'][i];
 function attach(host,levels,team){
  host.className='coreFusion141';host.setAttribute('role','img');host.setAttribute('aria-label',tr('Nucleo energetico della fazione','Faction energy core'));
@@ -34,7 +34,7 @@ function decorate(box,p,list){
  advisor.append(el('small',tr('Estrattore: economia · Scudo: combattimento · Radar: precisione.','Extractor: economy · Shield: combat · Radar: accuracy.')));
  list.after(advisor);
  const overview=el('section','','coreOverview141');overview.append(el('h3','Territory Overview'));
- if(onlineReady91){const uid=window.ucOnline91.profile()?.id,cells=Object.entries(state8.cells),own=cells.filter(([,v])=>v.owner===faction&&v.uid===uid);const net=network970(faction);const data=el('div','','coreStats141');for(const [label,value] of [[tr('Torri alleate caricate','Loaded allied towers'),cells.filter(([,v])=>v.owner===faction).length],[tr('Reti fazione caricate','Loaded faction networks'),net.groups.filter(g=>g.keys.length>1).length]]){const t=el('div');t.append(el('small',label),el('strong',String(value)));data.append(t)}overview.append(data,el('small',tr('Dati della zona caricata, non totali mondiali.','Loaded area data, not worldwide totals.')))}else overview.append(el('p',tr('Dati territoriali in sincronizzazione.','Territory data synchronizing.')));
+ if(onlineReady91){const cells=Object.entries(state8.cells);const net=network970(faction);const data=el('div','','coreStats141');for(const [label,value] of [[tr('Torri alleate caricate','Loaded allied towers'),cells.filter(([,v])=>v.owner===faction).length],[tr('Reti fazione caricate','Loaded faction networks'),net.groups.filter(g=>g.keys.length>1).length]]){const t=el('div');t.append(el('small',label),el('strong',String(value)));data.append(t)}overview.append(data,el('small',tr('Dati della zona caricata, non totali mondiali.','Loaded area data, not worldwide totals.')))}else overview.append(el('p',tr('Dati territoriali in sincronizzazione.','Territory data synchronizing.')));
  advisor.after(overview);
  const season=el('article','','coreIntel141'),event=el('article','','coreIntel141');const ss=el('p',tr('Caricamento…','Loading…')),es=el('p',tr('Caricamento…','Loading…'));
  const sb=el('button',tr('Guerra stagionale','Seasonal war')),eb=el('button','Event Intelligence');sb.onclick=openSeason133;eb.onclick=openEvents134;
@@ -42,7 +42,7 @@ function decorate(box,p,list){
  const uid=window.ucOnline91.profile()?.id,valid=()=>overview.isConnected&&panel92.open&&page81===2&&window.onlineMode91&&window.ucOnline91.profile()?.id===uid;
  window.ucOnline91.season133().then(r=>{if(valid())ss.textContent=Date.parse(r.now)<Date.parse(r.start+'T00:00:00Z')?tr('Inizia il ','Starts on ')+r.start:tr('Contributo personale: ','Personal contribution: ')+fmt(r.me)+' PT'}).catch(()=>{if(valid())ss.textContent=tr('Non disponibile','Unavailable')});
  // Event state already cached by the map. Do not duplicate economy RPC polling.
- const readEvent=()=>{if(!valid())return;const r=eventVisual137?.data;if(!r||!r.active){es.textContent=tr('Apri gli eventi per verificare lo stato.','Open events to check status.');return}es.textContent=({collect:'Titanium Rush',capture:'Territory Offensive',upgrade:'Network Expansion'}[r.kind]||'Event')+' · '+r.progress+'/'+r.goal+' · '+r.reward+' Ti'};
+ const readEvent=()=>{if(!valid())return;const r=eventVisual137.uid===uid?eventVisual137.data:null;if(r&&!r.active){es.textContent=tr('Primo evento: ','First event: ')+r.start;return}if(!r||eventVisual137.end<=Date.now()){es.textContent=tr('Apri gli eventi per verificare lo stato.','Open events to check status.');return}es.textContent=({collect:'Titanium Rush',capture:'Territory Offensive',upgrade:'Network Expansion'}[r.kind]||'Event')+' · '+r.progress+'/'+r.goal+' · '+r.reward+' Ti'};
  readEvent();
 }
 return {attach,decorate};
