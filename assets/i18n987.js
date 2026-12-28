@@ -1,7 +1,15 @@
 // Local interface localization. Italian source strings remain canonical.
 (function(){
 'use strict';
-const entries=`Armi|Weapons
+const entries=`In Battaglia trovi anche Event Intelligence: dal 1 gennaio 2027 gli eventi ruotano ogni giorno alle 00:00 UTC. Completa gli obiettivi e riscuoti il titanio prima della scadenza.|In Battle you also find Event Intelligence: from January 1, 2027 events rotate daily at 00:00 UTC. Complete objectives and claim titanium before expiry.
+Il dominio territoriale resta separato dalla guerra stagionale di 30 giorni. Dal 1 gennaio 2027: conquista neutrale +10 PT, nemica +30 PT, potenziamento +5 PT. I progressi e i territori non si azzerano.|Territorial control is separate from the 30-day seasonal war. From January 1, 2027: neutral capture +10 PT, enemy capture +30 PT, upgrade +5 PT. Progress and territories are never reset.
+Crea o raggiungi un clan con tag o invito. Clan Intelligence mostra punti stagionali, contributi e missioni cooperative. I punti restano al clan rappresentato al momento dell’azione.|Create or join a clan with a tag or invitation. Clan Intelligence shows seasonal points, contributions and cooperative missions. Points stay with the clan represented when the action occurred.
+Scegli una delle quattro fazioni. Online competi con altri agenti; in Addestramento provi il poligono AR senza modificare titanio, XP o territori.|Choose one of four factions. Compete online; in Training, try the AR range without changing titanium, XP or territories.
+Potenzia il Nucleo, aumenta di grado e conquista medaglie. Gli eventi giornalieri offrono nuovi obiettivi e ricompense in titanio.|Upgrade your Core, rise through the ranks and earn medals. Daily events offer new objectives and titanium rewards.
+Competi nelle stagioni di 30 giorni. Unisciti a un clan, completa operazioni cooperative e contribuisci alla classifica della fazione.|Compete in 30-day seasons. Join a clan, complete cooperative operations and contribute to your faction ranking.
+Potenzia le armi, installa difese sulle torri e affronta combattimenti AR. Allenati nel poligono senza perdere risorse.|Upgrade weapons, install tower defenses and fight in AR. Practice in the range without losing resources.
+Conquista settori reali, costruisci torri e raccogli titanio. Il pannello tattico mostra difese, rete e bonus.|Capture real sectors, build towers and collect titanium. The tactical HUD shows defenses, network and bonuses.
+Armi|Weapons
 Dispositivi|Devices
 Inventario|Inventory
 Poligono AR|AR Range
