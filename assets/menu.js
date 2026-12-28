@@ -161,7 +161,7 @@ function renderProgress98(p){
   for(const [id,n,reward] of [['capture3',3,100],['capture5',5,200]]){const claimed=p.claims.includes(id);create('Conquista '+n+' settori',Math.min(p.captures,n)+' / '+n+' · '+reward+' Ti',[Math.min(p.captures,n),n],claimed?'Riscattata':'Riscatta '+reward+' Ti',claimed||p.captures<n,()=>window.ucOnline91.claim(id))}
   const note=document.createElement('small');note.textContent='Rinnovo a mezzanotte UTC · '+p.day;box.append(note);
  }
- if(view==='core')window.ucCore940?.decorate(box,p,list);
+ if(view==='core'){window.ucCore940?.decorate(box,p,list);fieldsPanel145(box.querySelector('.coreOverview141')||box)}
  const other=document.createElement('button');other.textContent=view==='core'?'Missioni giornaliere':'Nucleo';other.onclick=()=>openProgress98(view==='core'?'missions':'core');box.append(other);
 }
 let rankView915='agents',rankSort915='xp',rankEpoch915=0,rankScope921='world';
@@ -724,6 +724,7 @@ function openNetwork954(){
  const title=el('h2','Territory Network'),status=el('p','','rankStatus915'),summary=el('div','','battleSummary952'),controls=el('div','','rankTabs915'),refresh=el('button','Aggiorna rete'),scope=el('select'),list=el('div','','networkList954');
  for(const [v,t] of [['all','Tutta la fazione'],['connected','Reti connesse'],['bridges','Torri strategiche'],['isolated','Torri isolate'],['expansion','Espansione strategica']]){const o=el('option',t);o.value=v;scope.append(o)}scope.setAttribute('aria-label','Filtro rete territoriale');controls.append(scope,refresh);const hero=el('div','','energy970');
  box.append(title,status,hero,summary,controls,list);show92('detail92',true);
+ const fields145=el('div');hero.after(fields145);const sync145=fieldsPanel145(fields145);
  const valid=()=>list.isConnected&&panel92.open&&!box.hidden&&online===!!window.onlineMode91;
  function render(){if(!valid())return;const data=network970(faction),top=data.groups[0];
  hero.replaceChildren(el('strong','⚡ ENERGY NETWORK'),el('small',top?'Rete maggiore · '+top.keys.length+' '+(top.keys.length===1?'torre':'torri')+' · '+data.strategic.size+' strategiche':'Costruisci la prima torre per iniziare.'));
@@ -748,7 +749,7 @@ function openNetwork954(){
  }
  panelUpdate970=render;
  panel92.addEventListener('close',()=>{if(panelUpdate970===render)panelUpdate970=null},{once:true});
- scope.onchange=render;refresh.onclick=async()=>{refresh.disabled=true;try{if(online)await refreshOnline91();render()}finally{refresh.disabled=false}};render();
+ scope.onchange=render;refresh.onclick=async()=>{refresh.disabled=true;try{if(online)await refreshOnline91();sync145?.();render()}finally{refresh.disabled=false}};render();
 }
 
 function openDefense955(){

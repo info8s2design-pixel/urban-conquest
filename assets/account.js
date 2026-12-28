@@ -106,6 +106,14 @@ form.addEventListener('submit',e=>{e.preventDefault();$('onlineLogin90').click()
 if(location.hash.includes('access_token=')||location.hash.includes('error_description=')){window.authReturn93=true;history.replaceState(null,'',location.pathname+location.search);message('Conferma email: accedi con le tue credenziali.')}
 window.ucOnline91={
  arsenal:async(p_action='read',p_item='pulse')=>{const uid=profile?.id;if(!uid)throw Error('Profilo richiesto');const r=await request('/rest/v1/rpc/arsenal_971','POST',{p_action,p_item},await token());if(uid!==profile?.id||!Array.isArray(r?.owned))throw Error('Arsenale non disponibile');profile.titanium=r.titanium;render();return r},
+ fields145:async(claim=false)=>{
+  const uid=profile?.id,jwt=await token();
+  if(!uid||profile?.id!==uid)throw Error('profile_required');
+  const r=await request('/rest/v1/rpc/triangulation145','POST',{claim},jwt);
+  if(profile?.id!==uid||!Number.isFinite(r?.titanium))throw Error('fields_unavailable');
+  if(claim){profile.titanium=r.titanium;progression98=null;render()}
+  return r
+ },
  arsenal116:async(p_action='read',p_item='pulse',p_expected=null)=>{const uid=profile?.id;if(!uid)throw Error('Profilo richiesto');const jwt=await token();if(uid!==profile?.id)throw Error('profile_required');const r=await request('/rest/v1/rpc/arsenal_116','POST',{p_action,p_item,p_expected},jwt);if(uid!==profile?.id||!Array.isArray(r?.owned))throw Error('Arsenale non disponibile');profile.titanium=r.titanium;if(progression98?.uid===uid)progression98.titanium=r.titanium;render();return r},
  saved:()=>!!session,
  active(on){active=on;schedule()},

@@ -28,10 +28,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
      for(const b of grid.querySelectorAll('button'))if(b.clientWidth&&b.scrollWidth>b.clientWidth+1)throw Error('Clipped '+b.textContent)
     };
     checkGrid(document.querySelector('.shop116>.arsenalGrid973'));
-    const guns=[...document.querySelectorAll('.arsenalGrid973 img.framed128')];
+    const guns=[...document.querySelectorAll('.arsenalGrid973 [data-category=weapons] img.framed128')];
     if(guns.length!==8)throw Error('Weapon frame count');
     for(const gun of guns){gun.loading='eager';await gun.decode();if(!gun.src.endsWith('-'+teams[i].toLowerCase()+'.webp'))throw Error('Weapon faction')}
     await press(document.querySelector('[data-tab=devices]'));checkGrid(document.querySelector('.shop116>.arsenalGrid973'));
+    const assistant=document.querySelector('[data-item=tactical_assistant] img.framed128');
+    if(!assistant||!assistant.src.endsWith('-'+teams[i].toLowerCase()+'.webp'))throw Error('Assistant frame');
     if(guns.some(img=>!img.style.getPropertyValue('--matte128')))throw Error('Missing exterior mask');
     await press(document.querySelector('[data-tab=defenses]'));checkGrid(document.querySelector('.defCards122'));const imgs=[...document.querySelectorAll('.def117 img')];
     if(imgs.length!==6)throw Error('catalog '+imgs.length);
@@ -160,6 +162,19 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    }
    $('detail92').querySelector('.progress98 article button').click();await new Promise(r=>setTimeout(r,100));
    if(requested!=='extractor'||$('detail92').querySelector('.coreMeter141').getAttribute('aria-valuenow')!=='7')throw Error('Existing upgrade action');
+   let paid=0;
+   window.ucOnline91.fields145=async claim=>{if(claim)paid++;return {active:2,rate:6,capacity:72,available:paid?0:14,paid:claim?14:0}};
+   openProgress98('core');await new Promise(r=>setTimeout(r,100));
+   const btn=document.querySelector('.coreOverview141 .fields145 button');
+   if(!btn||btn.disabled||!btn.textContent.includes(lang==='en'?'Collect 14':'Raccogli 14'))throw Error('Field collection');
+   btn.click();btn.click();await new Promise(r=>setTimeout(r,100));
+   if(paid!==1||!document.querySelector('.fields145 button').disabled)throw Error('Double collection');
+   const original=state8;
+   state8={cells:{'0:0':{owner:1,level:3},'1:0':{owner:1,level:3},'0:1':{owner:1,level:3}}};
+   if(triangles145('0:0',1)[0]?.rate!==4)throw Error('Triangle rate');
+   state8.cells['1:0'].owner=0;
+   if(triangles145('0:0',1).length)throw Error('Broken triangle');
+   state8=original;
    panel92.close();window.onlineMode91=false;window.ucOnline91=api;
   },lang);
   assert.deepEqual(result,[48900,null,1,7,lang]);assert.deepEqual(errors,[]);console.log('PASS',result);await page.close()

@@ -371,7 +371,7 @@ function wave97(xy){
 function grid8(){
  if(!ready7)return
  if(mapMoving1003()){settleMap1003();return}
- const c=atlas7.getCenter(),[a,b]=axial8(c.toArray()),data=[],paths=[]
+ const c=atlas7.getCenter(),[a,b]=axial8(c.toArray()),data=[],paths=[],areas145=[]
  const fingerprint=[a,b,gridOn7,atlas7.getZoom()>14.6,Object.keys(state8.cells).length,signature8].join('|')
  if(fingerprint===gridState8)return
  gridState8=fingerprint
@@ -382,6 +382,11 @@ function grid8(){
    for(let h=0;h<6;h++)points.push(proj(x+side8*Math.sin(h*Math.PI/3),y+side8*Math.cos(h*Math.PI/3)))
    points.push(points[0])
    data.push(feat7('Polygon',[points],{t:own<0?'#abb9c5':paint8(own),alpha:tower?.15:own<0?.008:.032,claimed:!!tower}))
+   if(tower&&window.onlineMode91)for(const {a:left,b:right} of triangles145(k,own)){
+    if(k>=left||k>=right)continue;
+    const u=state8.cells[left],v=state8.cells[right];
+    if(u&&v)areas145.push(feat7('Polygon',[[tower.xy,u.xy,v.xy,tower.xy]],{t:paint8(own)}))
+   }
    if(tower)for(let [dx,dy] of [[1,0],[0,1],[1,-1]]){
     const second=state8.cells[(q+dx)+':'+(r+dy)]
     if(second&&second.owner===own)paths.push(feat7('LineString',[tower.xy,second.xy],{t:paint8(own)}))
@@ -389,7 +394,7 @@ function grid8(){
   }
  }
  selected128();
- source7('sectors',data);source7('arcs8',paths);
+ source7('sectors',data);source7('arcs8',paths);source7('fields145',areas145);
  // Budget the nearest links first, regardless of grid traversal order.
  const distance=line=>{const [p,q]=line.geometry.coordinates;return ((p[0]+q[0]-2*c.lng)*Math.cos(c.lat*rad7))**2+(p[1]+q[1]-2*c.lat)**2};
  mapLinks950=paths.slice().sort((x,y)=>distance(x)-distance(y));
@@ -454,8 +459,9 @@ function rebuild8(){
  source7('build8',blocks.filter(b=>b.properties.landmark982||!modeled967.has(b.properties.sector967)));source7('icons8',icons);source7('beacons950',beacons);grid8()
 }
 function setup8(){
- for(let id of ['arcs8','icons8','build8','beacons950'])atlas7.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}})
+ for(let id of ['fields145','arcs8','icons8','build8','beacons950'])atlas7.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}})
  const layer=(id,type,source,paint,extra={})=>atlas7.addLayer({id,type,source,paint,...extra},'aura')
+ layer('triangles145','fill','fields145',{'fill-color':['get','t'],'fill-opacity':.14});
  layer('energy8','line','arcs8',{'line-color':['get','t'],'line-width':11,'line-opacity':.6,'line-blur':7})
  layer('link8','line','arcs8',{'line-color':['get','t'],'line-width':1.8,'line-opacity':.88});
  layer('halo8','circle','icons8',{'circle-color':['get','t'],'circle-radius':['case',['get','claimed'],18,10],'circle-opacity':['case',['get','claimed'],.65,.28],'circle-blur':.75})
@@ -979,6 +985,7 @@ function radarTactical948(p){
 var tacticalSignature948='',tacticalLoading948=false,tacticalRetry948=0;
 // Presentation only. Radar and action eligibility still use the original data.
 const paths132={
+ field:'M12 3 2 21H22Z',
  location:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  shield:'M12 2 3 6v5q1 7 9 11 8-4 9-11V6Z M12 7v9M8 11h8',
  net:'M9 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M2 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M10 8l-4 7m8-7 4 7M8 18h8',
@@ -1011,6 +1018,11 @@ function renderHud132(x,owner,en){
   if(owner===faction){
    metric('bolt',tr('Produzione','Production'),metrics.get('Produzione')||'0%');
    metric('stock',tr('Raccolta prevista','Est. collection'),income970(k).amount+' Ti')
+   if(window.onlineMode91&&onlineReady91){
+    const fields=triangles145(k,faction);
+    metric('field',tr('Triangolazioni','Triangles'),String(fields.length));
+    metric('bolt',tr('Totale campi','Field total'),fields.reduce((s,f)=>s+f.rate,0)+' Ti/h')
+   }
   }
  }
  for(const [key,eng,icon] of [['Rinforzo','Reinforce','shield'],['Colpi a segno','Hits','aim'],['Impulsi','Shots','bolt'],['Ricompensa max','Max reward','stock'],['Aggancio','Lock-on','aim'],['Azione','Action','aim'],['Difesa iniziale','Initial defense','shield']]){

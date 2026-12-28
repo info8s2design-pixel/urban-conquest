@@ -46,6 +46,10 @@ async function assist(host){
    const drop=supplyDrops956()[0];if(drop)add(50,tr('Raccogli ','Collect ')+drop.reward+' Ti · '+drop.key)
   }
   if(lv>=4&&available){
+   if(online){
+    const goal=near.filter(x=>owner8(x.sector)<0).map(x=>({...x,rate:triangles145(x.sector,team,true).reduce((s,t)=>s+t.rate,0)})).sort((a,b)=>b.rate-a.rate||a.dist-b.dist)[0];
+    if(goal?.rate)add(88,tr('Chiudi la triangolazione in ','Complete a triangle at ')+goal.sector+' · '+Math.round(goal.dist)+tr(' m dal centro mappa · Totale campi ',' m from map center · Field total ')+goal.rate+' Ti/h')
+   }
    const n=network970(team),bridge=n.expansion.find(x=>owner8(x.key)<0);
    if(bridge)add(bridge.networks>1?90:35,tr('Collega le torri tramite ','Link towers via ')+bridge.key+' · '+bridge.links+(bridge.links===1?tr(' collegamento',' link'):tr(' collegamenti',' links')));
    if(n.strategic.size)add(80,tr('Proteggi il nodo ','Protect node ')+[...n.strategic][0])

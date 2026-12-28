@@ -104,3 +104,54 @@ function drawFlow970(){
   if(r===4){ctx.fillStyle='white';ctx.beginPath();ctx.arc(x,y,1.7,0,Math.PI*2);ctx.fill()}
  }
 }
+
+// Cyclic axial neighbors. Consecutive vertices share the third edge.
+function triangles145(k,team,preview=false){
+ const cells=state8.energyCells||state8.cells,center=cells[k],out=[];
+ if(team<0||(!preview&&center?.owner!==team))return out;
+ const [q,r]=k.split(':').map(Number);
+ const ring=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]].map(([x,y])=>(q+x)+':'+(r+y));
+ for(let i=0;i<6;i++){
+  const a=ring[i],b=ring[(i+1)%6],u=cells[a],v=cells[b];
+  if(u?.owner!==team||v?.owner!==team)continue;
+  const sum=(preview?1:Number(center.level))+Number(u.level)+Number(v.level);
+  out.push({a,b,rate:2*Math.min(5,1+Math.floor((sum-3)/6))})
+ }
+ return out
+}
+
+function fieldsPanel145(host){
+ const api=window.ucOnline91,uid=api?.profile?.()?.id;
+ if(!window.onlineMode91||!uid||!api.fields145)return;
+ const tr=(it,en)=>document.documentElement.lang==='en'?en:it;
+ const el=(tag,label='')=>{const e=document.createElement(tag);e.textContent=label;return e};
+ const box=el('section'),info=el('small'),meter=el('progress'),button=el('button'),notice=el('small'),help=el('details');
+ box.translate=false;box.className='fields145';
+ notice.setAttribute('role','status');
+ meter.setAttribute('aria-label',tr('Deposito titanio','Titanium storage'));
+ help.append(el('summary',tr('Produzione dei campi','Field production')),el('small',tr(
+ 'Tre torri alleate adiacenti a coppie formano un campo. Livello medio arrotondato per difetto: 1–2, 3–4, 5–6, 7–8, 9–10 → 2, 4, 6, 8, 10 Ti/h. Un terzo per torre posseduta. Contano le cinque quote migliori, anche a gioco chiuso. Raccogli entro 12 ore di produzione per liberare spazio. Le frazioni restano.',
+ 'Three mutually adjacent allied towers form a field. Average level rounded down: 1–2, 3–4, 5–6, 7–8, 9–10 → 2, 4, 6, 8, 10 Ti/h. One third per owned tower. Your five best shares accrue even while away. Collect within 12 production hours to free space. Fractions carry over.')));
+ box.append(el('strong',tr('△ Campi energetici','△ Energy fields')),info,meter,button,notice,help);host.append(box);
+ let busy=false;
+ async function update(claim=false){
+  if(busy||!box.isConnected||!window.onlineMode91||api.profile()?.id!==uid)return;
+  busy=true;button.disabled=true;
+  try{
+   const r=await api.fields145(claim);
+   if(!box.isConnected||api.profile()?.id!==uid)return;
+   info.textContent=tr('Attivi','Active')+' '+r.active+'/5 · '+r.rate.toLocaleString(document.documentElement.lang)+' Ti/h · '+r.available+'/'+r.capacity+' Ti';
+   meter.max=Math.max(1,r.capacity);meter.value=r.available;
+   button.textContent=tr('Raccogli ','Collect ')+r.available+' Ti';button.disabled=!r.available;
+   notice.textContent=r.paid?'+'+r.paid+' Ti':'';
+   if(claim&&r.paid&&box.closest('.coreOverview141'))openProgress98('core');
+   button.onclick=()=>update(true)
+  }catch{
+   info.textContent=tr('Deposito non disponibile','Storage unavailable');meter.value=0;
+   button.textContent=tr('Aggiorna','Refresh');button.disabled=false;button.onclick=()=>update()
+  }finally{busy=false}
+ }
+ update();
+ const timer=setInterval(()=>{if(!box.isConnected||!panel92.open)clearInterval(timer);else if(!document.hidden)update()},60000);
+ return ()=>update()
+}
