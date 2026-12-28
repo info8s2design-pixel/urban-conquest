@@ -40,13 +40,14 @@ function setup7(){
  layer('control','fill','sectors',{'fill-color':['get','t'],'fill-opacity':['get','alpha']},'blocks')
  layer('sectorGlow97','line','sectors',{'line-color':['get','t'],'line-width':5,'line-opacity':['case',['get','claimed'],.5,0],'line-blur':3},'blocks')
  layer('borders','line','sectors',{'line-color':['get','t'],'line-width':['case',['get','claimed'],2.2,1.05],'line-opacity':['case',['get','claimed'],.95,.32]},'blocks')
- layer('aura','fill','range',{'fill-color':colors[faction],'fill-opacity':.08})
- layer('edge95','line','range',{'line-color':colors[faction],'line-width':9,'line-blur':7,'line-opacity':.55})
- layer('radius','line','range',{'line-color':colors[faction],'line-width':2})
+ layer('aura','fill','range',{'fill-color':'#17191e','fill-opacity':0})
+ layer('edge95','line','range',{'line-color':'#fff','line-width':8,'line-blur':6,'line-opacity':.68})
+ layer('radius','line','range',{'line-color':'#191b20','line-width':2.6})
  layer('playerHalo97','circle','player',{'circle-color':colors[faction],'circle-radius':19,'circle-opacity':.23,'circle-blur':.6})
  layer('track','circle','player',{'circle-color':colors[faction],'circle-radius':8,'circle-stroke-width':3,'circle-stroke-color':'white'})
- layer('selectedFill97','fill','selected97',{'fill-color':'#edfbff','fill-opacity':.09})
- layer('selectedEdge97','line','selected97',{'line-color':'#e9ffff','line-width':3,'line-opacity':.95})
+ layer('selectedFill97','fill','selected97',{'fill-color':['get','t'],'fill-opacity':.16})
+ layer('selectedGlow128','line','selected97',{'line-color':['get','t'],'line-width':10,'line-blur':7,'line-opacity':.6})
+ layer('selectedEdge97','line','selected97',{'line-color':['get','t'],'line-width':3.5,'line-opacity':.95})
  layer('captureWave97','circle','capture97',{'circle-radius':20,'circle-color':'#fff','circle-opacity':0,'circle-stroke-width':3,'circle-stroke-color':['get','t'],'circle-stroke-opacity':.9})
  layer('pulse','circle','target',{'circle-radius':23,'circle-color':'#17fcff','circle-opacity':.28,'circle-blur':.43})
  layer('point','circle','target',{'circle-radius':9,'circle-color':'#10d7e9','circle-stroke-color':'#fff','circle-stroke-width':2})
@@ -72,12 +73,16 @@ function locate7(){
  if(!live7||!fix7||!atlas7)return
  const pt=atlas7.project(fix7.xy);W7('avatar7').style.transform='translate('+pt.x+'px,'+pt.y+'px)'
 }
+function selected128(){
+ const key=goal7?.sector,owner=key?owner8(key):-1;
+ source7('selected97',key&&gridOn7?[feat7('Polygon',[hex97(key)],{t:colors[owner]||'#fff'})]:[])
+}
 function pin7(){
  if(!ready7)return
  source7('range',fix7?[feat7('Polygon',[ring7(fix7.xy,40,64)])]:[])
  source7('player',fix7?[feat7('Point',fix7.xy)]:[])
  source7('target',goal7?[feat7('Point',goal7.xy)]:[])
- source7('selected97',goal7?.sector&&gridOn7?[feat7('Polygon',[hex97(goal7.sector)])]:[])
+ selected128()
  locate7()
 }
 function hideGPSStartup9461(){W7('gpsStartup9461').hidden=true}
@@ -382,7 +387,11 @@ function grid8(){
    }
   }
  }
- source7('sectors',data);source7('arcs8',paths);mapLinks950=paths;
+ selected128();
+ source7('sectors',data);source7('arcs8',paths);
+ // Budget the nearest links first, regardless of grid traversal order.
+ const distance=line=>{const [p,q]=line.geometry.coordinates;return ((p[0]+q[0]-2*c.lng)*Math.cos(c.lat*rad7))**2+(p[1]+q[1]-2*c.lat)**2};
+ mapLinks950=paths.slice().sort((x,y)=>distance(x)-distance(y));
 }
 let mapTower967=null;
 function setupTowerLayer967(){
@@ -980,14 +989,15 @@ function applyMapStyle950(pitch){
  if(key===mapStyleKey950)return;mapStyleKey950=key;
  const paint=(id,k,v)=>{if(atlas7.getLayer(id))atlas7.setPaintProperty(id,k,v)};
  const visible=(id,on)=>{if(atlas7.getLayer(id))atlas7.setLayoutProperty(id,'visibility',on?'visible':'none')};
- for(const [id,k] of [['aura','fill-color'],['edge95','line-color'],['radius','line-color'],['playerHalo97','circle-color'],['track','circle-color']])paint(id,k,c);
+ for(const [id,k] of [['playerHalo97','circle-color'],['track','circle-color']])paint(id,k,c);
  paint('roadGlow95','line-opacity',q==='high'?.12:.07);paint('energy8','line-opacity',q==='low'?.22:.58);
  paint('sectorGlow97','line-opacity',['case',['get','claimed'],q==='low'?.18:.5,0]);
  visible('beacon950',is3d&&q!=='low');
  signature8='';if(live7)rebuild8();
 }
 window.addEventListener('resize',()=>{if(ready7&&live7)applyMapStyle950()});
-setInterval(()=>{if(!document.hidden&&live7&&!fight7&&ready7)drawFlow970();else if(flowCanvas970&&!flowCanvas970.hidden)hideFlow997()},100);
+setInterval(drawFlow970,40);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hideFlow997()});
 
 // Local operation history, independent of online server events.
 function localBattle952(){try{const a=JSON.parse(localStorage.getItem('uc.battle952')||'[]');return Array.isArray(a)?a:[]}catch{return []}}

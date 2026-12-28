@@ -19,8 +19,21 @@ for(let mask=1;mask<(1<<keys.length);mask++){
  for(const k of Object.keys(cells)){const left={...cells};delete left[k];assert.equal(net.strategic.has(k),env.territoryNetwork954(left,0).groups.length>net.groups.length)}
 }
 const lines=Array.from({length:100},()=>env.feat7('LineString',[[0,0],[1,1]],{t:'#fff'}));
-for(const [q,n] of [['medium',42],['high',96],['ultra',168]]){
+for(const [q,n] of [['low',7],['medium',42],['high',96],['ultra',168]]){
  const start=performance.now();for(let i=0;i<1000;i++)assert.equal(env.flow970(lines,q,i/1000).length,n);
  console.log(q,'ms per flow update',(performance.now()-start)/1000)
 }
 console.log('PASS 1023 topologies, boundary rates, split, fractional economy');
+const canvas={parentNode:null,hidden:false,getContext:()=>({clearRect(){},beginPath(){},fill(){},arc(x){positions.push(x)}})},positions=[];
+let clock=100,still=false;
+Object.assign(env,{canvas,performance:{now:()=>clock},mapLinks950:lines,atlas7:{getZoom:()=>17,isMoving:()=>true,getCanvasContainer:()=>null,getCanvas:()=>({clientWidth:300,clientHeight:250,after(){canvas.parentNode=null}}),project:([x])=>({x:x*100,y:50})},live7:true,ready7:true,fight7:false,document:{hidden:false},matchMedia:()=>({matches:still})});
+env.window.ucPerf946={effective:()=>'low',reduced:()=>true};
+vm.runInContext('flowCanvas970=canvas',env);
+function render(){positions.length=0;clock+=120;env.drawFlow970();return positions[0]}
+assert.notEqual(render(),render());still=true;assert.equal(render(),render());
+env.fight7=true;render();assert.ok(canvas.hidden);env.fight7=false;render();assert.ok(!canvas.hidden);env.document.hidden=true;render();assert.ok(canvas.hidden);
+let owner=0,selected;
+Object.assign(env,{owner8:()=>owner,colors:['cyan','red','green','purple'],goal7:{sector:'0:0'},gridOn7:true,source7:(_,features)=>selected=features[0].properties.t,hex97:()=>[]});
+vm.runInContext(game.slice(game.indexOf('function selected128()'),game.indexOf('function pin7()')),env);
+for(owner of [0,1,2,3,-1]){env.selected128();assert.equal(selected,env.colors[owner]||'#fff')}
+console.log('PASS moving map, low power, motion preference, combat, background and ownership changes');

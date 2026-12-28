@@ -14,7 +14,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    goal7={sector,xy,name:'Test'};fix7={xy,acc:5,t:Date.now(),speed:0};
    const press=async (b,label='button')=>{if(!b||b.disabled)throw Error('Missing or disabled '+label+' · '+document.querySelector('.def117')?.innerText);b.click();await new Promise(r=>setTimeout(r,100))};
    for(let i=0;i<4;i++){
-    fix7={xy,acc:35,t:Date.now()-21000,speed:0};faction=i;state8.cells[sector]={owner:i,level:2,xy};go81(5);await press(document.querySelector('[data-tab=defenses]'));const imgs=[...document.querySelectorAll('.def117 img')];
+    fix7={xy,acc:35,t:Date.now()-21000,speed:0};faction=i;state8.cells[sector]={owner:i,level:2,xy};go81(5);
+    const checkGrid=grid=>{
+     if(getComputedStyle(grid).gridTemplateColumns.split(' ').length<2||grid.scrollWidth>grid.clientWidth+1)throw Error('Shop grid overflow '+grid.className);
+     for(const b of grid.querySelectorAll('button'))if(b.clientWidth&&b.scrollWidth>b.clientWidth+1)throw Error('Clipped '+b.textContent)
+    };
+    checkGrid(document.querySelector('.shop116>.arsenalGrid973'));
+    const guns=[...document.querySelectorAll('.arsenalGrid973 img.framed128')];
+    if(guns.length!==8)throw Error('Weapon frame count');
+    for(const gun of guns){gun.loading='eager';await gun.decode();if(!gun.src.endsWith('-'+teams[i].toLowerCase()+'.webp'))throw Error('Weapon faction')}
+    await press(document.querySelector('[data-tab=devices]'));checkGrid(document.querySelector('.shop116>.arsenalGrid973'));
+    if(guns.some(img=>!img.style.getPropertyValue('--matte128')))throw Error('Missing exterior mask');
+    await press(document.querySelector('[data-tab=defenses]'));checkGrid(document.querySelector('.defCards122'));const imgs=[...document.querySelectorAll('.def117 img')];
     if(imgs.length!==6)throw Error('catalog '+imgs.length);
     for(const img of imgs){await img.decode();if(!img.src.endsWith('-'+teams[i].toLowerCase()+'.webp'))throw Error('team')}
    }
@@ -39,7 +50,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    if(saved!==localStorage.getItem('uc.fort07')||hero.querySelector('button').textContent!==(document.documentElement.lang==='en'?'Open camera':'Apri fotocamera'))throw Error('Preview state');
    const sel=document.querySelector('.range116 select:last-of-type');
    for(const option of [...sel.options].slice(1)){sel.value=option.value;sel.onchange();ucDefense117.fx(document.body,option.value,3)}
-   return [d.ti,JSON.parse(localStorage['uc.fort07']).units117[0].sector,count,sel.options.length,document.documentElement.lang]
+   const countOptions=sel.options.length;
+   const api=window.ucOnline91;window.onlineMode91=true;
+   for(const joined of [false,true]){
+    window.ucOnline91={...api,profile:()=>({id:'test'}),clan:async()=>joined?{name:'Test',tag:'UC',members:[],role:'member',xp:0,towers:0}:{}};
+    openClan916();await new Promise(r=>setTimeout(r,120));
+    const mark=document.querySelector('#detail92 .clanMark128 img');await mark.decode();
+    if(!document.querySelector(joined?'.clanStats918':'.clanForm972')||mark.offsetWidth!==mark.offsetHeight||!mark.offsetWidth)throw Error('Clan icon '+joined)
+   }
+   window.onlineMode91=false;window.ucOnline91=api;
+   return [d.ti,JSON.parse(localStorage['uc.fort07']).units117[0].sector,count,countOptions,document.documentElement.lang]
   });
   assert.deepEqual(result,[48900,null,1,7,lang]);assert.deepEqual(errors,[]);console.log('PASS',result);await page.close()
  }
