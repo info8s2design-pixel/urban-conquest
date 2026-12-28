@@ -734,6 +734,26 @@ function openSupply956(selected=null){
 }
 
  // Faction War: live territorial leaderboard, not a timed season or reward system.
+function openEvents134(){
+ const en=document.documentElement.lang==='en',tr=(it,eng)=>en?eng:it;
+ if(fight7||!live7)return;
+ if(!window.onlineMode91||!window.ucOnline91.profile()){flash8(tr('Event Intelligence disponibile online','Event Intelligence available online'));return}
+ const uid=window.ucOnline91.profile().id; ++intelEpoch919;++rankEpoch915;++progressEpoch98;active81(0);$('radar8').hidden=true;
+ const box=$('detail92'),el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;e.translate=false;return e};
+ const title=el('h2','Event Intelligence'),status=el('p','','rankStatus915'),body=el('div','','networkList954'),refresh=el('button',tr('Aggiorna','Refresh')),back=el('button',tr('Torna al radar','Back to radar'));
+ box.replaceChildren(title,status,body,refresh,back);show92('detail92');back.onclick=()=>go81(1);
+ const valid=()=>body.isConnected&&panel92.open&&window.onlineMode91&&window.ucOnline91.profile()?.id===uid;let busy=false;
+ const events={collect:['Titanium Rush',tr('Raccogli titanio in 3 settori distinti','Collect titanium in 3 distinct sectors')],capture:['Territory Offensive',tr('Conquista 3 settori distinti','Capture 3 distinct sectors')],upgrade:['Network Expansion',tr('Potenzia 2 torri distinte','Upgrade 2 distinct towers')]};
+ async function load(claim=null){if(busy)return;busy=true;refresh.disabled=true;const old=body.querySelector('button');if(old)old.disabled=true;status.textContent=tr('Sincronizzazione…','Synchronizing…');
+ try{const r=await window.ucOnline91.event134(claim);if(!valid())return;body.replaceChildren();
+ if(!r.active){status.textContent=tr('Primo evento: ','First event: ')+r.start+' UTC';body.append(el('p',tr('Gli eventi iniziano il 1 gennaio 2027.','Events begin January 1, 2027.')));return}
+ const data=events[r.kind];if(!data)throw Error('event');
+ const end=Date.parse(r.end+'T00:00:00Z'),now=Date.parse(r.now),minutes=Math.max(0,Math.ceil((end-now)/60000));status.textContent=tr('Evento globale · termina tra ','Global event · ends in ')+Math.floor(minutes/60)+'h '+minutes%60+'m';
+ const item=el('article','','networkRow954 warRow957');item.style.setProperty('--warColor',colors[faction]);const head=el('div','','defenseHead955'),bar=el('progress');bar.max=r.goal;bar.value=Math.min(r.progress,r.goal);bar.setAttribute('aria-label',tr('Progresso evento','Event progress'));head.append(el('strong',data[0]),el('strong',Math.min(r.progress,r.goal)+' / '+r.goal));item.append(head,el('p',data[1]),bar,el('small',tr('Ricompensa: ','Reward: ')+r.reward+' Ti'));
+ const button=el('button',r.claimed?tr('Ricompensa riscossa','Reward claimed'):tr('Riscuoti ricompensa','Claim reward'));button.disabled=r.claimed||r.progress<r.goal;button.onclick=()=>load(r.day);item.append(button);body.append(item,el('small',tr('Nuovo evento ogni giorno alle 00:00 UTC. Riscuoti prima della scadenza.','New event daily at 00:00 UTC. Claim before expiry.')));
+ }catch(e){if(valid()){status.textContent=tr('Evento non disponibile. Riprova.','Event unavailable. Try again.');body.replaceChildren()}}finally{busy=false;if(valid())refresh.disabled=false}}
+ refresh.onclick=()=>load();load();
+}
 function openSeason133(){
  if(!window.onlineMode91||!window.ucOnline91.profile()||fight7)return;
  const uid=window.ucOnline91.profile().id,en=document.documentElement.lang==='en',tr=(it,eng)=>en?eng:it;
