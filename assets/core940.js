@@ -6,7 +6,7 @@ const names=()=>[tr('Estrattore','Extractor'),tr('Scudo','Shield'),tr('Radar','R
 const effects=[lv=>coreGain934(lv),lv=>coreAmmo934(lv),lv=>coreRadar934(lv)];
 const effect=(i,lv)=>effects[i](lv).toLocaleString(document.documentElement.lang==='en'?'en-GB':'it-IT')+[' Ti',tr(' impulsi',' pulses'),'%'][i];
 function attach(host,levels,team){
- host.className='coreFusion141';host.setAttribute('role','img');host.setAttribute('aria-label',tr('Nucleo energetico della fazione','Faction energy core'));
+ host.classList.add('coreFusion141');host.setAttribute('role','img');host.setAttribute('aria-label',tr('Nucleo energetico della fazione','Faction energy core'));
  host.innerHTML='<svg viewBox="0 0 320 178" aria-hidden="true"><defs><radialGradient id="coreAura141"><stop stop-color="currentColor" stop-opacity=".65"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs><circle cx="160" cy="85" r="85" fill="url(#coreAura141)"/><g class="coreOrbit141" fill="none" stroke="currentColor"><circle cx="160" cy="85" r="73" stroke-dasharray="4 7" opacity=".65"/><circle cx="160" cy="85" r="62" stroke-dasharray="30 8" opacity=".6"/></g><path d="M160 33 205 59V111L160 137 115 111V59Z" fill="#080b13" stroke="currentColor" stroke-width="2"/><path d="M156 48 130 63V107L156 122V108L142 100V70L156 62ZM164 48 190 63V107L164 122V108L178 100V70L164 62Z" fill="currentColor"/><circle cx="160" cy="85" r="80" fill="none" stroke="currentColor" opacity=".2"/></svg>';
  host.append(el('strong',(teams[team]||teams[faction])+' · CORE ONLINE'),el('small',tr('Livelli sistemi','System levels')+' · '+levels.reduce((a,b)=>a+b,0)+'/60'));
  host.classList.toggle('coreStill141',window.ucPerf946?.effective()==='low');
