@@ -1,6 +1,6 @@
 # Urban Conquest
 
-GPS Territory Conquest Game · v0.9.153 · Pre-launch lobby
+GPS Territory Conquest Game · v0.9.154 · Account Visual Refinement
 
 [Difese · Defenses](docs/defense117.md)
 [Guida Shop · Shop guide](docs/tactical-shop-0.9.116.md) · [Changelog](CHANGELOG.md)
