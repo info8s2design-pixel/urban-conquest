@@ -4,26 +4,26 @@ try{won7=JSON.parse(localStorage.getItem('uc.win7'))||{}}catch{}
 const rad7=Math.PI/180,dist7=(a,b)=>6371008.8*2*Math.asin(Math.min(1,Math.sqrt(Math.sin((b[1]-a[1])*rad7/2)**2+Math.cos(a[1]*rad7)*Math.cos(b[1]*rad7)*Math.sin((b[0]-a[0])*rad7/2)**2)))
 // Visual motion only. Raw fixes remain authoritative for map range, GPS and server actions.
 function avatarMotion152(){
- let base=null,prev=null,heading=Math.PI,movingUntil=0,display=null,from=null,target=null,start=0,duration=0;
+ let base=null,prev=null,heading=Math.PI,movingUntil=0,from=null,target=null,start=0,duration=0;
  const mix=(a,b,t)=>[a[0]+(((b[0]-a[0]+540)%360)-180)*t,a[1]+(b[1]-a[1])*t];
  function point(now){
   if(!target)return null;
   const t=duration?Math.max(0,Math.min(1,(now-start)/duration)):1;
   return mix(from,target,t*t*(3-2*t))
  }
- function reset(){base=prev=display=from=target=null;heading=Math.PI;movingUntil=start=duration=0}
+ function reset(){base=prev=from=target=null;heading=Math.PI;movingUntil=start=duration=0}
  function accept(c,t,now){
   const xy=[c.longitude,c.latitude],acc=c.accuracy;
   if(!base){base=prev={xy,acc,t};from=target=xy;start=now;return}
   const dt=(t-prev.t)/1000, speed=c.speed, known=Number.isFinite(speed)&&speed>=0;
-  if(dt>15||acc>25){base=prev={xy,acc,t};movingUntil=0;from=target=xy;duration=0;return}
+  if(dt>15||acc>25||prev.acc>25){base=prev={xy,acc,t};movingUntil=0;from=target=xy;duration=0;return}
   const step=dist7(prev.xy,xy),elapsed=(t-base.t)/1000;
   const d=dist7(base.xy,xy),threshold=Math.max(3,Math.max(acc,base.acc)*.85);
   const walking=known?speed>=.55&&speed<=3.5:elapsed>0&&elapsed<=15&&d>=threshold&&d/elapsed>=.45&&d/elapsed<=3.5;
   if(walking&&d>=Math.max(1.5,known?acc*.35:threshold)&&step<=Math.max(8,dt*4+acc)){
    const dx=(((xy[0]-base.xy[0]+540)%360)-180)*Math.cos(xy[1]*rad7),dy=xy[1]-base.xy[1];
    heading=Math.atan2(dx,-dy);movingUntil=now+Math.min(2400,Math.max(1100,dt*1200));base={xy,acc,t};
-  }else if((known&&speed<.35)||elapsed>15){base={xy,acc,t};movingUntil=0}
+  }else if((known&&(speed<.35||speed>3.5))||elapsed>15){base={xy,acc,t};movingUntil=0}
   // Visual interpolation only, with bounded lag. Never change the actual GPS fix.
   from=point(now)||xy;target=xy;start=now;duration=step>Math.max(15,acc*2)?0:Math.min(450,Math.max(160,dt*350));
   prev={xy,acc,t};
