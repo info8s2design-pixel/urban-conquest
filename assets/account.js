@@ -95,6 +95,65 @@ function combatCall913(name,body){
 const launchTime=Date.parse('2027-02-01T00:00:00+01:00');
 const recruitment='https://urbanconquest.pages.dev';
 const langGate=(it,en)=>document.documentElement.lang==='en'?en:it;
+// Account presentation only. Keep the original inputs and form handlers.
+function setupAccount154(){
+ const style=document.createElement('style');
+ style.textContent=`
+ html body #panel92[data-pane941="online90"][open]:not(.loading93){
+  display:flex!important;flex-direction:column;align-items:stretch;width:min(94vw,610px)!important;
+  box-sizing:border-box;padding:0 clamp(12px,3vw,24px) 18px!important;max-height:90dvh;overflow:auto
+ }
+ html body #panel92[data-pane941="online90"] #dialogNav99{order:-2!important;top:0!important;grid-template-columns:36px minmax(0,1fr) 36px!important}
+ html body #panel92[data-pane941="online90"] #panelTitle941{grid-column:2!important;text-align:center!important;justify-content:center!important;font-size:clamp(12px,3.8vw,15px)!important}
+ html body #panel92[data-pane941="online90"] #prefs93{grid-column:1!important}
+ html body #panel92[data-pane941="online90"] #back92{grid-column:3!important}
+ html body #panel92[data-pane941="online90"] #online90{
+  --accent154:var(--team,#52eaff);border:none!important;background:transparent!important;box-shadow:none!important;
+  width:100%;margin:0 auto!important;padding:0!important;text-align:center!important;flex:none;box-sizing:border-box
+ }
+ #panel92 #online90:has(#onlineForm90:not([hidden]))>strong,#panel92 #online90:has(#onlineForm90:not([hidden]))>strong+p{display:none!important}
+ #panel92 #onlineForm90{max-width:440px;margin:18px auto 0}
+ html body #panel92 #onlineForm90 label{display:block;text-align:center!important;font-size:12px!important;font-weight:700;letter-spacing:.13em;color:#bed3e0;margin:16px auto 7px!important}
+ #onlineForm90 .field154{position:relative;display:flex;align-items:center;color:var(--accent154);margin:0}
+ html body #panel92 #onlineForm90 .field154 input{width:100%!important;min-width:0;box-sizing:border-box;margin:0!important;height:52px!important;padding:0 43px!important;font:16px system-ui!important;text-align:center!important;border-radius:12px!important;background:#050b12!important;color:#f3fbff!important;border:1px solid #405662!important}
+ html body #panel92 #onlineForm90 .field154 input:focus{border-color:var(--accent154)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent154) 20%,transparent)!important;outline:none}
+ #onlineForm90 .field154>svg{position:absolute;left:14px;pointer-events:none}
+ html body #panel92 #onlineForm90 #eye154{display:grid!important;place-items:center;position:absolute;right:2px;top:3px;padding:0!important;margin:0!important;width:44px!important;height:46px!important;min-width:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--accent154)!important;clip-path:none!important}
+ #eye154[aria-pressed=false] path:last-child{display:none}
+ html body #panel92 #onlineForm90 p,html body #panel92 #launchGate div{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px auto 0!important;max-width:440px}
+ html body #panel92 #onlineForm90 p button,html body #panel92 #launchGate button{min-width:0!important;width:100%;padding:8px 3px!important;margin:0!important;min-height:46px;font-size:clamp(12px,3.4vw,14px)!important}
+ html body #panel92 #onlineStatus90{font-size:14px;margin:14px auto 0!important}
+ html body #panel92 #onlineStatus90:empty{display:none}
+ html body #panel92 #online90 #launchGate{border:none;padding:18px 0 0!important;text-align:center!important}
+ html body #panel92 #online90 #launchGate :is(h3,strong,b,p,time){display:block!important;box-sizing:border-box;width:100%;text-align:center!important;padding:0!important;margin:8px auto!important}
+ html body #panel92 #online90 #launchGate h3{font-size:clamp(19px,4vw,24px)!important;line-height:1.25;color:#fff}
+ html body #panel92 #online90 #launchGate img{margin:12px auto 0}
+ html body #panel92 #online90 #launchGate p{font-size:14px;max-width:36ch;line-height:1.5}
+ html body #panel92 #online90 #launchGate time{letter-spacing:.04em}
+ `;
+ document.head.append(style);
+ const svg=path=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+ for(const input of [email,password]){
+  const field=document.createElement('div');field.className='field154';
+  field.innerHTML=svg(input===email?'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/>':'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/>');
+  input.before(field);field.append(input)
+ }
+ const eye=document.createElement('button');eye.type='button';eye.id='eye154';eye.translate=false;
+ eye.innerHTML=svg('<path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/>');
+ function mask(show){
+  password.type=show?'text':'password';
+  eye.setAttribute('aria-pressed',String(show));
+  eye.setAttribute('aria-label',show?langGate('Nascondi password','Hide password'):langGate('Mostra password','Show password'))
+ }
+ password.parentElement.append(eye);mask(false);
+ eye.onclick=()=>mask(password.type==='password');
+ $('panel92').addEventListener('close',()=>mask(false));
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)mask(false)});
+ new MutationObserver(()=>mask(false)).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ return ()=>mask(false)
+}
+const resetMask154=setupAccount154();
+
 let waiting=null,clockGate,gatePanel;
 function restrictedToken(jwt){
  try{
@@ -164,7 +223,7 @@ async function load(){const t=await token();const user=await request('/auth/v1/u
  }
  if(session.uid!==user.id)save({...session,uid:user.id});
  const rows=await request('/rest/v1/profiles?id=eq.'+encodeURIComponent(user.id)+'&select=id,agent_name,faction,titanium,xp,level','GET',undefined,await token());profile=rows?.[0]||null;render();message(profile?'Profilo online sincronizzato. Puoi aprire la mappa multiplayer.':'Account attivo. Crea il tuo profilo online.');if(entering&&profile)enterOnline92();return user}
-async function action(fn){if(busy)return;busy=true;for(const b of document.querySelectorAll('#online90 button'))b.disabled=true;try{await fn()}catch(e){if(e.status===401&&session)expire();else message(!session&&e.status===400?'Controlla le credenziali o accedi di nuovo.':session?'Sincronizzazione non riuscita. Riprova con Sincronizza. '+e.message:e.message||'Operazione non riuscita')}finally{password.value='';busy=false;for(const b of document.querySelectorAll('#online90 button'))b.disabled=false;render()}}
+async function action(fn){if(busy)return;busy=true;for(const b of document.querySelectorAll('#online90 button'))b.disabled=true;try{await fn()}catch(e){if(e.status===401&&session)expire();else message(!session&&e.status===400?'Controlla le credenziali o accedi di nuovo.':session?'Sincronizzazione non riuscita. Riprova con Sincronizza. '+e.message:e.message||'Operazione non riuscita')}finally{resetMask154();password.value='';busy=false;for(const b of document.querySelectorAll('#online90 button'))b.disabled=false;render()}}
 function credentials(){const e=email.value.trim(),p=password.value;if(!e||!email.checkValidity()||p.length<8)throw Error('Inserisci email valida e password di almeno 8 caratteri.');return {email:e,password:p}}
 $('onlineLogin90').onclick=()=>action(async()=>{accept(await request('/auth/v1/token?grant_type=password','POST',credentials()));await load()});
 $('onlineSignup90').onclick=()=>{

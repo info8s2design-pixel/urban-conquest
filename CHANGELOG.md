@@ -1,5 +1,11 @@
 # Urban Conquest
 
+## 0.9.154 · Account Visual Refinement
+
+IT — Accesso e sala di attesa centrati, icone nei campi e pulsante per mostrare o nascondere la password.
+
+EN — Centered sign-in and lobby panels, input icons and a password visibility toggle.
+
 ## 0.9.153 · Pre-launch lobby
 
 IT — Schermata di attesa per i preiscritti, con conto alla rovescia, personaggio di fazione e accesso all’addestramento. Collegamento al sito di preiscrizione su Web e Android.
