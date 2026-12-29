@@ -81,6 +81,11 @@ public class Game extends Activity implements SensorEventListener {
   setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
   w.setWebViewClient(new WebViewClient(){
    public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
+    if(r.isForMainFrame()&&r.getUrl().toString().equals("https://urbanconquest.pages.dev/#recruit")){
+     try{startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,r.getUrl()));}
+     catch(android.content.ActivityNotFoundException ex){android.widget.Toast.makeText(Game.this,"https://urbanconquest.pages.dev",android.widget.Toast.LENGTH_LONG).show();}
+     return true;
+    }
     if(r.isForMainFrame()&&r.getUrl().toString().equals(SITE+"/updates")){w.evaluateJavascript("document.documentElement.lang",lang->{english129="\"en\"".equals(lang);checkUpdates(true);});}
     return true;
    }
@@ -120,6 +125,7 @@ public class Game extends Activity implements SensorEventListener {
       try{return new WebResourceResponse(p.endsWith(".js")?"application/javascript":"image/png",p.endsWith(".js")?"UTF-8":null,getAssets().open(p.substring(1)));}catch(Exception e){}
      }
     }
+    if(!r.isForMainFrame()&&u.matches("https://urbanconquest[.]pages[.]dev/art/(nexus|inferno|venom|eclipse)[.]webp"))return null;
     if(u.startsWith("https://tiles.openfreemap.org/")||u.startsWith("https://eslkeiphcymclrhmhwxh.supabase.co/"))return null;
     return new WebResourceResponse("text/plain","UTF-8",null);
    }

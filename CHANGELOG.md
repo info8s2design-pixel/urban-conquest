@@ -1,5 +1,11 @@
 # Urban Conquest
 
+## 0.9.153 · Pre-launch lobby
+
+IT — Schermata di attesa per i preiscritti, con conto alla rovescia, personaggio di fazione e accesso all’addestramento. Collegamento al sito di preiscrizione su Web e Android.
+
+EN — Pre-registered agents now see a countdown, faction portrait and training shortcut. Web and Android link to the pre-registration site.
+
 ## 0.9.117 · Tower Defense Intelligence
 
 - Difese individuali, gestione torri, aiuti clan e avvisi.

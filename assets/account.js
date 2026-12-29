@@ -65,6 +65,7 @@ window.addEventListener('storage',e=>{
  session=next;schedule();
 });
 function render(){
+ if(waiting)return;
  form.hidden=!!session;panel.hidden=!session; $('onlineMap91').hidden=!profile;
  $('onlineCreateFields90').hidden=!!profile;
  $('onlineStats90').hidden=!profile;
@@ -90,14 +91,86 @@ function combatCall913(name,body){
  return result};
  const next=progressionQueue98.then(job,job);progressionQueue98=next.catch(()=>{});return next;
 }
+// Access stays server-controlled. Read the issued role only for presentation.
+const launchTime=Date.parse('2027-02-01T00:00:00+01:00');
+const recruitment='https://urbanconquest.pages.dev';
+const langGate=(it,en)=>document.documentElement.lang==='en'?en:it;
+let waiting=null,clockGate,gatePanel;
+function restrictedToken(jwt){
+ try{
+  const payload=jwt.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+  return JSON.parse(atob(payload)).role==='anon';
+ }catch{return false}
+}
+function updateSignup(){
+ $('onlineSignup90').textContent=Date.now()<launchTime?langGate('Preiscriviti','Pre-register'):langGate('Registrati','Register');
+}
+function clearGate(){
+ clearInterval(clockGate);waiting=null;gatePanel?.remove();gatePanel=null;
+ $('online90').removeAttribute('data-awaiting');
+}
+function showGate(){
+ const box=$('online90'),data=waiting;
+ const factions=['NEXUS','INFERNO','VENOM','ECLIPSE'],colors=['#32e7ff','#ff6945','#64ed73','#bb79ff'];
+ const n=Number.isInteger(data.faction115)?data.faction115:-1;
+ const faction=factions[n],color=colors[n]||colors[0];
+ const agent=typeof data.agent115==='string'?data.agent115.slice(0,18):'';
+ clearInterval(clockGate);gatePanel?.remove();
+ box.setAttribute('data-awaiting','');
+ const card=gatePanel=document.createElement('section');
+ card.id='launchGate';card.translate=false;card.style.setProperty('--tone',color);
+ card.innerHTML=`<style>
+ #online90[data-awaiting]>:not(#launchGate){display:none!important}
+ #launchGate{text-align:center;background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--tone) 15%,transparent),transparent 65%);border-top:1px solid var(--tone);padding:12px 4px;overflow-wrap:anywhere}
+ #launchGate strong,#launchGate b{display:block;color:var(--tone);letter-spacing:1px;font-size:13px}
+ #launchGate img{display:block;margin:auto;width:100%;height:clamp(90px,22vh,200px);max-width:100%;object-fit:contain;mask-image:linear-gradient(transparent,black 12%,black 76%,transparent)}
+ #launchGate h3,#launchGate p{margin:7px auto}
+ #launchGate time{display:block;color:var(--tone);font:bold clamp(18px,4vw,25px) monospace;margin:10px auto}
+ #launchGate div{display:flex;flex-wrap:wrap;gap:8px}
+ #launchGate button{flex:1 1 125px;margin:0}
+ </style><strong></strong><h3></h3><b></b><p></p><time role="timer"></time><div><button type="button"></button><button type="button"></button></div>`;
+ const find=q=>card.querySelector(q);
+ find('strong').textContent=langGate('PREISCRIZIONE CONFERMATA','PRE-REGISTRATION CONFIRMED');
+ find('h3').textContent=langGate('Benvenuto','Welcome')+(agent?', '+agent:'');
+ if(faction){
+  const image=document.createElement('img');image.alt='';image.onerror=()=>image.style.visibility='hidden';
+  image.src=recruitment+'/art/'+faction.toLowerCase()+'.webp';
+  find('h3').before(image);find('b').textContent=faction;
+ }
+ find('p').textContent=langGate('Il gioco online apre il 1° febbraio 2027 alle 00:00 (ora italiana).','Online play opens on 1 February 2027 at 00:00 CET.');
+ const [practice,back]=card.querySelectorAll('button');
+ practice.textContent=langGate('Addestramento','Training');
+ back.textContent=langGate('Torna al menu','Back to menu');
+ back.onclick=()=>{clearGate();render();main92()};
+ practice.onclick=()=>{back.onclick();$('solo92').click()};
+ box.append(card);
+ function tick(){
+  const s=Math.ceil((launchTime-Date.now())/1000);
+  if(s<=0){clearGate();updateSignup();render();message(langGate('Accedi di nuovo per aggiornare i permessi.','Sign in again to refresh access.'));return}
+  find('time').textContent=Math.floor(s/86400)+langGate(' g ',' d ')+[Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':');
+ }
+ clockGate=setInterval(tick,1000);tick();
+}
+updateSignup();
+new MutationObserver(()=>{updateSignup();if(waiting)showGate()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+$('panel92').addEventListener('close',()=>{if(waiting){clearGate();render()}});
+
 let entering=false;
 async function load(){const t=await token();const user=await request('/auth/v1/user','GET',undefined,t);if(!user?.id)throw Error('Account non disponibile');
+ if(!session||session.access_token!==t)return;
+ if(restrictedToken(t)){
+  waiting=user.user_metadata||{};save(null);profile=null;active=false;entering=false;clearTimeout(timer);
+  message('');showGate();return;
+ }
  if(session.uid!==user.id)save({...session,uid:user.id});
  const rows=await request('/rest/v1/profiles?id=eq.'+encodeURIComponent(user.id)+'&select=id,agent_name,faction,titanium,xp,level','GET',undefined,await token());profile=rows?.[0]||null;render();message(profile?'Profilo online sincronizzato. Puoi aprire la mappa multiplayer.':'Account attivo. Crea il tuo profilo online.');if(entering&&profile)enterOnline92();return user}
 async function action(fn){if(busy)return;busy=true;for(const b of document.querySelectorAll('#online90 button'))b.disabled=true;try{await fn()}catch(e){if(e.status===401&&session)expire();else message(!session&&e.status===400?'Controlla le credenziali o accedi di nuovo.':session?'Sincronizzazione non riuscita. Riprova con Sincronizza. '+e.message:e.message||'Operazione non riuscita')}finally{password.value='';busy=false;for(const b of document.querySelectorAll('#online90 button'))b.disabled=false;render()}}
 function credentials(){const e=email.value.trim(),p=password.value;if(!e||!email.checkValidity()||p.length<8)throw Error('Inserisci email valida e password di almeno 8 caratteri.');return {email:e,password:p}}
 $('onlineLogin90').onclick=()=>action(async()=>{accept(await request('/auth/v1/token?grant_type=password','POST',credentials()));await load()});
-$('onlineSignup90').onclick=()=>action(async()=>{const result=await request('/auth/v1/signup?redirect_to='+encodeURIComponent(site),'POST',credentials());if(result?.access_token){accept(result);await load()}else message('Controlla la tua email, conferma l’indirizzo e torna qui per accedere. Se il servizio email non è disponibile, contatta l’amministratore.')});
+$('onlineSignup90').onclick=()=>{
+ if(Date.now()<launchTime){location.assign(recruitment+'/#recruit');return}
+ return action(async()=>{const result=await request('/auth/v1/signup?redirect_to='+encodeURIComponent(site),'POST',credentials());if(result?.access_token){accept(result);await load()}else message('Controlla la tua email, conferma l’indirizzo e torna qui per accedere. Se il servizio email non è disponibile, contatta l’amministratore.')});
+};
 $('onlineCreate90').onclick=()=>action(async()=>{const name=$('onlineName90').value.trim(),f=Number($('onlineSelect90').value);if(!name||name.length>18||!Number.isInteger(f)||f<0||f>3)throw Error('Controlla nome e fazione.');if(!confirm('Confermi la fazione online? Non potrai cambiarla.'))return;const user=await load();if(profile)return;await request('/rest/v1/profiles','POST',{id:user.id,agent_name:name,faction:f},await token());await load()});
 $('onlineRename90').onclick=()=>action(async()=>{if(!profile)return;const name=$('onlineName90').value.trim();if(!name||name.length>18)throw Error('Nome agente non valido.');await request('/rest/v1/profiles?id=eq.'+encodeURIComponent(profile.id),'PATCH',{agent_name:name},await token());await load()});
 $('onlineRefresh90').onclick=()=>action(load);
@@ -117,7 +190,7 @@ window.ucOnline91={
  arsenal116:async(p_action='read',p_item='pulse',p_expected=null)=>{const uid=profile?.id;if(!uid)throw Error('Profilo richiesto');const jwt=await token();if(uid!==profile?.id)throw Error('profile_required');const r=await request('/rest/v1/rpc/arsenal_116','POST',{p_action,p_item,p_expected},jwt);if(uid!==profile?.id||!Array.isArray(r?.owned))throw Error('Arsenale non disponibile');profile.titanium=r.titanium;if(progression98?.uid===uid)progression98.titanium=r.titanium;render();return r},
  saved:()=>!!session,
  active(on){active=on;schedule()},
- resume(){entering=true;if(session){message('Accesso in corso…');return action(load)}else message('Accedi o crea un account per giocare online.')},
+ resume(){if(waiting)return;updateSignup();entering=true;if(session){message('Accesso in corso…');return action(load)}else message(Date.now()<launchTime?langGate('Accedi o visita il sito di preiscrizione.','Sign in or visit the pre-registration site.'):'Accedi o crea un account per giocare online.')},
  cancel(){entering=false},
  profile:()=>profile?{...profile}:null,
  progression:()=>progression98?.uid===profile?.id?progression98:null,
