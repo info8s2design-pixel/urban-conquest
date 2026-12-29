@@ -74,7 +74,7 @@ refresh6=()=>{
  }
  redraw6()
 }
-let gpsView94=false
+let gpsView94=false,gpsYaw152=null,walkBlend152=0
 redraw6=()=>{
  R.setPixelRatio(window.ucPerf946?.ratio(1.7)??Math.min(1.7,devicePixelRatio));
  // The profile can be hidden on a direct GPS launch.
@@ -94,7 +94,7 @@ redraw6=()=>{
  else {C.position.set(0,1.27,4.14*Math.max(1,.87/C.aspect));C.lookAt(0,1.04,0)}
  C.updateProjectionMatrix()
 }
-window.rigMode7=on=>{gpsView94=on;redraw6()};window.addEventListener('resize',redraw6)
+window.rigMode7=on=>{gpsView94=on;gpsYaw152=null;walkBlend152=0;redraw6()};window.addEventListener('resize',redraw6)
 window.turn96=dir=>{visual96('view6',false);angle+=dir*.78}
 V.onpointerdown=e=>{
  if(V.classList.contains('art96'))return
@@ -110,18 +110,20 @@ function tick6(t){
  if(document.hidden||((P6.hidden||V.classList.contains('art96'))&&!(window.gpsActive7&&window.gpsActive7()))||!robot)return
  if(t-last<1000/(window.ucPerf946?.fps()||60)-1)return
  let dt=Math.min(.05,(t-last)/1000);last=t
- let map=mode6===2,step=map?to.distanceTo(pos):0,moving=mode6===1||step>.001||(window.lastMotion7>0&&performance.now()-window.lastMotion7<1300)
+ let map=mode6===2,step=map?to.distanceTo(pos):0,moving=gpsView94?!!window.avatarMotion152?.moving(t):mode6===1||step>.001
  if(step>.001){yaw=Math.atan2(to.x-pos.x,to.z-pos.z);pos.lerp(to,Math.min(1,.88*dt/step))}
  if(map&&to.distanceTo(pos)<.002&&!profile6.visited.includes(goal)){profile6.visited.push(goal);save6();stats6()}
- actor.position.copy(map?pos:new T.Vector3());actor.rotation.y=window.gpsActive7?.()?(window.walkAngle8||Math.PI):map?yaw:angle
+ actor.position.copy(map?pos:new T.Vector3());
+ if(gpsView94){const desired=window.avatarAngle152?.()??Math.PI;if(gpsYaw152===null)gpsYaw152=desired;const delta=Math.atan2(Math.sin(desired-gpsYaw152),Math.cos(desired-gpsYaw152));gpsYaw152+=delta*(1-Math.exp(-9*dt));actor.rotation.y=gpsYaw152;window.avatarLocate152?.()}else actor.rotation.y=map?yaw:angle;
+ walkBlend152+=(Number(moving)-walkBlend152)*(1-Math.exp(-10*dt))
  for(let tile of tiles){tile.material.emissive.set(colors[faction]);tile.material.emissiveIntensity=tile.name===goal?.45:profile6.visited.includes(tile.name)?.18:0}
- if(moving)phase=(phase+dt*1.52)%1
- let breath=Math.sin(t*.0026),lift=moving?-.061-.017*Math.cos(4*Math.PI*phase):-.009+.005*breath
- J.Body.position.y=1.01+lift;J.Body.rotation.y=moving?Math.sin(phase*Math.PI*2)*.08:.023*breath;J.Head.rotation.y=-J.Body.rotation.y*.65
+ if(walkBlend152>.01)phase=(phase+dt*1.52)%1
+ let breath=Math.sin(t*.0026),lift=(-.061-.017*Math.cos(4*Math.PI*phase))*walkBlend152+(-.009+.005*breath)*(1-walkBlend152)
+ J.Body.position.y=1.01+lift;J.Body.rotation.y=Math.sin(phase*Math.PI*2)*.08*walkBlend152+.023*breath*(1-walkBlend152);J.Head.rotation.y=-J.Body.rotation.y*.65
  for(let side of ['L','R']){
   let u=(phase+(side==='L'?0:.5))%1,swing=u>.5,frac=swing?2*u-1:2*u
-  let z=moving?(swing?-.284*Math.cos(Math.PI*frac):.284-.568*frac):0
-  let high=moving&&swing?.135*Math.sin(Math.PI*frac)**2:0
+  let z=(swing?-.284*Math.cos(Math.PI*frac):.284-.568*frac)*walkBlend152
+  let high=swing?.135*Math.sin(Math.PI*frac)**2*walkBlend152:0
   let h=.854+lift-high,k=Math.acos(T.MathUtils.clamp((h*h+z*z-.442**2-.412**2)/(2*.442*.412),-1,1))
   let a=-Math.atan2(z,h)-Math.atan2(.412*Math.sin(k),.442+.412*Math.cos(k))
   J['Hip'+side].rotation.x=a;J['Knee'+side].rotation.x=k;J['Foot'+side].rotation.x=-a-k
