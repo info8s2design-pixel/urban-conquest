@@ -14,15 +14,16 @@ const webMenu158=location.hostname!=='appassets.androidplatform.net';
 const menuButton158=by('menuMusic158');
 if(menuButton158)menuButton158.hidden=!webMenu158;
 function context(){if(by('story926')?.open)return 'intro';if(by('world')?.classList.contains('fight96'))return 'battle';if(webMenu158&&!by('launch92')?.hidden)return 'menu-epic';if(typeof page81==='undefined'||page81<0)return 'intro';const k=get('ambientTrack939','space-atmosphere');return tracks.has(k)?k:'map'}
-function enabled(key=context()){return unlocked&&!document.hidden&&(key==='menu-epic'?get('menuMusic158','yes')==='yes':get('music936','no')==='yes')}
+function enabled(key=context()){return unlocked&&!document.hidden&&(key==='menu-epic'?menuRequested160:get('music936','no')==='yes')}
 function pause(){if(!player.paused||pending){serial++;pending=null;player.pause()}}
-function play(){if(pending||!player.paused||Date.now()<retryAt)return;const id=++serial;try{const p=player.play();pending=p||null;Promise.resolve(p).then(()=>{if(id===serial){pending=null;retryAt=0;if(!enabled()||context()!==current)sync(true)}}).catch(()=>{if(id===serial){pending=null;retryAt=Date.now()+2500}})}catch{retryAt=Date.now()+2500}}
+function play(){if(pending||!player.paused||Date.now()<retryAt)return;const id=++serial;try{const p=player.play();pending=p||null;Promise.resolve(p).then(()=>{if(id===serial){pending=null;retryAt=0;if(!enabled()||context()!==current)sync(true)}}).catch(()=>{if(id===serial){pending=null;retryAt=Date.now()+2500;failed160()}})}catch{retryAt=Date.now()+2500;failed160()}}
 let fade158=0;
 function targetVolume158(key){return (key==='menu-epic'?.30:volume('musicVolume936'))*(welcomeActive989?.22:1)}
 function cancelFade158(){clearInterval(fade158);fade158=0}
 function fadeTo158(target,done){cancelFade158();const start=player.volume,t0=performance.now();fade158=setInterval(()=>{const t=Math.min(1,(performance.now()-t0)/320);player.volume=start+(target-start)*t;if(t===1){cancelFade158();done?.()}},25)}
 function sync(immediate=false){
- const key=context(),now=performance.now();if(wanted!==key){wanted=key;wantedAt=now;cancelFade158()}
+ const key=context();if(key!=='menu-epic'&&menuRequested160){menuRequested160=false;menuUI158()}
+ const now=performance.now();if(wanted!==key){wanted=key;wantedAt=now;cancelFade158()}
  if(!enabled(key)){cancelFade158();pause();return}
  const v=targetVolume158(key);
  if(current!==key){
@@ -34,8 +35,29 @@ function sync(immediate=false){
  if(player.error&&Date.now()>=retryAt){player.load();retryAt=0;}
  play()
 }
-function menuUI158(){if(!menuButton158)return;const on=get('menuMusic158','yes')==='yes';menuButton158.setAttribute('aria-pressed',String(on));menuButton158.dataset.on=String(on)}
-menuButton158?.addEventListener('click',()=>{set('menuMusic158',get('menuMusic158','yes')==='yes'?'no':'yes');menuUI158();unlocked=true;retryAt=0;sync(true)});
+let menuRequested160=false;
+function menuUI158(){
+ if(!menuButton158)return;
+ const on=menuRequested160&&current==='menu-epic'&&!player.paused;
+ const symbol=on?'⏸':'▶';
+ const icon=menuButton158.querySelector('span');
+ if(icon.textContent!==symbol)icon.textContent=symbol;
+ menuButton158.setAttribute('aria-pressed',String(on));
+ menuButton158.dataset.on=String(on);
+ const it=document.documentElement.lang==='it';
+ menuButton158.setAttribute('aria-label',on?(it?'Pausa musica':'Pause music'):(it?'Riproduci musica':'Play music'));
+}
+function failed160(){
+ if(current==='menu-epic'){menuRequested160=false;cancelFade158();menuUI158()}
+}
+menuButton158?.addEventListener('click',()=>{
+ if(context()!=='menu-epic')return;
+ menuRequested160=!menuRequested160;
+ unlocked=true;retryAt=0;sync(true);menuUI158()
+});
+for(const event of ['playing','pause','play'])player.addEventListener(event,menuUI158);
+player.addEventListener('error',failed160);
+new MutationObserver(menuUI158).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 menuUI158();
 player.addEventListener('error',()=>{retryAt=Date.now()+5000;pending=null;});
 function settings(){by('music936').checked=get('music936','no')==='yes';by('ambientTrack939').value=get('ambientTrack939','space-atmosphere');by('musicVolume936').value=Math.round(volume('musicVolume936')*100);by('effectVolume936').value=Math.round(volume('effectVolume936')*100);if(by('clickVolume1007'))by('clickVolume1007').value=Math.round(volume('clickVolume1007')*100);by('vibrate936').checked=get('vibrate936',get('effects924','no'))==='yes'}
