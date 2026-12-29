@@ -2,6 +2,38 @@ const W7=id=>document.getElementById(id)
 let atlas7=null,watch7=null,fix7=null,track7=true,goal7=null,turn7=0,gridOn7=true,live7=false,ready7=false,armed7=false,fight7=null,stamp7=0,raf7=0,serial7=0,won7={}
 try{won7=JSON.parse(localStorage.getItem('uc.win7'))||{}}catch{}
 const rad7=Math.PI/180,dist7=(a,b)=>6371008.8*2*Math.asin(Math.min(1,Math.sqrt(Math.sin((b[1]-a[1])*rad7/2)**2+Math.cos(a[1]*rad7)*Math.cos(b[1]*rad7)*Math.sin((b[0]-a[0])*rad7/2)**2)))
+// Visual motion only. Raw fixes remain authoritative for map range, GPS and server actions.
+function avatarMotion152(){
+ let base=null,prev=null,heading=Math.PI,movingUntil=0,from=null,target=null,start=0,duration=0;
+ const mix=(a,b,t)=>[a[0]+(((b[0]-a[0]+540)%360)-180)*t,a[1]+(b[1]-a[1])*t];
+ function point(now){
+  if(!target)return null;
+  const t=duration?Math.max(0,Math.min(1,(now-start)/duration)):1;
+  return mix(from,target,t*t*(3-2*t))
+ }
+ function reset(){base=prev=from=target=null;heading=Math.PI;movingUntil=start=duration=0}
+ function accept(c,t,now){
+  const xy=[c.longitude,c.latitude],acc=c.accuracy;
+  if(!base){base=prev={xy,acc,t};from=target=xy;start=now;return}
+  const dt=(t-prev.t)/1000, speed=c.speed, known=Number.isFinite(speed)&&speed>=0;
+  if(dt>15||acc>25||prev.acc>25){base=prev={xy,acc,t};movingUntil=0;from=target=xy;duration=0;return}
+  const step=dist7(prev.xy,xy),elapsed=(t-base.t)/1000;
+  const d=dist7(base.xy,xy),threshold=Math.max(3,Math.max(acc,base.acc)*.85);
+  const walking=known?speed>=.55&&speed<=3.5:elapsed>0&&elapsed<=15&&d>=threshold&&d/elapsed>=.45&&d/elapsed<=3.5;
+  if(walking&&d>=Math.max(1.5,known?acc*.35:threshold)&&step<=Math.max(8,dt*4+acc)){
+   const dx=(((xy[0]-base.xy[0]+540)%360)-180)*Math.cos(xy[1]*rad7),dy=xy[1]-base.xy[1];
+   heading=Math.atan2(dx,-dy);movingUntil=now+Math.min(2400,Math.max(1100,dt*1200));base={xy,acc,t};
+  }else if((known&&(speed<.35||speed>3.5))||elapsed>15){base={xy,acc,t};movingUntil=0}
+  // Visual interpolation only, with bounded lag. Never change the actual GPS fix.
+  from=point(now)||xy;target=xy;start=now;duration=step>Math.max(15,acc*2)?0:Math.min(450,Math.max(160,dt*350));
+  prev={xy,acc,t};
+ }
+ return {accept,reset,point,moving:now=>now<movingUntil,angle:bearing=>heading+bearing*rad7};
+}
+const motion152=avatarMotion152();
+window.avatarMotion152=motion152;
+window.avatarAngle152=()=>motion152.angle(atlas7?.getBearing()||0);
+window.avatarLocate152=()=>locate7();
 function info7(t){W7('notice7').classList.remove('detail132');W7('notice7').textContent=t}
 function source7(name,features){if(atlas7&&atlas7.getSource(name))atlas7.getSource(name).setData({type:'FeatureCollection',features})}
 function feat7(type,coordinates,properties={}){return {type:'Feature',geometry:{type,coordinates},properties}}
@@ -72,7 +104,7 @@ function settleMap1003(){
 }
 function locate7(){
  if(!live7||!fix7||!atlas7)return
- const pt=atlas7.project(fix7.xy);W7('avatar7').style.transform='translate('+pt.x+'px,'+pt.y+'px)'
+ const pt=atlas7.project(motion152.point(performance.now())||fix7.xy);W7('avatar7').style.transform='translate('+pt.x+'px,'+pt.y+'px)'
 }
 function selected128(){
  const key=goal7?.sector,owner=key?owner8(key):-1;
@@ -212,8 +244,7 @@ function gps7(){
   let c=p.coords
   if(![c.latitude,c.longitude,c.accuracy,p.timestamp].every(Number.isFinite)||c.accuracy<=0||c.longitude< -180||c.longitude>=180)return;
   if(Math.abs(c.latitude)>85.05){stop7();info7('Latitudine fuori dalla copertura della mappa.');return}
-  let first=!fix7;window.lastMotion7=fix7&&dist7(fix7.xy,[c.longitude,c.latitude])>Math.max(1.7,c.accuracy*.33)?performance.now():0
-  if(fix7&&window.lastMotion7){let dy=c.latitude-fix7.xy[1],dx=(c.longitude-fix7.xy[0])*Math.cos(c.latitude*rad7);window.walkAngle8=Math.atan2(dx,-dy)+atlas7.getBearing()*rad7}
+  let first=!fix7;motion152.accept(c,p.timestamp,performance.now());
   fix7={xy:[c.longitude,c.latitude],acc:c.accuracy,t:p.timestamp,speed:c.speed};trackWalk922(fix7)
   if(first){W7('avatar7').hidden=false;W7('avatar7').appendChild(V.querySelector('canvas')||document.createElement('span'));if(window.rigMode7)window.rigMode7(true);if(track7)atlas7.jumpTo({center:fix7.xy,zoom:17.25,pitch:52,bearing:0});revealMap979(token)
    info7(window.onlineMode91?'Entra in un settore neutrale per conquistarlo.':'Gioca nel tuo settore o entro 40 m dal nucleo.')}
@@ -231,7 +262,7 @@ function gps7(){
 }
 function stop7(){
  hideGPSStartup9461();W7('radar8').hidden=true;if(auto8)north8();
- clearTimeout(timer82);clearInterval(window.refreshGPS7);serial7++;if(watch7!==null)navigator.geolocation.clearWatch(watch7);watch7=null;fix7=null;goal7=null;manual83=false;end7('GPS disattivato.');W7('mission7').textContent='Esplora la mappa'
+ clearTimeout(timer82);clearInterval(window.refreshGPS7);serial7++;if(watch7!==null)navigator.geolocation.clearWatch(watch7);watch7=null;fix7=null;motion152.reset();goal7=null;manual83=false;end7('GPS disattivato.');W7('mission7').textContent='Esplora la mappa'
  let v=W7('avatar7').querySelector('canvas');if(v)V.append(v);if(window.rigMode7)window.rigMode7(false);W7('avatar7').hidden=true
  W7('gpsText95').textContent='Attiva GPS';pin7();read7()
 }

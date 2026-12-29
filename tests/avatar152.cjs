@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('assets/game.js','utf8');
+const sandbox={Math};vm.createContext(sandbox);
+vm.runInContext(source.slice(source.indexOf('const rad7='),source.indexOf('function info7(t)')).split('const motion152=')[0]+';this.make=avatarMotion152',sandbox);
+const m=sandbox.make(),fix=(east,north,speed=null,accuracy=8)=>({longitude:east/111195,latitude:north/111195,accuracy,speed});
+const put=(x,y,t,s=null,a=8)=>m.accept(fix(x,y,s,a),t,t);
+put(0,0,1000);put(2,0,2000);put(-2,1,3000);assert.equal(m.moving(3000),false);assert.equal(m.angle(0),Math.PI);
+put(0,0,4000,0);put(4,0,7000,1.3);assert.equal(m.moving(7000),true);assert.ok(Math.abs(m.angle(0)-Math.PI/2)<.01);assert.ok(Math.abs(m.angle(90)-Math.PI)<.01);
+const p=m.point(7000);assert.ok(p[0]<4/111195);assert.ok(Math.abs(m.point(7500)[0]-4/111195)<1e-10);
+put(4,0,8000,0);assert.equal(m.moving(8000),false);assert.ok(Math.abs(m.angle(0)-Math.PI/2)<.01);
+put(40,40,9000,null,35);assert.equal(m.moving(9000),false);
+put(4,0,10000,null,8);assert.equal(m.moving(10000),false);
+m.reset();assert.equal(m.point(0),null);assert.equal(m.angle(0),Math.PI);
+put(0,0,1000);put(0,4,4000);put(0,8,7000);assert.equal(m.moving(7000),true);assert.ok(Math.abs(Math.abs(m.angle(0))-Math.PI)<.01);assert.equal(m.moving(10000),false);
+console.log('PASS avatar motion: jitter, walking, stop, rotation, interpolation, weak GPS, reset, timeout');
