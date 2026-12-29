@@ -1,7 +1,7 @@
 name: Defense checks
 on:
   push:
-    branches: [tower-defense-09117, tactical-proximity-09118, gps-proximity-09119, defense-management-09121, tower-defense-control-09122, quality-polish-09124, game-balance-09125, performance-09126, ar-weapon-showcase-09127, visual-unification-09128, visual-security-09129, visual-restoration-09130, interface-update-09131, tactical-hud-09132, seasonal-war-09133, dynamic-events-09134, clan-intelligence-09135, seasonal-rewards-09136, event-visual-09137, radar-navigation-09138, radar-filter-09139, radar-layout-09140, core-intelligence-09141, core-layout-09142, core-hero-09143, energy-triangulation-09145, tactical-frame-09146, intro-tutorial-09147, holographic-logo-09148, weapon-evolution-09149, mobile-intro-09150, ar-stability-09151]
+    branches: [tower-defense-09117, tactical-proximity-09118, gps-proximity-09119, defense-management-09121, tower-defense-control-09122, quality-polish-09124, game-balance-09125, performance-09126, ar-weapon-showcase-09127, visual-unification-09128, visual-security-09129, visual-restoration-09130, interface-update-09131, tactical-hud-09132, seasonal-war-09133, dynamic-events-09134, clan-intelligence-09135, seasonal-rewards-09136, event-visual-09137, radar-navigation-09138, radar-filter-09139, radar-layout-09140, core-intelligence-09141, core-layout-09142, core-hero-09143, energy-triangulation-09145, tactical-frame-09146, intro-tutorial-09147, holographic-logo-09148, weapon-evolution-09149, mobile-intro-09150, ar-stability-09151, avatar-motion-09152]
 permissions:
   contents: read
 jobs:
@@ -24,6 +24,8 @@ jobs:
           node tests/tactical116.cjs
           node tests/energy970.cjs
           node tests/event137.cjs
+          node tests/avatar152.cjs
+          node --check assets/avatar.js
           ! grep -E 'REQUEST_INSTALL_PACKAGES|UpdateReceiver' android/src/AndroidManifest.xml
           ! grep -E 'PackageInstaller|canRequestPackageInstalls|ACTION_MANAGE_UNKNOWN_APP_SOURCES' android/src/Game.java
           grep -F 'RELEASES+"/download/v"+version+"/UrbanConquest-GPS-"+version+".apk"' android/src/Game.java
