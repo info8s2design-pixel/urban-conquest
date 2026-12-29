@@ -81,7 +81,7 @@ public class Game extends Activity implements SensorEventListener {
   setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
   w.setWebViewClient(new WebViewClient(){
    public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
-    if(r.isForMainFrame()&&r.getUrl().toString().equals("https://urbanconquest.pages.dev/#recruit")){
+    if(r.isForMainFrame()&&(r.getUrl().toString().equals("https://urbanconquest.pages.dev/#recruit")||r.getUrl().toString().equals("https://urbanconquest.pages.dev/"))){
      try{startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,r.getUrl()));}
      catch(android.content.ActivityNotFoundException ex){android.widget.Toast.makeText(Game.this,"https://urbanconquest.pages.dev",android.widget.Toast.LENGTH_LONG).show();}
      return true;
