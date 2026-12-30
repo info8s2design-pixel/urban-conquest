@@ -1660,3 +1660,31 @@ html[data-battery946=yes] #field156 *,html[data-battery946=yes] #field156 *:befo
 })();
 </script>
 <style id="menuAudio158">#launch92 #menuMusic158{display:block;margin:0 auto 5px;padding:0;width:36px;height:28px;min-height:0;background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important;font:14px/28px system-ui;cursor:pointer}#launch92 #menuMusic158[data-on="false"]{opacity:.55}#launch92 #menuMusic158[hidden]{display:none!important}</style>
+
+
+<style id="rankLayout160">
+#panel92 .rankRow915:has(>.rankWho915>.compactRank953){
+ grid-template-columns: minmax(28px,auto) minmax(0,1fr) auto;
+ align-items:center;gap:clamp(5px,1.3vw,12px);
+}
+#panel92 .rankRow915:has(>.rankWho915>.compactRank953)>.rankPos915{text-align:center}
+#panel92 .rankRow915>.rankWho915:has(>.compactRank953){
+ display:grid;grid-template-columns:clamp(48px,12vw,76px) minmax(0,1fr);
+ grid-template-rows:auto auto;align-content:center;align-items:center;
+ column-gap:clamp(5px,1.4vw,14px);row-gap:3px;text-align:center;
+}
+#panel92 .rankRow915>.rankWho915>.compactRank953{
+ grid-column:1;grid-row:1/3;align-self:center;justify-self:center;
+ width:100%;height:auto;aspect-ratio:1;max-width:76px;
+ float:none;margin:0;display:block;
+ filter:drop-shadow(0 2px 3px #000) drop-shadow(0 0 5px var(--rankColor,var(--team)));
+}
+#panel92 .rankRow915>.rankWho915:has(>.compactRank953)>strong,
+#panel92 .rankRow915>.rankWho915:has(>.compactRank953)>small{grid-column:2;min-width:0;overflow-wrap:anywhere}
+#panel92 .rankRow915:has(>.rankWho915>.compactRank953)>.rankScore915{white-space:nowrap;align-self:center}
+@media(max-width:380px){
+ #panel92 .rankRow915:has(>.rankWho915>.compactRank953){padding:8px;gap:5px;grid-template-columns:24px minmax(0,1fr) auto}
+ #panel92 .rankRow915>.rankWho915:has(>.compactRank953){grid-template-columns:44px minmax(0,1fr);column-gap:4px}
+ #panel92 .rankRow915:has(>.rankWho915>.compactRank953)>.rankScore915{font-size:12px}
+}
+</style>
