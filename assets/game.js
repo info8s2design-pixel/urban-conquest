@@ -82,7 +82,7 @@ function setup7(){
  layer('selectedGlow129','line','selected97',{'line-color':['get','t'],'line-width':7,'line-opacity':.42,'line-blur':3})
  layer('selectedEdge97','line','selected97',{'line-color':['get','t'],'line-width':3.5,'line-opacity':1})
  layer('captureWave97','circle','capture97',{'circle-radius':20,'circle-color':'#fff','circle-opacity':0,'circle-stroke-width':3,'circle-stroke-color':['get','t'],'circle-stroke-opacity':.9})
- setupDrone165(atlas7)
+ atlas7.on('render',()=>{if(flight166&&!flight166.raf)draw166()})
  setup8();setupSupply956();window.ucLandmarks980?.setup(atlas7);applyMapStyle950();if(fix7&&!goal7)nearby83();pin7();atlas7.on('moveend',settleMap1003)
 }
 function check7(){
@@ -113,8 +113,7 @@ function pin7(){
  if(!ready7)return
  source7('range',fix7?[feat7('Polygon',[ring7(fix7.xy,40,64)])]:[])
  source7('player',fix7?[feat7('Point',fix7.xy)]:[])
- if(goal7) loadDrone165(atlas7,faction);
- source7('target',goal7?[feat7('Point',goal7.xy,{team:colors[faction],icon:'guardian165-'+faction})]:[])
+ if(!goal7)hide166();else if(fix7&&dist7(fix7.xy,goal7.xy)>range166()){goal7=null;hide166();manual83=false}
  selected128()
  locate7()
 }
@@ -166,7 +165,7 @@ function poi7(){
 function near7(){
  let center=atlas7.getCenter().toArray(),list=poi7().map(p=>({...p,dist:dist7(center,p.xy)})).filter(p=>p.dist<1200).sort((a,b)=>a.dist-b.dist).slice(0,12)
  if(!list.length){info7('Nessun obiettivo mappato vicino al centro. Prova lo zoom o attiva il GPS.');return}
- let t=list[turn7++%list.length];target7(t);pause82();atlas7.easeTo({center:t.xy})
+ let t=list[turn7++%list.length];if(target7(t)===false)return;pause82();atlas7.easeTo({center:t.xy})
 }
 function sectorName94(p){
  if(!/^Settore\s+-?\d+\s*[:·]\s*-?\d+$/i.test(p.name))return p.name
@@ -198,7 +197,11 @@ function sectorDetail94(){
  if(detail!==lastDetail94){lastDetail94=detail;info7(detail);W7('notice7').classList.add('detail132')}
 }
 function target7(t){
- goal7=t;manual83=true;pin7();lastDetail94='';W7('sectorCode97').textContent=''
+ const en=document.documentElement.lang==='en';
+ if(!fix7||dist7(fix7.xy,t.xy)>range166()){
+  flash8(!fix7?(en?'Enable GPS':'Attiva il GPS'):(en?'Drone out of range':'Drone fuori portata')+' · '+range166()+' m · Shop › '+(en?'Devices':'Dispositivi'));return false
+ }
+ goal7=t;fly166(t.xy);manual83=true;pin7();lastDetail94='';W7('sectorCode97').textContent=''
  if(!t.sector){
   W7('mission7').textContent=t.name;W7('mission7').title=t.name
   info7('Solo ispezione. Seleziona un nucleo sulla mappa.')
@@ -272,7 +275,7 @@ function gps7(){
 }
 function stop7(){
  hideGPSStartup9461();W7('radar8').hidden=true;if(auto8)north8();
- clearTimeout(timer82);clearInterval(window.refreshGPS7);serial7++;if(watch7!==null)navigator.geolocation.clearWatch(watch7);watch7=null;fix7=null;motion152.reset();goal7=null;manual83=false;end7('GPS disattivato.');W7('mission7').textContent='Esplora la mappa'
+ clearTimeout(timer82);clearInterval(window.refreshGPS7);serial7++;if(watch7!==null)navigator.geolocation.clearWatch(watch7);watch7=null;fix7=null;motion152.reset();goal7=null;hide166();manual83=false;end7('GPS disattivato.');W7('mission7').textContent='Esplora la mappa'
  let v=W7('avatar7').querySelector('canvas');if(v)V.append(v);if(window.rigMode7)window.rigMode7(false);W7('avatar7').hidden=true
  W7('gpsText95').textContent='Attiva GPS';pin7();read7()
 }
@@ -579,7 +582,7 @@ function list8(){
   title.textContent=(p.sector===here82?'Qui · ':'')+sectorName94(p)
   sub.textContent=window.onlineMode91&&!onlineReady91?'In verifica':owner<0?'Nucleo libero':label8(owner)+(base?' · Torre LV '+base.level:' · Nucleo')
   title.append(sub);const tactical=document.createElement('small');tactical.className='tacticalRadar948';tactical.textContent=radarTactical948(p);if(tactical.textContent)title.append(tactical);distance.textContent=Math.round(p.dist)+' m'+(fix7&&(p.sector===here82||(!window.onlineMode91&&p.dist<=40))?' · Vicino':'');btn.append(icon,title,distance)
-  btn.onclick=()=>{active81(0);W7('radar8').hidden=true;pause82();target7(p);atlas7.easeTo({center:p.xy,zoom:Math.max(16.7,atlas7.getZoom())})}
+  btn.onclick=()=>{active81(0);W7('radar8').hidden=true;if(target7(p)===false)return;pause82();atlas7.easeTo({center:p.xy,zoom:Math.max(16.7,atlas7.getZoom())})}
   list.append(btn)
  }
  list.scrollTop=top93
@@ -766,7 +769,8 @@ window.openOnline91=function(){
  const p=window.ucOnline91?.profile();if(!p||window.onlineMode91||fight7)return;
  backup91={state:state8,faction:faction};window.onlineMode91=true;window.ucPerf946?.server('unknown');window.onlineCells91={};
  state8={cells:window.onlineCells91,collected:{},day:day8(),grid:82};
- faction=p.faction;theme95();try{localStorage.setItem('uc.onlineFaction979',String(faction))}catch{}refresh6();signature8='';gridState8='';onlineReady91=false;goal7=null;onlineEpoch91++;
+ faction=p.faction;theme95();
+ if(p.id!==droneUid166)window.ucOnline91.arsenal116().then(r=>{if(window.ucOnline91.profile()?.id===p.id)window.syncExplorer166(r,true)}).catch(()=>{});try{localStorage.setItem('uc.onlineFaction979',String(faction))}catch{}refresh6();signature8='';gridState8='';onlineReady91=false;goal7=null;hide166();onlineEpoch91++;
  W7('faction81').textContent=teams[faction]+' · ONLINE';W7('faction81').style.color=colors[faction];
  dock81.hidden=false;go81(0);if(ready7){grid8();rebuild8()}read7();
  window.ucOnline91.active(true);rememberMode93('online');resetRadar93(true);window.ucOnline91.progressionLoad().then(()=>{if(window.onlineMode91)read7()}).catch(()=>{});refreshOnline91();onlineTimer91=setInterval(refreshOnline91,25000);
@@ -774,7 +778,7 @@ window.openOnline91=function(){
 window.closeOnline91=function(){
  if(!window.onlineMode91)return;
  window.ucOnline91.active(false);onlineEpoch91++;clearInterval(onlineTimer91);window.onlineMode91=false;window.ucPerf946?.server('unknown');onlineReady91=false;
- state8=backup91.state;faction=backup91.faction;theme95();refresh6();backup91=null;window.onlineCells91={};goal7=null;signature8='';gridState8='';
+ state8=backup91.state;faction=backup91.faction;theme95();refresh6();backup91=null;window.onlineCells91={};goal7=null;hide166();signature8='';gridState8='';
  W7('faction81').textContent=teams[faction];W7('faction81').style.color=colors[faction];
  if(ready7){grid8();rebuild8()}read7();
 };
@@ -1195,7 +1199,7 @@ function territoryNetwork954(cells,team){
  return {own,groups,strategic,lookup,expansion,links:groups.reduce((n,x)=>n+x.links,0),isolated:groups.filter(x=>x.keys.length===1).length};
 }
 function sectorCenter954(k){const [q,r]=k.split(':').map(Number);return [side8*Math.sqrt(3)*(q+r/2)/earth8/rad7,Math.atan(Math.sinh(1.5*side8*r/earth8))/rad7]}
-function networkFocus954(k){if(!ready7||!live7||fight7)return;const xy=state8.cells[k]?.xy||sectorCenter954(k);if(!xy.every(Number.isFinite)||Math.abs(xy[1])>85.05113)return;if($('panel92').open)$('panel92').close();$('radar8').hidden=true;active81(0);clearTimeout(timer82);track7=false;target7({sector:k,xy,key:xy.map(n=>n.toFixed(5)).join(','),name:state8.cells[k]?.name||'Settore '+k});atlas7.easeTo({center:xy,zoom:Math.max(16.7,atlas7.getZoom())})}
+function networkFocus954(k){if(!ready7||!live7||fight7)return;const xy=state8.cells[k]?.xy||sectorCenter954(k);if(!xy.every(Number.isFinite)||Math.abs(xy[1])>85.05113)return;if($('panel92').open)$('panel92').close();$('radar8').hidden=true;active81(0);clearTimeout(timer82);track7=false;if(target7({sector:k,xy,key:xy.map(n=>n.toFixed(5)).join(','),name:state8.cells[k]?.name||'Settore '+k})===false)return;atlas7.easeTo({center:xy,zoom:Math.max(16.7,atlas7.getZoom())})}
 
 // Defense Center: descriptive assessment of existing tower levels and known neighbors.
 function defenseState955(cells,team,online,uid){
@@ -1228,32 +1232,38 @@ function claimSupply956(key){
  const data=supplyLocal956(),id=supplyWindow956()+'|'+key;if(supplyHash956(id)%19!==0||data.claimed.length>=3||data.claimed.some(v=>v.split('|').pop()===key))return false;
  data.claimed.push(id);try{localStorage.setItem('uc.territory8',JSON.stringify(state8))}catch{data.claimed.pop();flash8('Salvataggio non disponibile');return false}d.ti+=50;save();recordBattle952('resource',key,'Supply Drop recuperato',50,0);refreshResource975();read7();flash8('SUPPLY DROP · +50 Ti');return true
 }
-function loadDrone165(map,id){
- const name='guardian165-'+id;
- if(map.hasImage(name))return;
- const canvas=document.createElement('canvas');canvas.width=canvas.height=112;
- const ctx=canvas.getContext('2d'),image=new Image();
- ctx.shadowColor=colors[id];ctx.shadowBlur=10;
- // Small quadcopter silhouette while the faction artwork decodes.
- ctx.strokeStyle=colors[id];ctx.lineWidth=5;
- for(const x of [30,82])for(const y of [39,73]){
-  ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(56,56);ctx.stroke()
- }
- map.addImage(name,ctx.getImageData(0,0,112,112),{pixelRatio:2});
- image.onload=()=>{
-  if(map!==atlas7||!map.hasImage(name))return;
-  ctx.clearRect(0,0,112,112);
-  const scale=88/Math.max(image.width,image.height),w=image.width*scale,h=image.height*scale;
-  ctx.drawImage(image,56-w/2,56-h/2,w,h);
-  map.updateImage(name,ctx.getImageData(0,0,112,112))
- };
- image.src='./assets/tower-defense-117-assets/guardian_drone-'+['nexus','inferno','venom','eclipse'][id]+'.webp'
+let explorer166=null,flight166=null,droneUid166='',droneLv166=1;
+window.syncExplorer166=(r,online)=>{
+ if(online&&window.onlineMode91){droneUid166=window.ucOnline91.profile()?.id;droneLv166=r.devices?.explorer_drone||1}
+};
+function range166(){
+ const lv=window.onlineMode91?(droneUid166===window.ucOnline91.profile()?.id?droneLv166:1):d.shop116?.devices?.explorer_drone;
+ return [0,250,500,1000,2000,5000][lv]||250
 }
-function setupDrone165(map){
- loadDrone165(map,faction);
- map.addLayer({id:'pulse',type:'circle',source:'target',paint:{'circle-color':['get','team'],'circle-radius':26,'circle-translate':[0,-32],'circle-translate-anchor':'viewport','circle-blur':.92,'circle-opacity':.6}});
- map.addLayer({id:'point',type:'symbol',source:'target',layout:{'icon-image':['get','icon'],'icon-offset':[0,-32],'icon-allow-overlap':true,'icon-ignore-placement':true}})
+function hide166(){flight166=null;if(explorer166)explorer166.hidden=true}
+function draw166(){
+ if(!flight166)return;
+ if(!live7||!fix7||!goal7||!atlas7){hide166();return}
+ const f=flight166,t=Math.min(1,(performance.now()-f.start)/f.duration),v=t*t*(3-2*t);
+ f.pos=f.from.map((x,i)=>x+(f.to[i]-x)*v);
+ const p=atlas7.project(f.pos);
+ explorer166.hidden=!!fight7;
+ explorer166.style.transform='translate3d('+p.x+'px,'+(p.y-16*Math.sin(Math.PI*t))+'px,0)';
+ if(t<1&&!f.raf)f.raf=requestAnimationFrame(()=>{f.raf=0;if(f===flight166)draw166()})
+}
+function fly166(xy){
+ if(!fix7)return;
+ if(!explorer166){
+  explorer166=document.createElement('div');explorer166.id='explorer166';explorer166.setAttribute('aria-hidden','true');
+  explorer166.append(new Image());W7('avatar7').after(explorer166)
+ }
+ if(explorer166.dataset.team!==String(faction)){
+  explorer166.dataset.team=String(faction);
+  explorer166.firstChild.src='./assets/tower-defense-117-assets/guardian_drone-'+['nexus','inferno','venom','eclipse'][faction]+'.webp'
+ }
+ const from=flight166?.pos||fix7.xy;
+ flight166={from,to:xy,start:performance.now(),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1600,450+dist7(from,xy)*2)};
+ draw166()
 }
 function titanium165(map){
  const c=document.createElement('canvas');c.width=52;c.height=64;

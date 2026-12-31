@@ -39,26 +39,27 @@ function frame128(img){
 let epoch=0;
 const legacyDevices=['precision','shield','emp'],assistant='tactical_assistant',roman=['','I','II','III','IV','V'],costs=[0,500,750,1250,2000];
 const names=['Scout','Sentinel','Pathfinder','Strategist','Oracle'];
-const items=[...catalog.map(([id,name,price])=>({id,name,price,legacy:true,device:legacyDevices.includes(id)})),...expansion116.map(([id,name,price,type])=>({id,name,price,type})),{id:assistant,name:'Tactical Assistant',price:2500,device:true}];
+const drone='explorer_drone',ranges=[0,250,500,1000,2000,5000],droneCosts=[0,500,1500,3000,6000];
+const items=[...catalog.map(([id,name,price])=>({id,name,price,legacy:true,device:legacyDevices.includes(id)})),...expansion116.map(([id,name,price,type])=>({id,name,price,type})),{id:assistant,name:'Tactical Assistant',price:2500,device:true},{id:drone,name:"Explorer Drone",price:0,device:true}];
 const find=id=>items.find(x=>x.id===id);
 const tr=(a,b)=>document.documentElement.lang==='en'?b:a;
 const make=(tag,txt='',cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=txt;return el};
 const fmt=v=>v.toLocaleString(tr('it-IT','en-GB'));
-const lvOf=(s,id)=>id===assistant?s.devices?.[id]||0:s.owned.includes(id)?s.upgrades?.[id]||1:0;
+const lvOf=(s,id)=>id===drone?s.devices?.[id]||1:id===assistant?s.devices?.[id]||0:s.owned.includes(id)?s.upgrades?.[id]||1:0;
 const readLocal=()=>({...d.shop116||{owned:['pulse'],equipped:'pulse',upgrades:{},devices:{}},titanium:d.ti});
 function local(action,id,expected){
  const s=structuredClone(readLocal()),x=find(id);if(action==='read')return s;
  const lv=lvOf(s,id);let price=0;
  if(!x||!window.ucShop116Enabled)throw Error('invalid_item');
  if(action==='equip'){
-  if(!lv||id===assistant)throw Error('not_owned');s.equipped=id
+  if(!lv||id===drone||id===assistant)throw Error('not_owned');s.equipped=id
  }else if(action==='buy'||action==='buy_device'){
   if(lv)throw Error('already_owned');price=x.price;
   if(id===assistant)s.devices[id]=1;else s.owned.push(id)
  }else if(action==='upgrade'||action==='upgrade_device'){
   if(!lv||lv!==expected||legacyDevices.includes(id))throw Error('stale_level');
-  if(lv>=5)throw Error('max_level');price=costs[lv];
-  (id===assistant?s.devices:s.upgrades)[id]=lv+1
+  if(lv>=5)throw Error('max_level');price=id===drone?droneCosts[lv]:costs[lv];
+  (id===assistant||id===drone?s.devices:s.upgrades)[id]=lv+1
  }else throw Error('invalid_action');
  if(price>d.ti)throw Error('insufficient_titanium');
  const next={...d,ti:d.ti-price,shop116:{owned:s.owned,equipped:s.equipped,devices:s.devices,upgrades:s.upgrades}};
@@ -66,6 +67,7 @@ function local(action,id,expected){
  return readLocal()
 }
 function describe(id,level){
+ if(id===drone)return tr('Portata GPS','GPS range')+' · '+ranges[level]+' m';
  if(id===assistant)return names.slice(0,level||1).join(' + ');
  const b=ucTactical116.stats(id,level||1),s=[];
  if(b.aim)s.push(tr('Mira','Aim')+' +'+b.aim+'%');
@@ -87,7 +89,7 @@ window.openShop116=window.openArsenal971=()=>{
  shell.style.setProperty('--rim146','url("'+artwork.emp[faction]+'")');
  shell.style.setProperty('--accent116',paint8(faction));shell.translate=false;status.setAttribute('role','status');
  const button=(txt,fn,cls='')=>{const b=make('button',txt,cls);b.type='button';b.onclick=fn;return b};
- const image=id=>{const img=make('img');img.src=find(id).legacy?artwork[id][faction]:'./assets/tactical-shop-116-assets/'+id+'-'+['nexus','inferno','venom','eclipse'][faction]+'.webp';if(find(id).legacy)img.className='legacy146 '+id+'146';else frame128(img);if(find(id).device)img.classList.add('device146');img.alt=find(id).name;img.decoding='async';img.loading='lazy';return img};
+ const image=id=>{const img=make('img');img.src=id===drone?'./assets/tower-defense-117-assets/guardian_drone-'+['nexus','inferno','venom','eclipse'][faction]+'.webp':find(id).legacy?artwork[id][faction]:'./assets/tactical-shop-116-assets/'+id+'-'+['nexus','inferno','venom','eclipse'][faction]+'.webp';if(find(id).legacy)img.className='legacy146 '+id+'146';else frame128(img);if(find(id).device)img.classList.add('device146');img.alt=find(id).name;img.decoding='async';img.loading='lazy';return img};
  const picker=make('select');picker.setAttribute('aria-label',tr('Simula arma','Preview weapon'));
  for(const x of items.filter(x=>!x.device))picker.add(new Option(x.name,x.id));
  let rangeState=null;
@@ -142,14 +144,16 @@ window.openShop116=window.openArsenal971=()=>{
    if(online&&r.version!==116)throw Error('unavailable');
    balance.textContent='◆ '+fmt(r.titanium)+' Ti';status.textContent=tr('Attivo · ','Active · ')+find(r.equipped).name+' '+roman[lvOf(r,r.equipped)];
    rangeState=r;
+   window.syncExplorer166?.(r,online);
    if(tab!=='range'&&!find(r.equipped).device)picker.value=r.equipped;
    picker.onchange()
    grid.replaceChildren();
    for(const x of items){
-    const {id,name,price,device}=x,lv=lvOf(r,id),owned=lv>0,active=id===r.equipped||(id===assistant&&owned),canLevel=!legacyDevices.includes(id);
+    const {id,name,price,device}=x,lv=lvOf(r,id),owned=lv>0,active=id===drone||id===r.equipped||(id===assistant&&owned),canLevel=!legacyDevices.includes(id);
     const card=make('article','','arsenalCard973');Object.assign(card.dataset,{item:id,owned:String(owned),category:device?'devices':'weapons',active:String(active)});
     const type=device?tr('DISPOSITIVO','DEVICE'):x.type?tr(x.type,({RARA:'RARE',EPICA:'EPIC',LEGGENDARIA:'LEGENDARY'})[x.type]):'STANDARD';
     const visual=make('div','','arsenalArt973');visual.append(image(id));
+    if(id===drone)visual.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 64 24" class="signal166"><path d="M6 12Q32 -8 58 12M14 17Q32 3 50 17M22 22Q32 14 42 22" fill="none" stroke="currentColor" stroke-width="3"/></svg>');
     card.append(make('small',type,'arsenalType973'),visual,make('strong',name));
     if(canLevel){
      card.append(make('small',owned?tr('Livello ','Level ')+roman[lv]+' / V':tr('Non posseduto','Not owned'),'shopLevel116'));
@@ -157,18 +161,19 @@ window.openShop116=window.openArsenal971=()=>{
     }
     const desc=make('small',(device?'':ucTactical116.shotLabel(id)+' · ')+describe(id,lv),'arsenalDesc973');card.append(desc);
     if(id===assistant)card.append(make('small',tr('I Settori · II Difesa · III Luoghi e risorse · IV Reti · V Strategia','I Sectors · II Defense · III Landmarks and resources · IV Networks · V Strategy')));
-    const b=button(active?(id===assistant?tr('Attivo','Active'):tr('Equipaggiato','Equipped')):owned?tr('Equipaggia','Equip'):tr('Acquista','Buy')+' · '+fmt(price)+' Ti',()=>{
+    const b=button(active?(id===drone||id===assistant?tr('Attivo','Active'):tr('Equipaggiato','Equipped')):owned?tr('Equipaggia','Equip'):tr('Acquista','Buy')+' · '+fmt(price)+' Ti',()=>{
      if(!owned&&!confirm(tr('Acquistare ','Buy ')+name+' · '+fmt(price)+' Ti?'))return;
      load(owned?'equip':id===assistant?'buy_device':'buy',id)
     },'buy116');
     b.disabled=!window.ucShop116Enabled||active||(!owned&&r.titanium<price);card.append(b);
     if(owned&&canLevel){
      if(lv<5){
+      const fee=id===drone?droneCosts[lv]:costs[lv];
       const gain=id===assistant?names[lv]:describe(id,lv+1);
       card.append(make('small','→ '+roman[lv+1]+' · '+gain));
-      const up=button(tr('Potenzia','Upgrade')+' · '+fmt(costs[lv])+' Ti',()=>{
-       if(confirm(name+' → '+roman[lv+1]+' · '+fmt(costs[lv])+' Ti?'))load(id===assistant?'upgrade_device':'upgrade',id,lv)
-      },'up116');up.disabled=!window.ucShop116Enabled||r.titanium<costs[lv];card.append(up)
+      const up=button(tr('Potenzia','Upgrade')+' · '+fmt(fee)+' Ti',()=>{
+       if(confirm(name+' → '+roman[lv+1]+' · '+fmt(fee)+' Ti?'))load(id===drone||id===assistant?'upgrade_device':'upgrade',id,lv)
+      },'up116');up.disabled=!window.ucShop116Enabled||r.titanium<fee;card.append(up)
      }else card.append(make('small',tr('Livello massimo','Maximum level')))
     }
     grid.append(card)
