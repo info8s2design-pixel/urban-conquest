@@ -1,34 +1,52 @@
-window.shopConfirm176=function({name,level=0,fee,balance,detail,valid,accept}){
- if(document.getElementById('shopConfirm176')||!valid())return;
+window.shopConfirm176=function({name,level=0,fee,balance,detail,valid=()=>true,accept,warning,verb,tower=false}){
+ if(document.getElementById('shopConfirm176')||!valid())return Promise.resolve(false);
+ return new Promise(resolve=>{
  const en=document.documentElement.lang==='en',tr=(it,eng)=>en?eng:it;
  const money=n=>Number(n).toLocaleString(en?'en-US':'it-IT')+' Ti';
  const dlg=document.createElement('dialog');dlg.id='shopConfirm176';
  dlg.setAttribute('aria-labelledby','title176');
  const add=(tag,txt,cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=txt;dlg.append(el);return el};
- add('div',tr('ARSENALE · ','ARSENAL · ')+(level?tr('POTENZIAMENTO','UPGRADE'):tr('ACQUISTO','PURCHASE')),'cap176');
+ if(warning)dlg.className='warn177';
+ add('div',warning?tr('ATTENZIONE','WARNING'):(tower?tr('TORRE · ','TOWER · '):tr('ARSENALE · ','ARSENAL · '))+(level?tr('POTENZIAMENTO','UPGRADE'):tr('ACQUISTO','PURCHASE')),'cap176');
+ if(tower){
+  const emblem=add('div','','spire177');
+  emblem.innerHTML='<svg viewBox="0 0 96 76" width="92" height="72" aria-hidden="true"><defs><linearGradient id="steel177"><stop stop-color="#29324b"/><stop offset=".4" stop-color="#b3c2d5"/><stop offset=".55" stop-color="#526077"/><stop offset="1" stop-color="#151a28"/></linearGradient></defs><g stroke="currentColor" fill="#080d19"><ellipse cx="48" cy="63" rx="43" ry="9"/><ellipse cx="48" cy="60" rx="34" ry="7"/><path fill="url(#steel177)" d="M21 60L34 44 38 17 45 9 48 2 51 9 58 17 62 44 75 60 48 65Z"/><path d="M37 58L43 38 48 8 53 38 59 58 48 61Z"/><ellipse cx="48" cy="26" rx="28" ry="5" fill="none"/><path fill="currentColor" d="M48 26L52 44 48 54 44 44Z"/></g></svg>'
+ }
  add('h2',name).id='title176';
+ if(warning)add('p',warning,'detail176');
  if(level){
   add('p',tr('Dal livello ','From level ')+level+tr(' al livello ',' to level ')+(level+1),'level176');
   if(detail)add('p',detail,'detail176')
  }
- for(const [label,value] of [[tr('Saldo attuale','Current balance'),balance],[tr('Costo','Cost'),fee],[tr('Saldo dopo la conferma','Remaining balance'),balance-fee]]){
+ if(!warning)for(const [label,value] of [[tr('Saldo attuale','Current balance'),balance],[tr('Costo','Cost'),fee],[tr('Saldo dopo la conferma','Remaining balance'),balance-fee]]){
   const row=add('div','','row176'),num=document.createElement('strong');num.textContent=money(value);row.append(label,num)
  }
  const cancel=add('button',tr('Annulla','Cancel'),'cancel176');
- const ok=add('button',(level?tr('Potenzia','Upgrade'):tr('Acquista','Buy'))+' · '+money(fee),'ok176');
+ const ok=add('button',verb||(level?tr('Potenzia','Upgrade'):tr('Acquista','Buy'))+' · '+money(fee),'ok176');
  cancel.type=ok.type='button';cancel.autofocus=true;
  let done=false;
  function finish(yes){
   if(done)return;done=true;dlg.close();dlg.remove();
-  if(yes&&valid())accept()
+  const proceed=!!(yes&&valid());resolve(proceed);if(proceed)accept?.()
  }
- ok.disabled=!(balance>=fee&&fee>=0);
+ ok.disabled=!warning&&!(balance>=fee&&fee>=0);
  cancel.onclick=()=>finish(false);ok.onclick=()=>finish(true);
  dlg.oncancel=e=>{e.preventDefault();finish(false)};
- dlg.onclose=()=>dlg.remove();
+ dlg.onclose=()=>{done=true;resolve(false);dlg.remove()};
  dlg.onkeydown=e=>e.stopPropagation();
  document.body.append(dlg);dlg.showModal()
+ })
 };
+window.ask177=(name,warning,verb,valid)=>window.shopConfirm176({name,warning,verb,valid});
+window.tr177=(it,en)=>document.documentElement.lang==='en'?en:it;
+window.leaveBattle177=async next=>{
+ const current=fight7;
+ if(await ask177(tr177('Abbandonare la battaglia?','Leave battle?'),tr177('Lo scontro in corso verrà interrotto.','Your current battle will end.'),tr177('Abbandona','Leave battle'),()=>!!current&&fight7===current&&!onlineBusy91)){
+  end7('Battaglia interrotta.');next()
+ }
+};
+window.towerConfirm177=(level,fee,balance)=>shopConfirm176({tower:true,name:tr177('Torre ','Tower · ')+teams[faction],level,fee,balance,detail:tr177('Difesa base · Colpi necessari per espugnarla ','Base defense · Hits required to capture ')+(level+2)+' → '+(level+3)});
+
 window.ucDefense117=(()=>{
  const tr=(it,en)=>document.documentElement.lang==='en'?en:it;
  const catalog={
@@ -133,7 +151,7 @@ window.ucDefense117=(()=>{
      }root.append(grid);
      if(here.length<slots)root.append(button(tr('+ Installa una difesa','+ Install a defense'),()=>{choosing=true;prev=null;selected=null;draw()}));
      const chosen=here.find(x=>x.id===selected);
-     if(chosen){const actions=el('div','','defHeader121');actions.append(el('strong',catalog[chosen.kind][0]),el('small',stats(chosen.kind,chosen.lv)));if(mine||chosen.own)actions.append(button(tr('Rimuovi','Remove'),()=>{if(confirm(tr('Rimuovere questa difesa?','Remove this defense?')))run('remove',chosen.id)}),button(tr('Sostituisci','Replace'),()=>{prev=chosen.id;choosing=true;draw()}));actions.append(button(tr('Chiudi','Close'),()=>{selected=null;choosing=false;prev=null;draw()}));root.append(actions)}
+     if(chosen){const actions=el('div','','defHeader121');actions.append(el('strong',catalog[chosen.kind][0]),el('small',stats(chosen.kind,chosen.lv)));if(mine||chosen.own)actions.append(button(tr('Rimuovi','Remove'),async()=>{if(await ask177(catalog[chosen.kind][0],tr('Rimuovere questa difesa dalla torre?','Remove this defense from the tower?'),tr('Rimuovi','Remove'),valid))run('remove',chosen.id)}),button(tr('Sostituisci','Replace'),()=>{prev=chosen.id;choosing=true;draw()}));actions.append(button(tr('Chiudi','Close'),()=>{selected=null;choosing=false;prev=null;draw()}));root.append(actions)}
      if(choosing){const picker=el('div','','defPicker121');picker.append(el('strong',tr('Scegli dall’inventario','Choose from inventory')));const eligible=free.filter(x=>!here.some(y=>y.kind===x.kind&&y.id!==prev));if(!eligible.length)picker.append(el('p',free.length?tr('Le difese disponibili sono già presenti sulla torre.','Available defense types are already installed on this tower.'):tr('Nessuna difesa libera. Acquistane una nello Shop oppure rimuovine una da una torre.','No spare defenses. Buy one in the Shop or remove one from a tower.')),button(tr('Chiudi','Close'),()=>shell.close()));for(const x of eligible){const b=button('',()=>run('install',x.id),!prev&&here.length>=slots);b.append(image(x.kind),el('strong',catalog[x.kind][0]+' · '+roman[x.lv]),el('small',stats(x.kind,x.lv)));picker.append(b)}picker.append(button(tr('Annulla','Cancel'),()=>{choosing=false;prev=null;draw()}));root.append(picker)}
      if(online&&mine)root.append(button(state.open?tr('Supporto clan: attivo · Disattiva','Clan support: on · Disable'):tr('Supporto clan: disattivo · Attiva','Clan support: off · Enable'),()=>run(state.open?'close':'open')));
      const tip=el('aside','','defHeader121');tip.append(el('strong','TACTICAL ASSISTANT'),el('small',here.length===slots?tr('Tutti gli slot sono occupati.','All slots are occupied.'):tr('Hai '+(slots-here.length)+' slot liberi. Combina scudo, disturbo e ripristino.','You have '+(slots-here.length)+' free slots. Combine shielding, jamming and recovery.')));root.append(tip)

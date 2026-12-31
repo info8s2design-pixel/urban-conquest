@@ -708,9 +708,12 @@ function win8(){
  signature8='';gridState8='';grid8();rebuild8()
  window.ucSound936?.conquest?.();wave97(p.xy);reward96(first?'+100 XP · +'+gain()+' Ti':'Torre LV 1');end7('Settore conquistato · Torre LV 1'+(first?' · +100 XP · +'+gain()+' Ti':''))
 }
-function strong8(){
+async function strong8(){
  let c=state8.cells[goal7.sector],cost=towerPrice935(c.level)
  if(!allowed7()||c.owner!==faction||c.level>=10||cost>d.ti)return
+ const sector=goal7.sector,level=c.level,balance=d.ti;
+ if(!await towerConfirm177(level,cost,balance))return;
+ if(window.onlineMode91||fight7||!live7||goal7?.sector!==sector||state8.cells[sector]!==c||!allowed7()||c.owner!==faction||c.level!==level||d.ti!==balance)return;
  d.ti-=cost;c.level++;recordBattle952('upgrade',goal7.sector,'Difesa LV '+c.level,-cost,0);record83("upgrade",goal7.sector+":"+c.level);save();store8();rebuild8();read7();info7('Difesa LV '+c.level+' · Per espugnarla servono '+(2+c.level)+' centri')
 }
 window.heading8=value=>{
@@ -796,12 +799,11 @@ function active81(i){
 }
 function go81(i){
  if(window.onlineMode91&&onlineBusy91)return flash8('Operazione online in corso');
- if(window.onlineMode91&&fight7&&i>1){if(!confirm('Abbandonare la battaglia?'))return;end7('Battaglia interrotta.');}
+ if(fight7&&(i===0||i>1))return leaveBattle177(()=>go81(i))
  if(window.onlineMode91&&i>1){W7('radar8').hidden=true;active81(i);return onlinePanel92(i)}
  if((i<2||(!window.onlineMode91&&i!==5&&page81===5))&&$('panel92').open)$('panel92').close();
  if(!window.onlineMode91&&!locked81())return
- if(fight7&&i>1&&!confirm('Uscire dalla battaglia in corso?'))return
- if(i===0&&fight7){if(!confirm('Abbandonare la battaglia?'))return;end7('Battaglia interrotta.')}
+
  if(i===1&&fight7){active81(1);return}
  
  if(i===5){if(fight7)end7('Battaglia interrotta.');if(!live7)go81(0);W7('radar8').hidden=true;active81(5);return window.openShop116()}
@@ -820,13 +822,14 @@ function go81(i){
  else{stats6();change6(0);visual96('view6',true);redraw6()}
 }
 function routeBack81(){
+ const modal=document.getElementById('shopConfirm176');if(modal?.open){modal.querySelector('.cancel176').click();return true}
  const defenseDialog=document.getElementById('defDialog122');if(defenseDialog?.open){defenseDialog.close();return true}
  if($('panel92').open){$('panel92').close();return true}
  if($('daily83').open){$('daily83').close();return true}
  if(!$('launch92').hidden)return false
  if($('lock81').open){$('lock81').close();return true}
  if(!$('join81').hidden){main92();return true}
- if(fight7){if(confirm('Abbandonare la battaglia?')){end7('Battaglia interrotta.');go81(0)}return true}
+ if(fight7){leaveBattle177(()=>go81(0));return true}
  if(playing){home();return true}
  if(page81!==0||!$('radar8').hidden){go81(0);return true}
  main92();return true
@@ -924,6 +927,13 @@ function onlineAction913(){
  const t=state8.cells[goal7.sector];if(t?.owner===faction)return towerOnline913('upgrade');if(!inSector913(goal7.sector))return;if(!t)return window.captureOnline91();return beginOnline913();
 }
 async function towerOnline913(action,k=goal7?.sector){
+ if(action==='upgrade'){
+  const tower=state8.cells[k],user=window.ucOnline91.profile(),epoch=onlineEpoch91;
+  if(!user||!tower||tower.ownerId!==user.id||tower.owner!==faction||fight7||onlineBusy91||!onlineReady91||!canUpgrade168(k)||tower.level>=10)return;
+  const level=tower.level,balance=user.titanium,price=towerPrice935(level);
+  if(balance<price||!await towerConfirm177(level,price,balance))return;
+  if(!window.onlineMode91||epoch!==onlineEpoch91||state8.cells[k]?.level!==level||window.ucOnline91.profile()?.titanium!==balance)return flash8(tr177('Dati cambiati. Riprova.','Details changed. Try again.'))
+ }
  const t=state8.cells[k],p=window.ucOnline91.profile();
  if(!p||fight7||onlineBusy91||!onlineReady91||!(action==='collect'?canCollect168(k):canUpgrade168(k))||!t||t.owner!==faction)return;
  if(action==='upgrade'&&(t.ownerId!==p.id||t.level>=10||p.titanium<towerPrice935(t.level)))return;

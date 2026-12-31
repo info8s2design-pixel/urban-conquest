@@ -37,7 +37,7 @@ function show92(id,fromRadar=false){
 }
 function main92(){
  if(onlineBusy91){flash8('Attendi la conferma della conquista.');return}
- if(fight7){if(!confirm('Abbandonare la battaglia?'))return;end7('Battaglia interrotta.')}
+ if(fight7)return leaveBattle177(main92)
  if(panel92.open)panel92.close();window.ucOnline91.cancel();
  if(live7)leave7();window.ucSound936?.resetWelcome();
  if(window.onlineMode91)window.closeOnline91();
@@ -117,7 +117,7 @@ function settings93(){
  show92('settings92');
 }
 function switch93(net){
- if(fight7){if(!confirm('Abbandonare la battaglia?'))return;end7('Battaglia interrotta.')}
+ if(fight7)return leaveBattle177(()=>switch93(net))
  if(onlineBusy91){$('appStatus85').textContent='Attendi la conferma della conquista.';return}
  main92();$(net?'net92':'solo92').click();
 }
@@ -288,15 +288,15 @@ function openClan916(){
    if(c.leader&&!m.me&&m.id){
     const actions=add(row,'div','','clanActions918');
     button(actions,m.role==='deputy'?'Rimuovi ruolo':'Promuovi vice',()=>run(m.role==='deputy'?'demote':'promote','','',m.id));
-    button(actions,'Espelli',()=>{if(confirm('Espellere questo agente?'))run('kick','','',m.id)});
-    button(actions,'Trasferisci guida',()=>{if(confirm('Trasferire definitivamente la guida del clan a questo agente?'))run('transfer','','',m.id)});
+    button(actions,'Espelli',async()=>{if(await ask177(safe916(m.name),tr177('Questo agente verrà espulso dal clan.','This agent will be removed from your clan.'),tr177('Espelli','Remove'),current135))run('kick','','',m.id)});
+    button(actions,'Trasferisci guida',async()=>{if(await ask177(safe916(m.name),tr177('Questo agente diventerà il leader del clan. Perderai la guida.','This agent will become clan leader. You will lose leadership.'),tr177('Trasferisci guida','Transfer leadership'),current135))run('transfer','','',m.id)});
    }
   }
   add(body,'p','Il tag '+c.tag+' resta valido per entrare nel clan.');
   if(c.role==='leader'||c.role==='deputy')button(body,'Genera invito monouso · 24 ore',()=>run('invite'));
   if(c.invite){const invite=add(body,'div','','invite918');add(invite,'small','Codice utilizzabile una sola volta entro 24 ore');const input=add(invite,'input');input.value=c.invite;input.readOnly=true;button(invite,'Copia codice',async()=>{try{await navigator.clipboard.writeText(c.invite);status.textContent='Codice copiato'}catch{input.select();status.textContent='Seleziona e copia il codice'}})}
   button(body,'Aggiorna membri',()=>run());
-  if(!c.leader)button(body,'Lascia clan',()=>{if(confirm('Vuoi lasciare il clan?'))run('leave')});
+  if(!c.leader)button(body,'Lascia clan',async()=>{if(await ask177(c.tag,tr177('Vuoi lasciare il clan?','Leave this clan?'),tr177('Lascia clan','Leave clan'),current135))run('leave')});
  }
  async function run(action='read',name='',tag='',target=null){
   status.textContent='Sincronizzazione…';body.querySelectorAll('button,input').forEach(el=>el.disabled=true);
@@ -811,7 +811,7 @@ function openDefense955(){
  list.append(el('p','Vulnerabilità stimata da livello e torri confinanti note. La barra indica il livello difensivo, non punti vita o energia residua.'));
  const selected=rows.filter(r=>filter.value==='all'||(filter.value==='isolated'?!r.allies:filter.value==='max'?r.level===10:r.risk===filter.value));
  for(const r of selected){const row=el('article','','networkRow954 defenseRow955');row.dataset.risk=r.risk;const heading=el('div','','defenseHead955'),risk=el('small','Priorità '+labels[r.risk],'defenseRisk955'),bar=el('progress');bar.max=10;bar.value=r.level;bar.setAttribute('aria-label','Livello difensivo');heading.append(el('strong','Torre · LV '+r.level+'/10'),risk);row.append(heading,el('small','Settore '+r.key),bar,el('small',r.allies+' torri alleate · '+r.enemies+' torri nemiche adiacenti note'),el('small',r.hits+' centri richiesti per espugnarla'),el('small',r.level===10?'Difesa massima':(balance>=r.cost?'Prossimo rinforzo: ':'Titanio insufficiente · costo ')+r.cost+' Ti'));
- const go=el('button','Mostra sulla mappa');go.onclick=()=>networkFocus954(r.key);row.append(go);if(online&&r.level<10){const up=el('button','Rinforza da remoto · '+r.cost+' Ti');up.disabled=!onlineReady91||onlineBusy91||balance<r.cost;up.onclick=async()=>{if(!valid()||onlineBusy91)return;up.disabled=true;await towerOnline913('upgrade',r.key);if(valid()){render();await loadEvents()}};row.append(up)}list.append(row)}
+ const go=el('button','Mostra sulla mappa');go.onclick=()=>networkFocus954(r.key);row.append(go);if(online&&r.level<10){const up=el('button','Rinforza · '+r.cost+' Ti');up.disabled=!onlineReady91||onlineBusy91||balance<r.cost||!canUpgrade168(r.key);up.onclick=async()=>{if(!valid()||onlineBusy91)return;up.disabled=true;await towerOnline913('upgrade',r.key);if(valid()){render();await loadEvents()}};row.append(up)}list.append(row)}
  if(!selected.length)list.append(el('p','Nessuna torre per questo filtro.'));
  }
  async function loadEvents(){events.replaceChildren(el('p','Caricamento eventi…'));try{const data=online?(await window.ucOnline91.intelligence()).events:localBattle952();if(!valid())return;events.replaceChildren();const names={attack:'Attacco ricevuto',lost:'Territorio perso',defended:'Difesa riuscita',upgrade:'Rinforzo'};for(const ev of data.filter(e=>Object.prototype.hasOwnProperty.call(names,e.kind)).slice(0,20)){const row=el('article','','intelRow919');row.dataset.kind=ev.kind;row.append(el('small',names[ev.kind]+(online&&!ev.seen?' · Non letto':'')),el('strong',ev.detail),el('small',new Date(ev.created_at).toLocaleString('it-IT')));events.append(row)}if(!events.childElementCount)events.append(el('p','Nessun evento difensivo recente.'))}catch(e){if(valid())events.replaceChildren(el('p','Eventi non disponibili.'))}}

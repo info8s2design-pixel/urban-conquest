@@ -14,7 +14,7 @@ function buy(i){let c=cost(i);if(playing||!c||d.ti<c)return;d.ti-=c;d.l[i]++;dra
 function home(msg='Pronto per una nuova battaglia'){
  playing=false;cancelAnimationFrame(raf);$('base').hidden=false;$('battle').hidden=true;$('note').textContent=msg;draw()
 }
-function resetGame(){if(confirm('Azzerare base, vittorie e territori locali?')){state8={cells:{},collected:{},day:day8()};won7={};store8();try{localStorage.removeItem('uc.win7')}catch{};signature8=gridState8='';d=fresh();home('Base ripristinata')}}
+async function resetGame(){if(await ask177(tr177('Azzerare i progressi?','Reset progress?'),tr177('Perderai base, vittorie e territori locali.','You will lose your local base, victories and territories.'),tr177('Azzera','Reset'))){state8={cells:{},collected:{},day:day8()};won7={};store8();try{localStorage.removeItem('uc.win7')}catch{};signature8=gridState8='';d=fresh();home('Base ripristinata')}}
 draw()
 let faction=0,part=0,showMesh=null,lockId81=-1
 try{let stored=localStorage.getItem('uc.lock81');if(stored!==null&&/^[0-3]$/.test(stored))lockId81=Number(stored)}catch{}
