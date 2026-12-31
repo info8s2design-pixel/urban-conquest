@@ -114,6 +114,7 @@ function tick6(t){
  if(step>.001){yaw=Math.atan2(to.x-pos.x,to.z-pos.z);pos.lerp(to,Math.min(1,.88*dt/step))}
  if(map&&to.distanceTo(pos)<.002&&!profile6.visited.includes(goal)){profile6.visited.push(goal);save6();stats6()}
  actor.position.copy(map?pos:new T.Vector3());
+ robot.visible=!gpsView94;
  if(gpsView94){const desired=window.avatarAngle152?.()??Math.PI;if(gpsYaw152===null)gpsYaw152=desired;const delta=Math.atan2(Math.sin(desired-gpsYaw152),Math.cos(desired-gpsYaw152));gpsYaw152+=delta*(1-Math.exp(-9*dt));actor.rotation.y=gpsYaw152;window.avatarLocate152?.()}else actor.rotation.y=map?yaw:angle;
  walkBlend152+=(Number(moving)-walkBlend152)*(1-Math.exp(-10*dt))
  for(let tile of tiles){tile.material.emissive.set(colors[faction]);tile.material.emissiveIntensity=tile.name===goal?.45:profile6.visited.includes(tile.name)?.18:0}
