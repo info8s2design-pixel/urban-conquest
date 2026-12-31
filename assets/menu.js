@@ -358,7 +358,16 @@ async function pollIntel919(){
  const uid=window.ucOnline91.profile().id;intelBusy919=true;
  try{const r=await window.ucOnline91.intelligence();if(window.onlineMode91&&window.ucOnline91.profile()?.id===uid)badge919(r.unread)}catch{}finally{intelBusy919=false}
 }
-function openNpc964(){if(!window.onlineMode91||!window.ucOnline91.profile()){flash8('NPC Intelligence disponibile nella modalità online');return}openIntel919(true)}
+const npcEnd187=Date.parse('2027-02-01T00:00:00+01:00');
+function syncNpc187(){
+ const remaining=npcEnd187-Date.now();
+ if(remaining>0){setTimeout(syncNpc187,Math.min(remaining,2147483647));return}
+ document.getElementById('npcAccess187')?.remove();
+ if(panel92.open&&!$('detail92').hidden&&$('detail92').querySelector('.npcInfo964'))openIntel919();
+}
+syncNpc187();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()>=npcEnd187)syncNpc187()});
+function openNpc964(){if(Date.now()>=npcEnd187)return openIntel919();if(!window.onlineMode91||!window.ucOnline91.profile()){flash8('NPC Intelligence disponibile nella modalità online');return}openIntel919(true)}
 let intelMarker179, intelTimer179;
 function intelKey179(ev){
  const match=String(ev.detail||'').match(/(?:^|[^\d:-])(-?\d{1,7}:-?\d{1,7})(?![\d:])/);
