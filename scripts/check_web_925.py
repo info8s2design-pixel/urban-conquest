@@ -19,8 +19,9 @@ doc=Document()
 doc.feed(html)
 for src in doc.scripts:
     assert Path(urlsplit(src).path).is_file(), 'Missing script '+src
-# The defense dialog is created and removed at runtime by defense117.js.
-dynamic_ids={'defDialog122'}
+# The defense and confirmation dialogs are created and removed at runtime by defense117.js.
+dynamic_ids={'defDialog122', 'shopConfirm176'}
+assert "dlg.id='shopConfirm176'" in Path('assets/defense117.js').read_text()
 assert "dialog.id='defDialog122'" in Path('assets/defense117.js').read_text()
 for f in ['assets/game.js','assets/menu.js','assets/account.js','assets/app.js']:
     src=Path(f).read_text()
