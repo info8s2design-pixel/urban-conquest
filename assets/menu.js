@@ -322,6 +322,28 @@ async function pollIntel919(){
  try{const r=await window.ucOnline91.intelligence();if(window.onlineMode91&&window.ucOnline91.profile()?.id===uid)badge919(r.unread)}catch{}finally{intelBusy919=false}
 }
 function openNpc964(){if(!window.onlineMode91||!window.ucOnline91.profile()){flash8('NPC Intelligence disponibile nella modalità online');return}openIntel919(true)}
+let intelMarker179, intelTimer179;
+function intelKey179(ev){
+ const match=String(ev.detail||'').match(/(?:^|[^\d:-])(-?\d{1,7}:-?\d{1,7})(?![\d:])/);
+ return [ev.sector_key,ev.sector,ev.cell_key,match?.[1]].find(k=>typeof k==='string'&&/^-?\d{1,7}:-?\d{1,7}$/.test(k));
+}
+function intelFocus179(k,button){
+ const en=document.documentElement.lang==='en';
+ if(!ready7||!live7||fight7||!atlas7){button.textContent=en?'Map unavailable · Retry':'Mappa non disponibile · Riprova';return}
+ const xy=state8.cells[k]?.xy||sectorCenter954(k);
+ if(!xy.every(Number.isFinite)||Math.abs(xy[0])>180||Math.abs(xy[1])>85.05113){button.textContent=en?'Unknown sector':'Settore non disponibile';return}
+ const reachable=fix7&&dist7(fix7.xy,xy)<=range166();
+ if(reachable)networkFocus954(k);
+ else {
+  panel92.close();$('radar8').hidden=true;active81(0);clearTimeout(timer82);track7=false;syncFollow986();
+  atlas7.easeTo({center:xy,zoom:Math.max(16.7,atlas7.getZoom())});
+  flash8(en?'Map preview only · Outside drone range or GPS unavailable':'Solo anteprima · Drone fuori portata o GPS non disponibile');
+ }
+ clearTimeout(intelTimer179);intelMarker179?.remove();
+ const tag=document.createElement('div');tag.className='intelPin179';tag.textContent=(en?'Sector ':'Settore ')+k;
+ intelMarker179=new maplibregl.Marker({element:tag,anchor:'bottom'}).setLngLat(xy).addTo(atlas7);
+ intelTimer179=setTimeout(()=>intelMarker179?.remove(),15000);
+}
 function openIntel919(npcOnly=false){
  if(!window.onlineMode91||!window.ucOnline91.profile()||onlineBusy91||fight7)return;
  ++progressEpoch98;++rankEpoch915;const epoch=++intelEpoch919,box=$('detail92');box.replaceChildren();active81(0);
@@ -333,7 +355,13 @@ function openIntel919(npcOnly=false){
  let busy=false,last=null;
  async function load(mark=false){if(busy)return;busy=true;refresh.disabled=seen.disabled=true;
  try{const r=await window.ucOnline91.intelligence(mark?last:null);if(!valid())return;badge919(r.unread);status.textContent=r.unread+' non lette · Ultimi 50 eventi';list.replaceChildren();last=r.events[0]?.id??null;
- for(const ev of r.events.filter(e=>!npcOnly||/NPC/i.test(e.detail))){const row=el('article','','intelRow919'+(ev.seen?'':' intelNew919'));const kind=({capture:'CONQUISTA',lost:'TERRITORIO PERSO',victory:'VITTORIA',attack:'ATTACCO NEMICO',battle:'BATTAGLIA',defeat:'SCONFITTA',defended:'DIFESA',upgrade:'RINFORZO',clan_join:'CLAN',clan_leave:'CLAN',clan_role:'RUOLI',clan_leader:'LEADER'})[ev.kind]||'EVENTO';row.dataset.kind=ev.kind;row.append(el('small',/Assedio NPC/i.test(ev.detail)?'ASSEDIO NPC':kind),el('strong',ev.detail),el('small',new Date(ev.created_at).toLocaleString('it-IT')));list.append(row)}
+ for(const ev of r.events.filter(e=>!npcOnly||/NPC/i.test(e.detail))){const row=el('article','','intelRow919'+(ev.seen?'':' intelNew919'));const kind=({capture:'CONQUISTA',lost:'TERRITORIO PERSO',victory:'VITTORIA',attack:'ATTACCO NEMICO',battle:'BATTAGLIA',defeat:'SCONFITTA',defended:'DIFESA',upgrade:'RINFORZO',clan_join:'CLAN',clan_leave:'CLAN',clan_role:'RUOLI',clan_leader:'LEADER'})[ev.kind]||'EVENTO';row.dataset.kind=ev.kind;row.append(el('small',/Assedio NPC/i.test(ev.detail)?'ASSEDIO NPC':kind),el('strong',ev.detail),el('small',new Date(ev.created_at).toLocaleString('it-IT')));
+ const key179=intelKey179(ev);
+ if(key179&&(ev.kind==='lost'||/Assedio NPC/i.test(ev.detail))){
+  const go=el('button',document.documentElement.lang==='en'?'Show on map':'Mostra sulla mappa');
+  go.type='button';go.onclick=()=>intelFocus179(key179,go);row.append(go);
+ }
+ list.append(row)}
  if(!list.childElementCount)list.append(el('p',npcOnly?'Nessun avviso NPC negli ultimi 50 eventi.':'Nessun evento registrato.'));
  }catch(e){if(valid())status.textContent='Registro non disponibile: '+e.message}finally{busy=false;refresh.disabled=false;seen.disabled=last===null}}
  refresh.onclick=()=>load();seen.onclick=()=>load(true);show92('detail92',npcOnly);load();
