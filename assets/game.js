@@ -126,7 +126,15 @@ function pin7(){
  if(!ready7)return
  source7('range',fix7?[feat7('Polygon',[ring7(fix7.xy,40,64)])]:[])
  source7('player',fix7?[feat7('Point',fix7.xy)]:[])
- if(!remote171(goal7))hide166();else if(fix7&&dist7(fix7.xy,goal7.xy)>range166()){goal7=null;hide166();manual83=false}
+ if(!fix7||!goal7)hide166();
+ else if(flight166&&flight166.lastFix190!==fix7.t){
+  // Only count independent fixes. A redraw or isolated GPS jump cannot recall the drone.
+  const f=flight166;
+  f.lastFix190=fix7.t;
+  const outside=dist7(fix7.xy,f.to)>range166()+Math.min(fix7.acc,20);
+  f.outside190=outside&&fresh7()?(f.outside190||0)+1:0;
+  if(f.outside190>=3){goal7=null;hide166();manual83=false;flash8(document.documentElement.lang==='en'?'Drone out of range':'Drone fuori portata')}
+ }
  selected128()
  locate7()
 }
@@ -202,7 +210,6 @@ function createMap174(view={}){
  atlas7.on('dragend',pause82)
  atlas7.on('moveend',()=>{clearTimeout(window.geoSync925);if(window.onlineMode91)window.geoSync925=setTimeout(refreshOnline91,900)})
  atlas7.on('click',e=>{if(fight7)return;const drop=atlas7.getLayer('supplyIcon956')&&atlas7.queryRenderedFeatures(e.point,{layers:['supplyIcon956']})[0];
-   const poi=all8().map(p=>({...p,d:atlas7.project(p.xy).dist(e.point)})).sort((a,b)=>a.d-b.d)[0]
    if(drop?.properties?.key){
      const tower=state8.cells[drop.properties.key];
      if(tower&&atlas7.project(tower.xy).dist(e.point)<=12){
@@ -216,7 +223,10 @@ function createMap174(view={}){
      (atlas7.getLayer('spires8')&&atlas7.queryRenderedFeatures(e.point,{layers:['spires8']})[0]?.properties?.sector967);
    const cell=sector&&state8.cells[sector];
    if(cell)return target7({sector,name:cell.name,xy:cell.xy,key:cell.xy.map(n=>n.toFixed(5)).join(',')});
-   if(poi&&poi.d<25)target7(poi);else target7({name:'Punto osservato',xy:e.lngLat.toArray(),inspect:true})
+   const xy=e.lngLat.toArray(),key=key8(xy);
+   const target=all8(xy).find(p=>p.sector===key);
+   if(target)return target7(target,xy);
+   target7({name:'Punto osservato',xy,inspect:true})
  })
  atlas7.on('error',e=>{console.warn(e.error);W7('flag7').hidden=false;W7('flag7').textContent='Dati parziali · Controlla la rete'})
  }catch(e){info7('La mappa richiede WebGL. Aggiorna il browser o Android System WebView.');console.error(e)}
@@ -269,12 +279,16 @@ function sectorDetail94(){
 function remote171(t){
  return !!(fix7&&t&&dist7(fix7.xy,t.xy)>40&&(t.sector||key8(t.xy))!==key8(fix7.xy))
 }
-function target7(t){
+function target7(t,tap190){
  const en=document.documentElement.lang==='en';
  if(!fix7||dist7(fix7.xy,t.xy)>range166()){
   flash8(!fix7?(en?'Enable GPS':'Attiva il GPS'):(en?'Drone out of range':'Drone fuori portata')+' · '+range166()+' m · Shop › '+(en?'Devices':'Dispositivi'));return false
  }
- goal7=t;if(remote171(t))fly166(t.xy);else hide166();manual83=true;pin7();lastDetail94='';W7('sectorCode97').textContent=''
+ goal7=t;
+ if(remote171(t)&&(!tap190||dist7(fix7.xy,tap190)>40)){
+  fly166(t.xy);pause82();
+ }else hide166();
+ manual83=true;pin7();lastDetail94='';W7('sectorCode97').textContent=''
  if(!t.sector){
   W7('mission7').textContent=t.name;W7('mission7').title=t.name
   info7('Solo ispezione. Seleziona un nucleo sulla mappa.')
@@ -335,7 +349,7 @@ function gps7(){
   if(first){W7('avatar7').hidden=false;W7('avatar7').appendChild(V.querySelector('canvas')||document.createElement('span'));if(window.rigMode7)window.rigMode7(true);if(track7)atlas7.jumpTo({center:fix7.xy,zoom:17.25,pitch:52,bearing:0});revealMap979(token)
    info7(window.onlineMode91?'Entra in un settore neutrale per conquistarlo.':'Gioca nel tuo settore o entro 40 m dal nucleo.')}
   else if(track7&&c.accuracy<=accuracy164&&dist7(atlas7.getCenter().toArray(),fix7.xy)>Math.max(3,Math.min(10,c.accuracy*.25)))atlas7.easeTo({center:fix7.xy,duration:380})
-  if(!fight7&&!starting151&&!window.ucLandscape1014?.waiting('battle')&&(!goal7||goal7.inspect||(!manual83&&goal7.sector!==key8(fix7.xy)))) nearby83();
+  if(!fight7&&!starting151&&!window.ucLandscape1014?.waiting('battle')&&(!goal7||(!manual83&&(goal7.inspect||goal7.sector!==key8(fix7.xy))))) nearby83();
   if(ready7&&!W7('radar8').hidden)list8();
  pin7();read7()
  }
