@@ -120,7 +120,7 @@ function pin7(){
  if(!ready7)return
  source7('range',fix7?[feat7('Polygon',[ring7(fix7.xy,40,64)])]:[])
  source7('player',fix7?[feat7('Point',fix7.xy)]:[])
- if(!goal7)hide166();else if(fix7&&dist7(fix7.xy,goal7.xy)>range166()){goal7=null;hide166();manual83=false}
+ if(!remote171(goal7))hide166();else if(fix7&&dist7(fix7.xy,goal7.xy)>range166()){goal7=null;hide166();manual83=false}
  selected128()
  locate7()
 }
@@ -151,6 +151,7 @@ function enter7(){
        const sector=drop.properties.key;
        return target7({sector,name:tower.name,xy:tower.xy,key:tower.xy.map(n=>n.toFixed(5)).join(',')})
      }
+     if(canCollect168(drop.properties.key))hide166();
      return openSupply956(drop.properties.key)
    }
    const sector=mapTower967?.pick169(e.point)||
@@ -207,12 +208,15 @@ function sectorDetail94(){
  W7('mission7').textContent=name;W7('mission7').title=name;W7('sectorCode97').textContent='ID '+k+' · '+(online?'ONLINE':'OFFLINE')
  if(detail!==lastDetail94){lastDetail94=detail;info7(detail);W7('notice7').classList.add('detail132')}
 }
+function remote171(t){
+ return !!(fix7&&t&&dist7(fix7.xy,t.xy)>40&&(t.sector||key8(t.xy))!==key8(fix7.xy))
+}
 function target7(t){
  const en=document.documentElement.lang==='en';
  if(!fix7||dist7(fix7.xy,t.xy)>range166()){
   flash8(!fix7?(en?'Enable GPS':'Attiva il GPS'):(en?'Drone out of range':'Drone fuori portata')+' · '+range166()+' m · Shop › '+(en?'Devices':'Dispositivi'));return false
  }
- goal7=t;fly166(t.xy);manual83=true;pin7();lastDetail94='';W7('sectorCode97').textContent=''
+ goal7=t;if(remote171(t))fly166(t.xy);else hide166();manual83=true;pin7();lastDetail94='';W7('sectorCode97').textContent=''
  if(!t.sector){
   W7('mission7').textContent=t.name;W7('mission7').title=t.name
   info7('Solo ispezione. Seleziona un nucleo sulla mappa.')
@@ -223,7 +227,7 @@ let timer82
 function syncFollow986(){const b=W7('follow83');if(b){b.dataset.follow=track7&&watch7!==null?'yes':'no';b.title=track7?'Segui GPS':'Torna alla posizione GPS'}const g=W7('explore986');if(g){g.dataset.active=String(!track7);g.setAttribute('aria-pressed',String(!track7))}}
 function pause82(){clearTimeout(timer82);track7=false;syncFollow986()}
 function explore986(){if(!atlas7||fight7)return;pause82();atlas7.stop();atlas7.easeTo({zoom:Math.min(atlas7.getZoom(),3),pitch:0,bearing:0});info7('Esplorazione globale · GPS reale invariato')}
-function center7(){clearTimeout(timer82);if(!fix7){info7('Attiva il GPS per centrare la mappa sulla tua posizione.');return}track7=true;manual83=false;syncFollow986();atlas7.easeTo({center:fix7.xy,zoom:17.3});if(!fight7)nearby83()}
+function center7(){clearTimeout(timer82);if(!fix7){info7('Attiva il GPS per centrare la mappa sulla tua posizione.');return}track7=true;manual83=false;hide166();syncFollow986();atlas7.easeTo({center:fix7.xy,zoom:17.3});if(!fight7)nearby83()}
 function fresh7(){return !!fix7&&Number.isFinite(fix7.t)&&Date.now()-fix7.t>=-5000&&Date.now()-fix7.t<age164&&fix7.acc>0&&fix7.acc<=accuracy164&&(fix7.speed==null||(fix7.speed>=0&&fix7.speed<2.8))}
 function allowed7(){return fresh7()&&goal7&&!goal7.inspect&&(dist7(fix7.xy,goal7.xy)<=40||goal7.sector===key8(fix7.xy))}
 function theme95(selected=faction){
@@ -866,6 +870,7 @@ async function towerOnline913(action,k=goal7?.sector){
  if(!p||fight7||onlineBusy91||!onlineReady91||!(action==='collect'?canCollect168(k):canUpgrade168(k))||!t||t.owner!==faction)return;
  if(action==='upgrade'&&(t.ownerId!==p.id||t.level>=10||p.titanium<towerPrice935(t.level)))return;
  if(action==='collect'&&(!claimsReady975()||collected913.has(collectionKey913(k))))return;
+ hide166();
  const epoch=onlineEpoch91;onlineBusy91=true;read7();
  try{const result=await window.ucOnline91.towerAction(action,k,fix913());if(epoch!==onlineEpoch91)return;
  if(action==='collect'){collected913.add(collectionKey913(k));state8.carry970=result.carry970;refreshResource975();read7()}
