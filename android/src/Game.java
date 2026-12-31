@@ -71,8 +71,21 @@ public class Game extends Activity implements SensorEventListener {
   if(sensors!=null)compass=sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
   w=new WebView(this); setContentView(w);
   w.addJavascriptInterface(new Object(){
+   private boolean ar188;
+   private int normal188=android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER;
+   private void apply188(){
+    setRequestedOrientation(ar188?android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE:normal188);
+   }
+   @JavascriptInterface public void preference188(String mode){
+    runOnUiThread(()->{
+     normal188="portrait".equals(mode)?android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT:
+       "landscape".equals(mode)?android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE:
+       android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER;
+     apply188();
+    });
+   }
    @JavascriptInterface public void landscape(boolean enabled){
-    runOnUiThread(()->setRequestedOrientation(enabled?android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE:android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
+    runOnUiThread(()->{ar188=enabled;apply188();});
    }
   },"UCOrientation");
   WebSettings s=w.getSettings(); s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setGeolocationEnabled(true);
