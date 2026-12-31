@@ -689,7 +689,10 @@ function renderEvolution953(host,profile=null){
   portrait.style.backgroundPosition=(profile.faction*100/3)+'% top';
   const name=el('h3',safe916(profile.agent_name),'profileName973');
   name.translate=false;
-  identity.append(name,el('p',teams[profile.faction]+' · LV '+lv+' · '+xp+' XP','profileSummary973'),badge,grade);
+  const drone=explorerImage170(profile.faction);
+  drone.className='agentDrone172';
+  drone.style.color=colors[profile.faction];
+  identity.append(drone,name,el('p',teams[profile.faction]+' · LV '+lv+' · '+xp+' XP','profileSummary973'),badge,grade);
   hero.append(portrait,identity);
  }else hero.append(el('small','AGENT EVOLUTION · OFFLINE'),badge,grade,el('small','LV '+lv+' · '+xp.toLocaleString('it-IT')+' XP'));
  hero.append(bar,el('small',(step-xp%step)+' XP al livello successivo'),el('small',next?'Prossimo grado: '+next[1]+' · LV '+next[0]:'Urban Legend · Prestigio '+Math.floor((lv-200)/25)+' · Prossimo prestigio LV '+(200+25*(Math.floor((lv-200)/25)+1))));
