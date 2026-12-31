@@ -153,6 +153,10 @@ function enter7(){
      }
      return openSupply956(drop.properties.key)
    }
+   const sector=mapTower967?.pick169(e.point)||
+     (atlas7.getLayer('spires8')&&atlas7.queryRenderedFeatures(e.point,{layers:['spires8']})[0]?.properties?.sector967);
+   const cell=sector&&state8.cells[sector];
+   if(cell)return target7({sector,name:cell.name,xy:cell.xy,key:cell.xy.map(n=>n.toFixed(5)).join(',')});
    if(poi&&poi.d<25)target7(poi);else target7({name:'Punto osservato',xy:e.lngLat.toArray(),inspect:true})
  })
  atlas7.on('error',e=>{console.warn(e.error);W7('flag7').hidden=false;W7('flag7').textContent='Dati parziali · Controlla la rete'})
@@ -490,7 +494,7 @@ function setupTowerLayer967(){
  const layer={id:'realTowers967',type:'custom',renderingMode:'3d',
  onAdd(map,gl){this.map=map;this.camera=new T.Camera();this.scene=new T.Scene();this.renderer=new T.WebGLRenderer({canvas:map.getCanvas(),context:gl,antialias:true});this.renderer.autoClear=false;this.renderer.setPixelRatio(1);this.models=[];this.matrix=new T.Matrix4();this.ready=true;},
  clear(){for(const o of this.models||[]){this.scene.remove(o);o.traverse(m=>{if(!m.geometry?.userData.shared969)m.geometry?.dispose();m.material?.dispose()})}this.models=[];},
- update(points){if(!this.ready)return;this.clear();const quality=window.ucPerf946?.effective()||'medium';if(!this.projectionReady||this.map.getPitch()<15||this.map.getZoom()<15.5)return;const limit=quality==='low'?6:quality==='medium'?20:quality==='ultra'?55:35;for(const p of points.filter(p=>state8.cells[p.sector]).slice(0,limit)){const t=state8.cells[p.sector],model=towers969.create(T,t.owner,t.level).group;const coord=maplibregl.MercatorCoordinate.fromLngLat(p.xy,p.alt967||0);const unit=coord.meterInMercatorCoordinateUnits(),scale=(11+2.6*t.level)/4.3*unit*(window.ucLandmarks980?.bonusFor(p.sector)?1.22:1);model.userData.mapTransform968=new T.Matrix4().compose(new T.Vector3(coord.x,coord.y,coord.z),new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2),new T.Vector3(scale,scale,-scale));model.visible=false;this.scene.add(model);this.models.push(model);p.render967=true;}},
+ update(points){if(!this.ready)return;this.clear();const quality=window.ucPerf946?.effective()||'medium';if(!this.projectionReady||this.map.getPitch()<15||this.map.getZoom()<15.5)return;const limit=quality==='low'?6:quality==='medium'?20:quality==='ultra'?55:35;for(const p of points.filter(p=>state8.cells[p.sector]).slice(0,limit)){const t=state8.cells[p.sector],model=towers969.create(T,t.owner,t.level).group;const coord=maplibregl.MercatorCoordinate.fromLngLat(p.xy,p.alt967||0);const unit=coord.meterInMercatorCoordinateUnits(),scale=(11+2.6*t.level)/4.3*unit*(window.ucLandmarks980?.bonusFor(p.sector)?1.22:1);model.userData.sector169=p.sector;model.userData.mapTransform968=new T.Matrix4().compose(new T.Vector3(coord.x,coord.y,coord.z),new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2),new T.Vector3(scale,scale,-scale));model.visible=false;this.scene.add(model);this.models.push(model);p.render967=true;}},
  render(gl,input){if(!this.ready)return;const matrix=Array.isArray(input)||ArrayBuffer.isView(input)?input:input?.defaultProjectionData?.mainMatrix||input?.modelViewProjectionMatrix;if(!matrix)return;if(!this.projectionReady){this.projectionReady=true;signature8='';}if(!this.models.length)return;if(this.map.getPitch()<15)return;this.matrix.fromArray(matrix);this.renderer.resetState();this.renderer.setViewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);const frustum=new T.Frustum();
  for(const model of this.models){
  const now=performance.now(),a=this.map.getBearing()*Math.PI/180,p=this.map.getPitch()*Math.PI/180;
@@ -499,6 +503,26 @@ function setupTowerLayer967(){
  this.camera.projectionMatrix.multiplyMatrices(this.matrix,model.userData.mapTransform968);if(!frustum.setFromProjectionMatrix(this.camera.projectionMatrix).intersectsSphere(model.geometry.boundingSphere))continue;
  model.visible=true;this.camera.projectionMatrixInverse.copy(this.camera.projectionMatrix).invert();this.renderer.render(this.scene,this.camera);model.visible=false;}
  if(!this.map.isMoving()&&!towers969.quiet&&window.ucPerf946?.effective()!=='low'&&!this.timer969&&!document.hidden&&!fight7)this.timer969=setTimeout(()=>{this.timer969=0;if(this.ready&&live7&&!document.hidden&&!fight7)this.map.triggerRepaint()},125);
+ },
+ pick169(point){
+  if(!this.ready||this.map.getPitch()<15||!this.models.length)return null;
+  const canvas=this.map.getCanvas(),w=canvas.clientWidth,h=canvas.clientHeight;
+  if(!w||!h)return null;
+  const ray=new T.Raycaster(),inv=new T.Matrix4(),clip=new T.Matrix4();
+  const x=2*point.x/w-1,y=1-2*point.y/h;
+  let best=null,depth=Infinity;
+  for(const model of this.models){
+   clip.multiplyMatrices(this.matrix,model.userData.mapTransform968);
+   inv.copy(clip).invert();
+   const near=new T.Vector3(x,y,-1).applyMatrix4(inv);
+   const far=new T.Vector3(x,y,1).applyMatrix4(inv);
+   ray.set(near,far.sub(near).normalize());
+   const hit=ray.intersectObject(model,false)[0];
+   if(!hit)continue;
+   const z=hit.point.applyMatrix4(clip).z;
+   if(z>=-1&&z<=1&&z<depth){best=model.userData.sector169;depth=z}
+  }
+  return best
  },
  onRemove(){clearTimeout(this.timer969);this.clear();this.renderer?.dispose();this.ready=false;mapTower967=null;}
  };
