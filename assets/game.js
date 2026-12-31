@@ -32,7 +32,14 @@ function avatarMotion152(){
 }
 const motion152=avatarMotion152();
 window.avatarMotion152=motion152;
-window.avatarAngle152=()=>motion152.angle(atlas7?.getBearing()||0);
+window.avatarAngle152=()=>{
+ if(atlas7&&fix7&&flight166&&goal7&&manual83&&!fight7){
+  const origin=atlas7.project(motion152.point(performance.now())||fix7.xy);
+  const target=atlas7.project(flight166.to),dx=target.x-origin.x,dy=target.y-origin.y;
+  if(Math.hypot(dx,dy)>1)return Math.atan2(dx,dy/0.82)
+ }
+ return motion152.angle(atlas7?.getBearing()||0)
+};
 window.avatarLocate152=()=>locate7();
 function info7(t){W7('notice7').classList.remove('detail132');W7('notice7').textContent=t}
 function source7(name,features){if(atlas7&&atlas7.getSource(name))atlas7.getSource(name).setData({type:'FeatureCollection',features})}
