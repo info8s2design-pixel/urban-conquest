@@ -153,7 +153,6 @@ window.openShop116=window.openArsenal971=()=>{
     const card=make('article','','arsenalCard973');Object.assign(card.dataset,{item:id,owned:String(owned),category:device?'devices':'weapons',active:String(active)});
     const type=device?tr('DISPOSITIVO','DEVICE'):x.type?tr(x.type,({RARA:'RARE',EPICA:'EPIC',LEGGENDARIA:'LEGENDARY'})[x.type]):'STANDARD';
     const visual=make('div','','arsenalArt973');visual.append(image(id));
-    if(id===drone)visual.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 64 24" class="signal166"><path d="M6 12Q32 -8 58 12M14 17Q32 3 50 17M22 22Q32 14 42 22" fill="none" stroke="currentColor" stroke-width="3"/></svg>');
     card.append(make('small',type,'arsenalType973'),visual,make('strong',name));
     if(canLevel){
      card.append(make('small',owned?tr('Livello ','Level ')+roman[lv]+' / V':tr('Non posseduto','Not owned'),'shopLevel116'));

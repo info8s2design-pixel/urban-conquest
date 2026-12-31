@@ -1262,26 +1262,62 @@ function fly166(xy){
  if(!fix7)return;
  if(!explorer166){
   explorer166=document.createElement('div');explorer166.id='explorer166';explorer166.setAttribute('aria-hidden','true');
-  explorer166.append(new Image());W7('avatar7').after(explorer166)
+  explorer166.innerHTML=`<svg viewBox="0 0 160 100" width="100%" height="100%" fill="#111622" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+   <defs>
+    <linearGradient id="alloy167" x2="0" y2="1"><stop stop-color="#f0f7ff"/><stop offset=".18" stop-color="#8994a8"/><stop offset=".5" stop-color="#303747"/><stop offset="1" stop-color="#080c16"/></linearGradient>
+    <g id="wing167" stroke="#070a11" stroke-width="3">
+     <path d="M66 31 37 25 9 44 20 57 57 58Z" fill="url(#alloy167)"/>
+     <path d="M59 21 29 20 3 48 32 40 56 41Z" fill="url(#alloy167)"/>
+     <path d="M12 43 31 27 49 27 31 32Z" fill="currentColor" stroke="none"/>
+     <path d="M21 48 28 76 41 45Z" fill="url(#alloy167)"/>
+     <path d="M26 50 30 63 33 49Z" fill="currentColor" stroke="none"/>
+     <path d="M38 43 56 48 58 65 43 59Z" fill="#222b39"/>
+     <path d="M41 49 51 52" stroke="currentColor" stroke-width="4"/>
+    </g>
+   </defs>
+   <use href="#wing167"/><use href="#wing167" transform="translate(160 0) scale(-1 1)"/>
+   <path d="M42 38 62 12 98 12 118 38 101 69 80 78 59 69Z" fill="url(#alloy167)" stroke="#050812" stroke-width="4"/>
+   <path d="M45 37 64 16 96 16 115 37 97 30 63 30Z" fill="#bbc6d9"/>
+   <path d="M52 39 68 24 92 24 108 39 97 67 63 67Z" fill="#101321"/>
+   <circle cx="80" cy="46" r="20" stroke="url(#alloy167)" stroke-width="5"/>
+   <circle cx="80" cy="46" r="13" fill="currentColor"/><circle cx="78" cy="44" r="6" fill="white"/>
+   <path d="M70 72H90L84 86H76Z" fill="currentColor"/>
+  </svg>`;W7('avatar7').after(explorer166)
  }
  if(explorer166.dataset.team!==String(faction)){
   explorer166.dataset.team=String(faction);
-  explorer166.firstChild.src='./assets/tower-defense-117-assets/guardian_drone-'+['nexus','inferno','venom','eclipse'][faction]+'.webp'
+  explorer166.style.color=colors[faction]
  }
  const from=flight166?.pos||fix7.xy;
  flight166={from,to:xy,start:performance.now(),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1600,450+dist7(from,xy)*2)};
  draw166()
 }
 function titanium165(map){
- const c=document.createElement('canvas');c.width=52;c.height=64;
- const g=c.getContext('2d');g.translate(6,6);
- const pts=[[20,0],[40,14],[33,44],[15,52],[0,35],[3,12]],tones=['#f3fbff','#8595ab','#d2eeff','#54677f','#e8fbff','#a1b7ce'];
- pts.forEach(([x,y],i)=>{
-  g.beginPath();g.moveTo(20,25);g.lineTo(x,y);g.lineTo(...pts[(i+1)%6]);g.closePath();
-  g.fillStyle=g.strokeStyle=tones[i];g.fill();g.stroke()
- });
- g.beginPath();pts.forEach(p=>g.lineTo(...p));g.closePath();g.strokeStyle='#ffea86';g.lineWidth=2;g.stroke();
- map.addImage('ti165',g.getImageData(0,0,52,64),{pixelRatio:2})
+ const c=document.createElement('canvas');c.width=80;c.height=76;
+ const g=c.getContext('2d');
+ function facet(color,...p){
+  g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);
+  g.closePath();g.fillStyle=color;g.fill()
+ }
+ g.shadowColor='#ffcf10';g.shadowBlur=9;
+ g.fillStyle='#ffdc50';g.beginPath();g.ellipse(40,59,35,10,0,0,Math.PI*2);g.fill();
+ g.shadowBlur=0;g.fillStyle='#18141c';g.beginPath();g.ellipse(40,59,32,8,0,0,Math.PI*2);g.fill();
+ function shard(x,y,angle,size){
+  g.save();g.translate(x,y);g.rotate(angle);g.scale(size,size);
+  facet('#ffe277',-14,0,-14,-39,0,-57,14,-41,13,0);
+  facet('#71839a',-12,0,-12,-38,0,-53,11,-40,11,0);
+  facet('#e5f7ff',-12,-38,0,-53,2,-33);
+  facet('#9eb3ce',0,-53,11,-40,2,-33);
+  facet('#38465f',2,-33,11,-40,11,0,2,0);
+  facet('#bbd2e8',-12,-38,2,-33,2,0,-5,0);
+  facet('#ffffff',-2,-34,2,-33,2,-5);
+  g.restore()
+ }
+ shard(30,58,-.54,.72);shard(50,58,.65,.79);shard(40,60,.06,.98);
+ facet('#312a24',7,58,18,53,28,59,34,55,47,61,57,54,69,60,54,65,27,65);
+ facet('#ffdf69',14,60,27,62,34,58,29,65);
+ facet('#fff5b4',44,63,56,57,62,59,55,60);
+ map.addImage('ti165',g.getImageData(0,0,80,76),{pixelRatio:2})
 }
 function dropPoint165(row){
  const c=sectorCenter954(row.key),tower=state8.cells[row.key]?.xy||row.xy;
