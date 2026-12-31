@@ -89,7 +89,7 @@ window.openShop116=window.openArsenal971=()=>{
  shell.style.setProperty('--rim146','url("'+artwork.emp[faction]+'")');
  shell.style.setProperty('--accent116',paint8(faction));shell.translate=false;status.setAttribute('role','status');
  const button=(txt,fn,cls='')=>{const b=make('button',txt,cls);b.type='button';b.onclick=fn;return b};
- const image=id=>{const img=make('img');img.src=id===drone?'./assets/tower-defense-117-assets/guardian_drone-'+['nexus','inferno','venom','eclipse'][faction]+'.webp':find(id).legacy?artwork[id][faction]:'./assets/tactical-shop-116-assets/'+id+'-'+['nexus','inferno','venom','eclipse'][faction]+'.webp';if(find(id).legacy)img.className='legacy146 '+id+'146';else frame128(img);if(find(id).device)img.classList.add('device146');img.alt=find(id).name;img.decoding='async';img.loading='lazy';return img};
+ const image=id=>{const img=make('img');img.src=find(id).legacy?artwork[id][faction]:'./assets/tactical-shop-116-assets/'+id+'-'+['nexus','inferno','venom','eclipse'][faction]+'.webp';if(find(id).legacy)img.className='legacy146 '+id+'146';else frame128(img);if(find(id).device)img.classList.add('device146');img.alt=find(id).name;img.decoding='async';img.loading='lazy';return img};
  const picker=make('select');picker.setAttribute('aria-label',tr('Simula arma','Preview weapon'));
  for(const x of items.filter(x=>!x.device))picker.add(new Option(x.name,x.id));
  let rangeState=null;
@@ -154,7 +154,7 @@ window.openShop116=window.openArsenal971=()=>{
     const type=device?tr('DISPOSITIVO','DEVICE'):x.type?tr(x.type,({RARA:'RARE',EPICA:'EPIC',LEGGENDARIA:'LEGENDARY'})[x.type]):'STANDARD';
     const visual=make('div','','arsenalArt973');if(id===drone){
      const art=make('div','','droneArt168');
-     art.innerHTML=explorerArt168().replaceAll('167','168');
+     art.append(explorerImage170(faction));
      visual.append(art)
     }else visual.append(image(id));
     card.append(make('small',type,'arsenalType973'),visual,make('strong',name));
