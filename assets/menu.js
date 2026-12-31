@@ -828,8 +828,14 @@ function openSupply956(selected=null){
  for(const [n,v] of [['Disponibili in zona',rows.length],[online?'Ricompensa':'Riscatti residui',online?'25–32 Ti':3-supplyLocal956().claimed.length],...[!online?['Prossima rotazione',Math.floor(minutes/60)+'h '+minutes%60+'m']:null].filter(Boolean)]){const cell=el('div');cell.append(el('strong',String(v)),el('small',n));summary.append(cell)}
  list.append(el('p','Raggiungi il settore solo da fermo, in un luogo pubblico e accessibile. È necessario un GPS preciso.'));
  if(selected)rows.sort((a,b)=>Number(b.key===selected)-Number(a.key===selected));
- for(const r of rows){const row=el('article','','networkRow954 supplyRow956'),head=el('div','','defenseHead955'),reward=el('strong','+'+r.reward+' Ti'),go=el('button','Mostra sulla mappa');head.append(el('strong',online?'Rifornimento alleato':'Cassa di rifornimenti'),reward);row.append(head,el('small','Settore '+r.key+(fix7?' · '+Math.round(dist7(fix7.xy,r.xy))+' m':'')),go);go.onclick=()=>networkFocus954(r.key);
- if(!online){const claim=el('button','Recupera cassa');claim.disabled=!fresh7()||key8(fix7.xy)!==r.key;claim.onclick=()=>{if(!claimSupply956(r.key))flash8('Rifornimento non disponibile o GPS fuori settore');render()};row.append(claim)}else row.append(el('small','Usa il pulsante di raccolta titanio del settore.'));
+ for(const r of rows){const row=el('article','','networkRow954 supplyRow956'),head=el('div','','defenseHead955'),reward=el('strong','+'+r.reward+' Ti'),go=el('button','Mostra sulla mappa');head.append(el('strong',online?'Rifornimento alleato':'Cassa di rifornimenti'),reward);row.append(head,el('small','Settore '+r.key+(fix7?' · '+Math.round(dist7(fix7.xy,dropPoint165(r)))+' m':'')),go);go.onclick=()=>networkFocus954(r.key);
+ if(!online){const claim=el('button','Recupera cassa');claim.disabled=!canCollect168(r.key);claim.onclick=()=>{if(!claimSupply956(r.key))flash8('Rifornimento non disponibile o GPS fuori settore');render()};row.append(claim)}else {
+  const en=document.documentElement.lang==='en',take=el('button',(en?'Collect ':'Raccogli ')+r.reward+' Ti');
+  take.disabled=onlineBusy91||!canCollect168(r.key);
+  take.onclick=async()=>{if(onlineBusy91)return;take.disabled=true;try{await towerOnline913('collect',r.key)}finally{render()}};
+  row.append(take);
+  if(!canCollect168(r.key))row.append(el('small',gpsBlock94()||(en?'Move within 40 m of the crystal or enter its sector.':'Avvicinati a 40 m dal cristallo o entra nel suo settore.')))
+ }
  list.append(row)}
  if(!rows.length)list.append(el('p','Nessun rifornimento disponibile nella zona. Sposta la mappa o aggiorna.'));
  }

@@ -828,10 +828,10 @@ window.readOnline91=function(){
  const p=window.ucOnline91?.profile(),b=W7('pick7'),earn=W7('earn8'),k=goal7?.sector,tower=state8.cells[k];
  W7('balance8').textContent=(p?.titanium??0)+' Ti';W7('total8').textContent='ONLINE · '+(p?teams[p.faction]:'Account richiesto');W7('total8').style.color=colors[faction];
  earn.hidden=true;b.hidden=!!fight7||!k;if(fight7||!k)return;
- const allied=tower?.owner===faction,own=!!p&&tower?.ownerId===p.id,cost=towerPrice935(tower?.level||1),ok=!!p&&onlineReady91&&!onlineBusy91&&inSector913(k),remote=!!p&&onlineReady91&&!onlineBusy91&&allied&&own&&inSector913(k);
+ const allied=tower?.owner===faction,own=!!p&&tower?.ownerId===p.id,cost=towerPrice935(tower?.level||1),ok=!!p&&onlineReady91&&!onlineBusy91&&inSector913(k),remote=!!p&&onlineReady91&&!onlineBusy91&&allied&&own&&canUpgrade168(k);
  b.disabled=remote?tower.level>=10||p.titanium<cost:!ok||allied;
- b.textContent=onlineBusy91?'Operazione in corso…':!p?'Accedi per giocare':!onlineReady91?'Sincronizzazione online…':(allied&&own?(!inSector913(k)?(gpsBlock94()||(document.documentElement.lang==='en'?'Enter the tower sector':'Entra nel settore della torre')):tower.level>=10?'Difesa massima · LV 10':p.titanium<cost?'Servono '+cost+' Ti':'Rinforza · '+cost+' Ti'):allied?'Torre alleata':gpsBlock94()||(!inSector913(k)?'Entra nel settore':!tower?'Conquista settore':'Attacca · '+label8(tower.owner)));
- earn.textContent='Raccogli '+income970(k).amount+' Ti';earn.hidden=!allied||!claimsReady975()||!onlineReady91||!inSector913(k)||collected913.has(collectionKey913(k));earn.disabled=!ok;
+ b.textContent=onlineBusy91?'Operazione in corso…':!p?'Accedi per giocare':!onlineReady91?'Sincronizzazione online…':(allied&&own?(!canUpgrade168(k)?(gpsBlock94()||(document.documentElement.lang==='en'?'Move within 40 m or enter the sector':'Avvicinati a 40 m o entra nel settore')):tower.level>=10?'Difesa massima · LV 10':p.titanium<cost?'Servono '+cost+' Ti':'Rinforza · '+cost+' Ti'):allied?'Torre alleata':gpsBlock94()||(!inSector913(k)?'Entra nel settore':!tower?'Conquista settore':'Attacca · '+label8(tower.owner)));
+ earn.textContent='Raccogli '+income970(k).amount+' Ti';earn.hidden=!allied||!claimsReady975()||!onlineReady91||!canCollect168(k)||collected913.has(collectionKey913(k));earn.disabled=!p||onlineBusy91;
 };
 function onlineAction913(){
  if(fight7||onlineBusy91||!onlineReady91||!goal7?.sector)return;
@@ -839,7 +839,7 @@ function onlineAction913(){
 }
 async function towerOnline913(action,k=goal7?.sector){
  const t=state8.cells[k],p=window.ucOnline91.profile();
- if(!p||fight7||onlineBusy91||!onlineReady91||!inSector913(k)||!t||t.owner!==faction)return;
+ if(!p||fight7||onlineBusy91||!onlineReady91||!(action==='collect'?canCollect168(k):canUpgrade168(k))||!t||t.owner!==faction)return;
  if(action==='upgrade'&&(t.ownerId!==p.id||t.level>=10||p.titanium<towerPrice935(t.level)))return;
  if(action==='collect'&&(!claimsReady975()||collected913.has(collectionKey913(k))))return;
  const epoch=onlineEpoch91;onlineBusy91=true;read7();
@@ -1234,8 +1234,15 @@ function supplyDrops956(){
  for(let x=-7;x<=7;x++)for(let y=-7;y<=7;y++){const key=(q+x)+':'+(r+y),id=windowId+'|'+key,hash=supplyHash956(id);if(hash%19!==0||data.claimed.some(v=>v.split('|').pop()===key))continue;const xy=sectorCenter954(key);if(Math.abs(xy[1])>85.05113||dist7(center,xy)>1100)continue;rows.push({key,xy,id,reward:50,online:false})}
  return rows.sort((a,b)=>dist7(center,a.xy)-dist7(center,b.xy)).slice(0,24)
 }
+function canUpgrade168(k){
+ const xy=state8.cells[k]?.xy;
+ return !!(xy&&fresh7()&&(key8(fix7.xy)===k||dist7(fix7.xy,xy)<=40))
+}
+function canCollect168(k){
+ return !!(k&&fresh7()&&(key8(fix7.xy)===k||dist7(fix7.xy,dropPoint165({key:k,xy:sectorCenter954(k)}))<=40))
+}
 function claimSupply956(key){
- if(window.onlineMode91||fight7||!fresh7()||key8(fix7.xy)!==key)return false;
+ if(window.onlineMode91||fight7||!canCollect168(key))return false;
  const data=supplyLocal956(),id=supplyWindow956()+'|'+key;if(supplyHash956(id)%19!==0||data.claimed.length>=3||data.claimed.some(v=>v.split('|').pop()===key))return false;
  data.claimed.push(id);try{localStorage.setItem('uc.territory8',JSON.stringify(state8))}catch{data.claimed.pop();flash8('Salvataggio non disponibile');return false}d.ti+=50;save();recordBattle952('resource',key,'Supply Drop recuperato',50,0);refreshResource975();read7();flash8('SUPPLY DROP · +50 Ti');return true
 }
@@ -1258,11 +1265,7 @@ function draw166(){
  explorer166.style.transform='translate3d('+p.x+'px,'+(p.y-16*Math.sin(Math.PI*t))+'px,0)';
  if(t<1&&!f.raf)f.raf=requestAnimationFrame(()=>{f.raf=0;if(f===flight166)draw166()})
 }
-function fly166(xy){
- if(!fix7)return;
- if(!explorer166){
-  explorer166=document.createElement('div');explorer166.id='explorer166';explorer166.setAttribute('aria-hidden','true');
-  explorer166.innerHTML=`<svg viewBox="0 0 160 100" width="100%" height="100%" fill="#111622" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+function explorerArt168(){return `<svg viewBox="0 0 160 100" width="100%" height="100%" fill="#111622" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
    <defs>
     <linearGradient id="alloy167" x2="0" y2="1"><stop stop-color="#f0f7ff"/><stop offset=".18" stop-color="#8994a8"/><stop offset=".5" stop-color="#303747"/><stop offset="1" stop-color="#080c16"/></linearGradient>
     <g id="wing167" stroke="#070a11" stroke-width="3">
@@ -1282,7 +1285,12 @@ function fly166(xy){
    <circle cx="80" cy="46" r="20" stroke="url(#alloy167)" stroke-width="5"/>
    <circle cx="80" cy="46" r="13" fill="currentColor"/><circle cx="78" cy="44" r="6" fill="white"/>
    <path d="M70 72H90L84 86H76Z" fill="currentColor"/>
-  </svg>`;W7('avatar7').after(explorer166)
+  </svg>`}
+function fly166(xy){
+ if(!fix7)return;
+ if(!explorer166){
+  explorer166=document.createElement('div');explorer166.id='explorer166';explorer166.setAttribute('aria-hidden','true');
+  explorer166.innerHTML=explorerArt168();W7('avatar7').after(explorer166)
  }
  if(explorer166.dataset.team!==String(faction)){
   explorer166.dataset.team=String(faction);
@@ -1321,7 +1329,7 @@ function titanium165(map){
 }
 function dropPoint165(row){
  const c=sectorCenter954(row.key),tower=state8.cells[row.key]?.xy||row.xy;
- const corner=hex97(row.key)[tower[0]>=c[0]?4:2];
+ const corner=hex97(row.key)[tower[0]>=c[0]-1e-10?4:2];
  return c.map((v,i)=>v+.69*(corner[i]-v))
 }
 function setupSupply956(){
