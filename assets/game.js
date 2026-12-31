@@ -82,8 +82,7 @@ function setup7(){
  layer('selectedGlow129','line','selected97',{'line-color':['get','t'],'line-width':7,'line-opacity':.42,'line-blur':3})
  layer('selectedEdge97','line','selected97',{'line-color':['get','t'],'line-width':3.5,'line-opacity':1})
  layer('captureWave97','circle','capture97',{'circle-radius':20,'circle-color':'#fff','circle-opacity':0,'circle-stroke-width':3,'circle-stroke-color':['get','t'],'circle-stroke-opacity':.9})
- layer('pulse','circle','target',{'circle-radius':23,'circle-color':'#17fcff','circle-opacity':.28,'circle-blur':.43})
- layer('point','circle','target',{'circle-radius':9,'circle-color':'#10d7e9','circle-stroke-color':'#fff','circle-stroke-width':2})
+ setupDrone165(atlas7)
  setup8();setupSupply956();window.ucLandmarks980?.setup(atlas7);applyMapStyle950();if(fix7&&!goal7)nearby83();pin7();atlas7.on('moveend',settleMap1003)
 }
 function check7(){
@@ -114,7 +113,8 @@ function pin7(){
  if(!ready7)return
  source7('range',fix7?[feat7('Polygon',[ring7(fix7.xy,40,64)])]:[])
  source7('player',fix7?[feat7('Point',fix7.xy)]:[])
- source7('target',goal7?[feat7('Point',goal7.xy)]:[])
+ if(goal7) loadDrone165(atlas7,faction);
+ source7('target',goal7?[feat7('Point',goal7.xy,{team:colors[faction],icon:'guardian165-'+faction})]:[])
  selected128()
  locate7()
 }
@@ -137,8 +137,16 @@ function enter7(){
  atlas7.on('dragstart',pause82);atlas7.on('zoomstart',e=>{if(e.originalEvent)pause82()})
  atlas7.on('dragend',pause82)
  atlas7.on('moveend',()=>{clearTimeout(window.geoSync925);if(window.onlineMode91)window.geoSync925=setTimeout(refreshOnline91,900)})
- atlas7.on('click',e=>{if(fight7)return;if(atlas7.getLayer('supplyIcon956')&&atlas7.queryRenderedFeatures(e.point,{layers:['supplyIcon956']}).length)return;
+ atlas7.on('click',e=>{if(fight7)return;const drop=atlas7.getLayer('supplyIcon956')&&atlas7.queryRenderedFeatures(e.point,{layers:['supplyIcon956']})[0];
    const poi=all8().map(p=>({...p,d:atlas7.project(p.xy).dist(e.point)})).sort((a,b)=>a.d-b.d)[0]
+   if(drop?.properties?.key){
+     const tower=state8.cells[drop.properties.key];
+     if(tower&&atlas7.project(tower.xy).dist(e.point)<=12){
+       const sector=drop.properties.key;
+       return target7({sector,name:tower.name,xy:tower.xy,key:tower.xy.map(n=>n.toFixed(5)).join(',')})
+     }
+     return openSupply956(drop.properties.key)
+   }
    if(poi&&poi.d<25)target7(poi);else target7({name:'Punto osservato',xy:e.lngLat.toArray(),inspect:true})
  })
  atlas7.on('error',e=>{console.warn(e.error);W7('flag7').hidden=false;W7('flag7').textContent='Dati parziali · Controlla la rete'})
@@ -1220,15 +1228,59 @@ function claimSupply956(key){
  const data=supplyLocal956(),id=supplyWindow956()+'|'+key;if(supplyHash956(id)%19!==0||data.claimed.length>=3||data.claimed.some(v=>v.split('|').pop()===key))return false;
  data.claimed.push(id);try{localStorage.setItem('uc.territory8',JSON.stringify(state8))}catch{data.claimed.pop();flash8('Salvataggio non disponibile');return false}d.ti+=50;save();recordBattle952('resource',key,'Supply Drop recuperato',50,0);refreshResource975();read7();flash8('SUPPLY DROP · +50 Ti');return true
 }
+function loadDrone165(map,id){
+ const name='guardian165-'+id;
+ if(map.hasImage(name))return;
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=112;
+ const ctx=canvas.getContext('2d'),image=new Image();
+ ctx.shadowColor=colors[id];ctx.shadowBlur=10;
+ // Small quadcopter silhouette while the faction artwork decodes.
+ ctx.strokeStyle=colors[id];ctx.lineWidth=5;
+ for(const x of [30,82])for(const y of [39,73]){
+  ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(56,56);ctx.stroke()
+ }
+ map.addImage(name,ctx.getImageData(0,0,112,112),{pixelRatio:2});
+ image.onload=()=>{
+  if(map!==atlas7||!map.hasImage(name))return;
+  ctx.clearRect(0,0,112,112);
+  const scale=88/Math.max(image.width,image.height),w=image.width*scale,h=image.height*scale;
+  ctx.drawImage(image,56-w/2,56-h/2,w,h);
+  map.updateImage(name,ctx.getImageData(0,0,112,112))
+ };
+ image.src='./assets/tower-defense-117-assets/guardian_drone-'+['nexus','inferno','venom','eclipse'][id]+'.webp'
+}
+function setupDrone165(map){
+ loadDrone165(map,faction);
+ map.addLayer({id:'pulse',type:'circle',source:'target',paint:{'circle-color':['get','team'],'circle-radius':26,'circle-translate':[0,-32],'circle-translate-anchor':'viewport','circle-blur':.92,'circle-opacity':.6}});
+ map.addLayer({id:'point',type:'symbol',source:'target',layout:{'icon-image':['get','icon'],'icon-offset':[0,-32],'icon-allow-overlap':true,'icon-ignore-placement':true}})
+}
+function titanium165(map){
+ const c=document.createElement('canvas');c.width=52;c.height=64;
+ const g=c.getContext('2d');g.translate(6,6);
+ const pts=[[20,0],[40,14],[33,44],[15,52],[0,35],[3,12]],tones=['#f3fbff','#8595ab','#d2eeff','#54677f','#e8fbff','#a1b7ce'];
+ pts.forEach(([x,y],i)=>{
+  g.beginPath();g.moveTo(20,25);g.lineTo(x,y);g.lineTo(...pts[(i+1)%6]);g.closePath();
+  g.fillStyle=g.strokeStyle=tones[i];g.fill();g.stroke()
+ });
+ g.beginPath();pts.forEach(p=>g.lineTo(...p));g.closePath();g.strokeStyle='#ffea86';g.lineWidth=2;g.stroke();
+ map.addImage('ti165',g.getImageData(0,0,52,64),{pixelRatio:2})
+}
+function dropPoint165(row){
+ const c=sectorCenter954(row.key),tower=state8.cells[row.key]?.xy||row.xy;
+ const corner=hex97(row.key)[tower[0]>=c[0]?4:2];
+ return c.map((v,i)=>v+.69*(corner[i]-v))
+}
 function setupSupply956(){
+ titanium165(atlas7);
  atlas7.addSource('supply956',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
- atlas7.addLayer({id:'supplyGlow956',type:'circle',source:'supply956',minzoom:14.6,paint:{'circle-radius':15,'circle-color':'#ffc95c','circle-opacity':.18,'circle-blur':.5}});
- atlas7.addLayer({id:'supplyIcon956',type:'circle',source:'supply956',minzoom:14.6,paint:{'circle-radius':7,'circle-color':'#e9b64c','circle-stroke-width':2,'circle-stroke-color':'#fff1c8'}});
- atlas7.addLayer({id:'supplyLabel956',type:'symbol',source:'supply956',minzoom:16,layout:{'text-field':['get','label'],'text-font':['Noto Sans Regular'],'text-size':10,'text-offset':[0,1.4]},paint:{'text-color':'#ffe6a1','text-halo-color':'#080a10','text-halo-width':1}});
- atlas7.on('click','supplyIcon956',e=>{const key=e.features?.[0]?.properties?.key;if(key&&!fight7)openSupply956(key)});
+ atlas7.addLayer({id:'supplyGlow956',type:'circle',source:'supply956',minzoom:14.6,paint:{'circle-radius':['interpolate',['linear'],['zoom'],14.6,10,17,21],'circle-color':'#ffda00','circle-opacity':.83,'circle-blur':.85}});
+ atlas7.addLayer({id:'supplyIcon956',type:'symbol',source:'supply956',minzoom:14.6,layout:{'icon-image':'ti165','icon-size':['interpolate',['linear'],['zoom'],14.6,.45,17,1],'icon-padding':0,'icon-allow-overlap':true,'icon-ignore-placement':true}});
+ atlas7.addLayer({id:'supplyLabel956',type:'symbol',source:'supply956',minzoom:16,layout:{'text-field':['get','label'],'text-font':['Noto Sans Regular'],'text-size':10,'text-offset':[0,1.95]},paint:{'text-color':'#ffe6a1','text-halo-color':'#080a10','text-halo-width':1}});
+
 }
 var supplySignature956='',supplyRenderAt958=0;
-function renderSupply956(){if(mapMoving1003()){settleMap1003();return}if(!ready7||!atlas7?.getSource('supply956')||document.hidden||!live7)return;const now=Date.now();if(now-supplyRenderAt958<1000)return;supplyRenderAt958=now;const rows=atlas7.getZoom()<14.6?[]:supplyDrops956(),sig=rows.map(x=>x.key+':'+x.reward+':'+(x.id||'online')).join(';');if(sig===supplySignature956)return;supplySignature956=sig;source7('supply956',rows.map(x=>feat7('Point',x.xy,{key:x.key,label:x.online?x.reward+' Ti':'SUPPLY +50 Ti'})))}
+function renderSupply956(){if(mapMoving1003()){settleMap1003();return}if(!ready7||!atlas7?.getSource('supply956')||document.hidden||!live7)return;const now=Date.now();if(now-supplyRenderAt958<1000)return;supplyRenderAt958=now;const rows=atlas7.getZoom()<14.6?[]:supplyDrops956(),sig=rows.map(x=>x.key+':'+x.reward+':'+(x.id||'online')).join(';');if(sig===supplySignature956)return;supplySignature956=sig;source7('supply956',rows.map(x=>feat7('Point',dropPoint165(x),{key:x.key,label:x.online?x.reward+' Ti':'SUPPLY +50 Ti'})))}
 
 // 0.9.61 relative manual aiming: no automatic lock; calibration establishes a local virtual heading.
 let aim961=null;
