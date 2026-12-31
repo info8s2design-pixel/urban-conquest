@@ -20,13 +20,17 @@ gps92.onchange=()=>{
  try{localStorage.setItem('uc.gps81',gps92.checked?'yes':'no')}
  catch{gps92.checked=false;$('appStatus85').textContent='Preferenza non salvata.'}
 };
+let parent185=null;
+function setBack185(parent){
+ parent185=parent;
+ const b=$('radarBack138'),en=document.documentElement.lang==='en';
+ b.hidden=!parent;
+ b.title=en?'Back':'Indietro';
+ b.setAttribute('aria-label',b.title);
+ panel92.classList.toggle('radarBack138',!!parent);
+}
 function show92(id,fromRadar=false){
- const radarBack=$('radarBack138'),en=document.documentElement.lang==='en';
- radarBack.hidden=!(id==='detail92'&&fromRadar&&live7&&!fight7);
- radarBack.title=en?'Back to Battle Radar':'Torna a Battaglia · Radar';
- radarBack.setAttribute('aria-label',radarBack.title);
- panel92.classList.toggle('radarBack138',!radarBack.hidden);
-
+ setBack185(typeof fromRadar==='function'?fromRadar:fromRadar&&live7&&!fight7?()=>go81(1):null);
  if(id!=='detail92'){++intelEpoch919;++rankEpoch915;++progressEpoch98;++missionsEpoch920;++badgeEpoch923;}
  for(const name of panes92)$(name).hidden=name!==id&&name!=='appSettings85';
  $('settingsNav99').hidden=id!=='settings92';$('home92').hidden=page81===-1;$('resume99').hidden=page81===-1;$('prefs93').hidden=id==='settings92';
@@ -81,7 +85,7 @@ $('net92').onclick=async()=>{
  try{await window.ucOnline91.resume()}
  finally{if(epoch===startupEpoch979){panel92.classList.remove('loading93');$('startupSync979').hidden=true;if(!window.onlineMode91){restoreGPSCard1015();hideGPSStartup9461();$('world').hidden=true;launcher92.hidden=false;show92('online90');}}}
 };
-$('account92').onclick=()=>show92('online90');
+$('account92').onclick=()=>show92('online90',settings93);
 $('solo92').onclick=()=>{window.startGPS979=false;const box=$('detail92'),tr=(it,en)=>document.documentElement.lang==='en'?en:it;box.replaceChildren();const make=(tag,label)=>{const e=document.createElement(tag);e.textContent=label;return e};const title=make('h2',tr('Addestramento','Training')),note=make('p',tr('Prova gratuita · Nessun GPS, titanio, XP o territorio.','Free practice · No GPS, titanium, XP or territory.'));const mode=make('select','');mode.id='training148';mode.translate=false;
  for(const [key,it,en] of [['free','Poligono libero','Free range'],['rookie','Recluta · 3 droni','Recruit · 3 drones'],['veteran','Veterano · 5 droni','Veteran · 5 drones'],['elite','Élite · 8 droni','Elite · 8 drones'],['survival','Sopravvivenza · Ondate infinite','Survival · Endless waves']])mode.add(new Option(tr(it,en),key));
  const instructions=make('small',tr('Tocca un drone per sparare o trascina il mirino e premi Fuoco. Abbattilo prima che scada il tempo. In Élite e Sopravvivenza i droni rispondono al fuoco.','Tap a drone to shoot or drag the sight and press Fire. Destroy it before time runs out. In Elite and Survival drones fire back.'));
@@ -92,7 +96,7 @@ $('solo92').onclick=()=>{window.startGPS979=false;const box=$('detail92'),tr=(it
 $('options92').onclick=settings93;
 $('check92').onclick=()=>{$('options92').click();$('update85').click()};
 $('back92').onclick=$('resume99').onclick=()=>panel92.close();
-$('radarBack138').onclick=()=>{if(!live7||fight7||onlineBusy91)return;++intelEpoch919;++rankEpoch915;++progressEpoch98;++missionsEpoch920;++badgeEpoch923;go81(1)};
+$('radarBack138').onclick=()=>{if(!parent185||fight7||onlineBusy91)return;const back=parent185;setBack185(null);back()};
 $('home92').onclick=main92;
 function rememberMode93(mode){
  try{if(mode)localStorage.setItem('uc.mode93',mode);else localStorage.removeItem('uc.mode93')}catch{}
@@ -176,7 +180,7 @@ function renderProgress98(p){
   const note=document.createElement('small');note.textContent='Rinnovo a mezzanotte UTC · '+p.day;box.append(note);
  }
  if(view==='core'){window.ucCore940?.decorate(box,p,list);fieldsPanel145(box.querySelector('.coreOverview141')||box)}
- const other=document.createElement('button');other.textContent=view==='core'?'Missioni giornaliere':'Nucleo';other.onclick=()=>openProgress98(view==='core'?'missions':'core');box.append(other);
+ const other=document.createElement('button');other.textContent=view==='core'?'Missioni giornaliere':'Nucleo';other.onclick=()=>view==='core'?openMissions920(()=>openProgress98('core')):openProgress98('core');box.append(other);
 }
 let rankView915='agents',rankSort915='xp',rankEpoch915=0,rankScope921='world';
 function openRankings915(){
@@ -199,7 +203,7 @@ function openRankings915(){
  const valid=()=>epoch===rankEpoch915&&window.onlineMode91&&panel92.open&&!box.hidden&&page81===4&&content.isConnected;
  const fmt=n=>Number(n||0).toLocaleString('it-IT');
  function agent(a){const row=el('article',undefined,'rankRow915 agentRanking162'+(a.is_me?' rankMe915':''));row.style.setProperty('--rankColor',colors[a.faction]||'#b9d1df');const pos=el('strong','#'+fmt(a.position),'rankPos915');const who=el('div',undefined,'rankWho915');const crest=rankBadge953(agentRank953(a.level),a.faction);who.append(el('strong',safe916(a.agent_name)+(a.is_me?' · Tu':'')),el('small',(teams[a.faction]||'—')+' · LV '+fmt(a.level)+' · '+agentRank953(a.level)[1]));const score=el('div',undefined,'rankScore915');score.append(el('strong',fmt(rankSort915==='xp'?a.xp:a.towers)+(rankSort915==='xp'?' XP':' torri')),el('small',fmt(rankSort915==='xp'?a.towers:a.xp)+(rankSort915==='xp'?' torri':' XP')));row.append(pos,crest,who,score);return row}
- show92('detail92');
+ show92('detail92',openProfile923);
  window.ucOnline91.rankings(rankSort915).then(r=>{
  if(!valid())return;status.textContent=fmt(r.total_agents)+' agenti · '+fmt(r.total_territories)+' territori conquistati';
  if(rankView915==='agents'){content.append(el('h3','La tua posizione'),agent(r.me),el('h3','Top 50 mondiale'));for(const a of r.agents)content.append(agent(a));if(!r.agents.length)content.append(el('p','Nessun agente in classifica.'))}
@@ -219,7 +223,7 @@ function hub916(box,ranking){
  const heading=document.createElement('h2');heading.textContent=ranking?'Classifiche':'Clan';
  const art=document.createElement('div');emblem916(art,ranking);
  box.replaceChildren(heading,art);
- if(ranking){const back=document.createElement('button');back.type='button';back.className='clanReturn992';back.textContent='Torna al profilo';back.onclick=openProfile923;box.append(back)}
+
 }
 let clanScope184='world',clanSort184='xp';
 async function clanRanks184(){
@@ -230,11 +234,11 @@ async function clanRanks184(){
  const el=(tag,label='',cls='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=label;return n};
  const btn=(label,fn,cls='')=>{const b=el('button',label,cls);b.type='button';b.onclick=fn;return b};
  const tabs=(items,value,update,cls)=>{const group=el('div','',cls);for(const [v,label] of items){const b=btn(label,()=>{update(v);clanRanks184()});b.setAttribute('aria-pressed',String(v===value));group.append(b)}box.append(group)};
- box.replaceChildren(el('h2',tr('Classifiche clan','Clan rankings')),btn(tr('Torna al clan','Back to clan'),openClan916,'clanReturn992'));
+ box.replaceChildren(el('h2',tr('Classifiche clan','Clan rankings')));
  tabs([['world',tr('Mondiale','Global')],['country',tr('Nazionale','National')],['local',tr('Zona 25 km','Within 25 km')]],scope,v=>clanScope184=v,'geoScopes921');
  if(world)tabs([['xp',tr('Per XP','By XP')],['territories',tr('Per torri','By towers')]],clanSort184,v=>clanSort184=v,'rankTabs915');
  const status=el('p',tr('Sincronizzazione…','Syncing…'),'rankStatus915'),list=el('div','','rankList915');
- box.append(status,list,btn(tr('Aggiorna classifiche','Refresh rankings'),clanRanks184,'rankReload915'));show92('detail92');
+ box.append(status,list,btn(tr('Aggiorna classifiche','Refresh rankings'),clanRanks184,'rankReload915'));show92('detail92',openClan916);
  const valid=()=>epoch===rankEpoch915&&window.onlineMode91&&panel92.open&&!box.hidden&&page81===3&&list.isConnected;
  const center=!world&&atlas7&&atlas7.getCenter();
  if(!world&&!center){status.textContent=tr('Apri prima la mappa.','Open the map first.');return}
@@ -313,7 +317,7 @@ function openClan916(){
    const bar=add(missionBox,'progress');bar.max=task.goal;bar.value=Math.min(task.progress,task.goal);bar.setAttribute('aria-label',tr135('Progresso clan','Clan progress'));
    add(missionBox,'small',tr135('Ricompensa: ','Reward: ')+task.ti+' Ti · '+task.xp+' XP'+(task.claimed?tr135(' · Riscossa',' · Claimed'):''));
   }).catch(()=>{});
-  button(intelligence,tr135('Apri missioni clan','Open clan missions'),()=>{missionsView920='clan';openMissions920()}).translate=false;
+  button(intelligence,tr135('Apri missioni clan','Open clan missions'),()=>{missionsView920='clan';openMissions920(openClan916)}).translate=false;
   for(const m of c.members){
    const row=add(body,'div','','member916');
    const who=add(row,'strong',safe916(m.name)+(m.me?' · Tu':''));who.style.color=colors[m.faction]||'white';
@@ -383,7 +387,7 @@ function openIntel919(npcOnly=false){
  const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.textContent=txt;e.className=cls;return e};
  box.append(el('h2',npcOnly?'NPC Intelligence':'Intelligence Center'));if(npcOnly)box.append(el('p','Fazioni NPC attive ogni 30 minuti. Protezione conquista: 24 ore. Preavviso assedio: 6 ore. Rinforza la torre per respingere un assedio. Avvisi disponibili qui anche dopo la riconnessione.','npcInfo964'));
  const status=el('p','Sincronizzazione…','rankStatus915'),list=el('div','','intelList919'),controls=el('div','','rankTabs915');
- const refresh=el('button','Aggiorna'),seen=el('button','Segna come lette');controls.append(refresh,seen);if(npcOnly){seen.hidden=true;const all=el('button','Tutti gli eventi');all.onclick=()=>openIntel919();controls.append(all)}box.append(controls,status,list);
+ const refresh=el('button','Aggiorna'),seen=el('button','Segna come lette');controls.append(refresh,seen);if(npcOnly){seen.hidden=true;const all=el('button','Tutti gli eventi');all.onclick=()=>{openIntel919();setBack185(openNpc964)};controls.append(all)}box.append(controls,status,list);
  const valid=()=>epoch===intelEpoch919&&window.onlineMode91&&panel92.open&&!box.hidden&&list.isConnected;
  let busy=false,last=null;
  async function load(mark=false){if(busy)return;busy=true;refresh.disabled=seen.disabled=true;
@@ -403,7 +407,7 @@ setInterval(pollIntel919,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollIntel919()});
 
 let missionsView920='daily',missionsEpoch920=0;
-function openMissions920(){
+function openMissions920(origin185){
  if(!window.onlineMode91||!window.ucOnline91.profile()||fight7||onlineBusy91)return;
  ++progressEpoch98;++rankEpoch915;++intelEpoch919;const epoch=++missionsEpoch920,box=$('detail92');box.replaceChildren();active81(1);
  const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.textContent=txt;e.className=cls;return e};
@@ -411,7 +415,7 @@ function openMissions920(){
  const art=el('div','','scene96 battle96');box.append(art);
  const tabs=el('div','','missionTabs920'),balance=el('p','','balance98'),status=el('p','Sincronizzazione…','rankStatus915'),list=el('div','','progress98');
  status.setAttribute('role','status');
- const btns=[];for(const [id,label] of [['daily','Giornaliere'],['weekly','Settimanali'],['clan','Clan']]){const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(missionsView920===id));b.onclick=()=>{missionsView920=id;openMissions920()};btns.push(b);tabs.append(b)}
+ const btns=[];for(const [id,label] of [['daily','Giornaliere'],['weekly','Settimanali'],['clan','Clan']]){const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(missionsView920===id));b.onclick=()=>{missionsView920=id;openMissions920(origin185)};btns.push(b);tabs.append(b)}
  const refresh=el('button','Aggiorna missioni'),core=el('button','Nucleo');refresh.type=core.type='button';core.onclick=()=>openProgress98('core');
  box.append(tabs,balance,status,list,refresh,core);
  const valid=()=>epoch===missionsEpoch920&&window.onlineMode91&&panel92.open&&!box.hidden&&list.isConnected;
@@ -430,7 +434,7 @@ function openMissions920(){
  }catch(e){if(valid()){status.textContent='Missioni non disponibili: '+e.message;list.replaceChildren()}}
  finally{busy=false;for(const b of [...btns,refresh,core])b.disabled=false}
  }
- refresh.onclick=()=>load();show92('detail92',true);load();
+ refresh.onclick=()=>load();show92('detail92',typeof origin185==='function'?origin185:true);load();
 }
 
 function renderGeo921(box,epoch){
@@ -441,7 +445,7 @@ function renderGeo921(box,epoch){
  const tabs=el('div','','rankTabs915');
  for(const [id,label] of [['agents','Agenti'],['factions','Fazioni']]){const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(rankView915===id));b.onclick=()=>{rankView915=id;openRankings915()};tabs.append(b)}
  const status=el('p','Sincronizzazione…','rankStatus915'),list=el('div','','rankList915'),reload=el('button','Aggiorna classifiche');
- reload.onclick=openRankings915;box.append(tabs,status,list,reload);show92('detail92');
+ reload.onclick=openRankings915;box.append(tabs,status,list,reload);show92('detail92',openProfile923);
  const valid=()=>epoch===rankEpoch915&&window.onlineMode91&&panel92.open&&!box.hidden&&page81===4&&list.isConnected;
  if(!center){status.textContent='Apri la mappa prima di consultare le classifiche locali.';return}
  const fmt=n=>Number(n||0).toLocaleString('it-IT');
@@ -485,7 +489,7 @@ function openProfile923(){
  box.replaceChildren();
  const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
  const title=el('h2','Profilo agente');
- const account=el('button','Gestisci account');account.onclick=()=>show92('online90');
+ const account=el('button','Gestisci account');account.onclick=()=>show92('online90',openProfile923);
 
  const status=el('p','Sincronizzazione medaglie…','rankStatus915'),body=el('div','','badges923');
  const evolution=el('div','','profileEvolution973');const rankings=el('button','Classifiche','profileRanks182');rankings.type='button';rankings.onclick=openRankings915;box.append(title,evolution,rankings,account,status,body);show92('detail92');renderEvolution953(evolution,p);
@@ -564,7 +568,7 @@ function rules147(){
  ['Tactical Shop',ucTactical116.guide()]);
  return rows.concat(extraRules147)
 }
-function openTutorial925(first=false,full=false){
+function openTutorial925(first=false,full=false,origin185=null){
  if(fight7||onlineBusy91)return;
  const box=$('detail92'),key='uc.guide147';
  ++progressEpoch98;++rankEpoch915;++intelEpoch919;++missionsEpoch920;++badgeEpoch923;
@@ -579,7 +583,7 @@ function openTutorial925(first=false,full=false){
   search.type='search';search.placeholder=tr147('Cerca nel regolamento','Search rules');search.setAttribute('aria-label',search.placeholder);
   const items=rules147().map(([title,detail])=>{const item=el('details','','tutorialCard925');item.append(el('summary',title),el('p',detail));list.append(item);return item});
   search.oninput=()=>{const q=search.value.trim().toLowerCase();for(const item of items){item.hidden=!item.textContent.toLowerCase().includes(q);item.open=!!q&&!item.hidden}empty.hidden=items.some(x=>!x.hidden)};
-  empty.hidden=true;box.append(search,button(tr147('Torna alla guida','Back to guide'),draw),empty,list);panel92.scrollTop=0
+  empty.hidden=true;box.append(search,empty,list);setBack185(draw);panel92.scrollTop=0
  }
  function draw(){
   try{localStorage.setItem(key,String(step))}catch{}
@@ -591,18 +595,18 @@ function openTutorial925(first=false,full=false){
   const icon=dock81.children[target].querySelector('svg').cloneNode(true);
   icon.setAttribute('viewBox','0 0 24 24');card.append(icon,el('h3',label),el('p',tr147(body,english)));
   const nav=el('div','','rankTabs915'),last=step===steps147.length-1;
-  if(step)nav.append(button(tr147('Indietro','Back'),()=>{step--;draw()}));
+  setBack185(step?()=>{step--;draw()}:origin185);
   nav.append(button(last?tr147('Fine','Finish'):tr147('Avanti','Next'),()=>{if(last)finish(true);else{step++;draw()}}));
   box.append(progress,card,nav,button(tr147('Regolamento completo','Full rulebook'),rules),button(tr147('Salta e salva','Skip and save'),()=>finish(false)));
   panel92.scrollTop=0
  }
- if(full)rules();else draw();show92('detail92')
+ if(full)rules();else draw();show92('detail92',parent185)
 }
 function maybeTutorial925(){
  try{if(localStorage.getItem('uc.tutorial925')||localStorage.getItem('uc.tutorialSeen925'))return;localStorage.setItem('uc.tutorialSeen925','yes')}catch{return}
  setTimeout(()=>{if(live7&&!fight7&&!panel92.open&&$('gpsStartup9461').hidden&&page81===0)openTutorial925(true)},750)
 }
-$('tutorial925').onclick=()=>openTutorial925();
+$('tutorial925').onclick=()=>openTutorial925(false,false,settings93);
 $('help925').onclick=()=>openTutorial925();
 const story926=[
  ['2089','Terra','Earth','Le città sono collegate da una rete energetica.','An energy network connects the cities of Earth.'],
@@ -913,8 +917,8 @@ function openEvents134(){
  if(!window.onlineMode91||!window.ucOnline91.profile()){flash8(tr('Event Intelligence disponibile online','Event Intelligence available online'));return}
  const uid=window.ucOnline91.profile().id; ++intelEpoch919;++rankEpoch915;++progressEpoch98;active81(0);$('radar8').hidden=true;
  const box=$('detail92'),el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;e.translate=false;return e};
- const title=el('h2','Event Intelligence'),status=el('p','','rankStatus915'),body=el('div','','networkList954'),refresh=el('button',tr('Aggiorna','Refresh')),back=el('button',tr('Torna al radar','Back to radar'));
- box.replaceChildren(title,status,body,refresh,back);show92('detail92',true);back.onclick=()=>go81(1);
+ const title=el('h2','Event Intelligence'),status=el('p','','rankStatus915'),body=el('div','','networkList954'),refresh=el('button',tr('Aggiorna','Refresh'));
+ box.replaceChildren(title,status,body,refresh);show92('detail92',true);
  const valid=()=>body.isConnected&&panel92.open&&window.onlineMode91&&window.ucOnline91.profile()?.id===uid;let busy=false;
  const events={collect:['Titanium Rush',tr('Raccogli titanio in 3 settori distinti','Collect titanium in 3 distinct sectors')],capture:['Territory Offensive',tr('Conquista 3 settori distinti','Capture 3 distinct sectors')],upgrade:['Network Expansion',tr('Potenzia 2 torri distinte','Upgrade 2 distinct towers')]};
  async function load(claim=null){if(busy)return;busy=true;refresh.disabled=true;const old=body.querySelector('button');if(old)old.disabled=true;status.textContent=tr('Sincronizzazione…','Synchronizing…');
@@ -932,8 +936,8 @@ function openSeason133(){
  const uid=window.ucOnline91.profile().id,en=document.documentElement.lang==='en',tr=(it,eng)=>en?eng:it;
  ++intelEpoch919;++rankEpoch915;++progressEpoch98;
  const box=$('detail92'),el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;e.translate=false;return e};
- const title=el('h2','Faction War · '+tr('Stagione','Season')),status=el('p','','rankStatus915'),summary=el('div','','battleSummary952'),list=el('div','','networkList954'),nav=el('div','','rankTabs915'),prev=el('button',tr('Precedente','Previous')),next=el('button',tr('Successiva','Next')),back=el('button',tr('Dominio territoriale','Territorial control')),refresh=el('button',tr('Aggiorna','Refresh'));
- nav.append(prev,next,refresh);box.replaceChildren(title,status,summary,list,nav,back);show92('detail92',true);back.onclick=openFactionWar957;
+ const title=el('h2','Faction War · '+tr('Stagione','Season')),status=el('p','','rankStatus915'),summary=el('div','','battleSummary952'),list=el('div','','networkList954'),nav=el('div','','rankTabs915'),prev=el('button',tr('Precedente','Previous')),next=el('button',tr('Successiva','Next')),refresh=el('button',tr('Aggiorna','Refresh'));
+ nav.append(prev,next,refresh);box.replaceChildren(title,status,summary,list,nav);show92('detail92',openFactionWar957);
  let selected=null,epoch=0,current=1;
  const valid=()=>list.isConnected&&panel92.open&&window.ucOnline91.profile()?.id===uid;
  async function load(n){const id=++epoch;status.textContent=tr('Sincronizzazione…','Synchronizing…');prev.disabled=next.disabled=refresh.disabled=true;
@@ -961,7 +965,7 @@ function openFactionWar957(){
  bar.setAttribute('aria-label','Distribuzione territoriale');for(const r of rows){const segment=el('div');segment.style.width=(total?100*r.towers/total:0)+'%';segment.style.background=colors[r.id];segment.title=r.name+' · '+r.towers+' torri';bar.append(segment)}
  list.append(el('h3',!total?'Nessun territorio conquistato':leaders.length>1?'Parità in testa: '+leaders.map(r=>r.name).join(' · '):'Fazione dominante: '+leader.name));
  for(const r of rows){const row=el('article','','networkRow954 warRow957');row.style.setProperty('--warColor',colors[r.id]);const head=el('div','','defenseHead955'),pct=total?100*r.towers/total:0,p=el('progress');p.max=100;p.value=pct;p.setAttribute('aria-label','Dominio '+r.name);head.append(el('strong','#'+(1+rows.filter(x=>x.towers>r.towers).length)+' '+r.name+(r.id===faction?' · Tu':'')),el('strong',pct.toFixed(1)+'%'));row.append(head,p,el('small',r.towers+' punti · '+r.towers+' torri'+(r.agents!==null?' · '+r.agents+' agenti':'')+(r.xp!==null?' · '+r.xp.toLocaleString('it-IT')+' XP':'')));list.append(row)}
- const above=rows.filter(r=>r.towers>mine.towers).at(-1);objective.append(el('h3','Obiettivo di fazione'),el('strong',above?'Supera '+above.name:total?(leaders.length>1?'Conquista il primato':'Mantieni il dominio'):'Conquista il primo territorio'),el('small',above?'Servono almeno '+(above.towers-mine.towers+1)+' torri aggiuntive, a punteggi avversari invariati.':'Espandi la rete conquistando settori adiacenti.'));const go=el('button','Apri Territory Network');go.onclick=openNetwork954;objective.append(go,el('small','Dominio territoriale: 1 torre controllata = 1 punto. I punti stagionali sono separati.'));
+ const above=rows.filter(r=>r.towers>mine.towers).at(-1);objective.append(el('h3','Obiettivo di fazione'),el('strong',above?'Supera '+above.name:total?(leaders.length>1?'Conquista il primato':'Mantieni il dominio'):'Conquista il primo territorio'),el('small',above?'Servono almeno '+(above.towers-mine.towers+1)+' torri aggiuntive, a punteggi avversari invariati.':'Espandi la rete conquistando settori adiacenti.'));const go=el('button','Apri Territory Network');go.onclick=()=>{openNetwork954();setBack185(openFactionWar957)};objective.append(go,el('small','Dominio territoriale: 1 torre controllata = 1 punto. I punti stagionali sono separati.'));
  }
  async function load(){const id=++epoch,area=scope.value;refresh.disabled=true;status.textContent='Sincronizzazione…';try{let raw;if(!online){raw=teams.map((_,i)=>({faction:i,towers:Object.values(state8.cells).filter(t=>t.owner===i).length}))}else if(area==='world'){raw=(await window.ucOnline91.rankings('territories')).factions}else{const c=atlas7.getCenter();raw=(await window.ucOnline91.geoRankings(area,c.lat,c.lng)).factions}if(!valid()||id!==epoch)return;status.textContent=online?'Online · '+(area==='world'?'Dominio mondiale':area==='local'?'Raggio 25 km dal centro mappa':'Dominio nazionale')+' · Torri attualmente controllate':'Offline · Solo torri salvate nella partita locale, non una guerra multiplayer';render(raw)}catch(e){if(valid()&&id===epoch){status.textContent='Dati non disponibili: '+e.message;summary.replaceChildren();bar.replaceChildren();list.replaceChildren();objective.replaceChildren()}}finally{if(id===epoch)refresh.disabled=false}}
  scope.onchange=load;refresh.onclick=load;load();

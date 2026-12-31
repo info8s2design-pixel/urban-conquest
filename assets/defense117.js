@@ -126,7 +126,14 @@ window.ucDefense117=(()=>{
    guardian_drone:['Intercetta gli attacchi in arrivo.','Intercepts incoming attacks.'],
    aegis_fortress:['Fornisce uno scudo avanzato.','Provides an advanced shield.']
   };
+  const towerBack185=towerKey?shell.querySelector('.towerBack185'):null;
+  if(towerBack185)towerBack185.onclick=()=>{
+   if(busy)return;
+   if(choosing){choosing=false;prev=null}else selected=null;
+   draw();
+  };
   function draw(){
+   if(towerBack185)towerBack185.hidden=!choosing&&!selected;
    const {units,summary,alerts,allow,mine,level,titanium}=state;
    root.replaceChildren(feedback);
    const here=units.filter(x=>k&&x.sector===k),slots=Math.min(5,level||0),localOK=!!(towerKey&&k===towerKey&&allow&&current()===k&&goal7?.sector===k&&shell.open&&!fight7);
@@ -177,7 +184,7 @@ window.ucDefense117=(()=>{
   b.hidden=!!fight7||!k||k!==current()||state8.cells[k]?.owner!==faction;
   if(!b.hidden){b.translate=false;b.textContent=tr('Gestisci difese','Manage defenses');b.onclick=()=>open(k)}
  }
- function open(k){if(!k||k!==current()||goal7?.sector!==k||fight7||state8.cells[k]?.owner!==faction)return;let dialog=$('defDialog122');if(dialog?.open)return;if(dialog)dialog.remove();dialog=el('dialog','','defDialog122');dialog.id='defDialog122';const head=el('header');const close=button('×',()=>dialog.close());close.setAttribute('aria-label',tr('Chiudi gestione difese','Close defense management'));head.append(el('strong',tr('Gestione difese','Defense management')),close);dialog.append(head);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();mount(dialog,k)('tower');}
+ function open(k){if(!k||k!==current()||goal7?.sector!==k||fight7||state8.cells[k]?.owner!==faction)return;let dialog=$('defDialog122');if(dialog?.open)return;if(dialog)dialog.remove();dialog=el('dialog','','defDialog122');dialog.id='defDialog122';const head=el('header');const close=button('×',()=>dialog.close());close.setAttribute('aria-label',tr('Chiudi gestione difese','Close defense management'));const back185=button('',()=>{});back185.className='towerBack185';back185.hidden=true;back185.append($('radarBack138').querySelector('svg').cloneNode(true));back185.setAttribute('aria-label',tr('Indietro','Back'));head.append(el('strong',tr('Gestione difese','Defense management')),back185,close);dialog.append(head);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();mount(dialog,k)('tower');}
  function fx(host,id,team){
   if(!catalog[id]||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const box=el('div','','field117 '+id);box.style.color=paint8(team);host.append(box);
