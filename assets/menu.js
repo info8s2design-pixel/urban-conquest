@@ -181,7 +181,7 @@ function renderProgress98(p){
 let rankView915='agents',rankSort915='xp',rankEpoch915=0,rankScope921='world';
 function openRankings915(){
  if(!window.onlineMode91||!window.ucOnline91.profile())return;
- ++progressEpoch98;active81(3);const epoch=++rankEpoch915,box=$('detail92');
+ ++progressEpoch98;active81(4);const epoch=++rankEpoch915,box=$('detail92');
  box.replaceChildren();
  const el=(tag,txt,cls)=>{const node=document.createElement(tag);if(txt!==undefined)node.textContent=txt;if(cls)node.className=cls;return node};
  hub916(box,true);
@@ -219,7 +219,7 @@ function hub916(box,ranking){
  const heading=document.createElement('h2');heading.textContent=ranking?'Classifiche':'Clan';
  const art=document.createElement('div');emblem916(art,ranking);
  box.replaceChildren(heading,art);
- if(ranking){const back=document.createElement('button');back.type='button';back.className='clanReturn992';back.textContent='Torna al clan';back.onclick=openClan916;box.append(back)}
+ if(ranking){const back=document.createElement('button');back.type='button';back.className='clanReturn992';back.textContent='Torna al profilo';back.onclick=openProfile923;box.append(back)}
 }
 function openClan916(){
  if(!window.onlineMode91||!window.ucOnline91.profile())return;
@@ -234,7 +234,7 @@ function openClan916(){
   body.replaceChildren();status.textContent='';
   const tabs=add(body,'div','','rankTabs915');
   for(const [label,v] of [['Crea clan',true],['Entra con tag',false]])button(tabs,label,()=>form(v)).setAttribute('aria-pressed',String(create===v));
-  tabs.classList.add('clanActions992');button(tabs,'Classifiche',openRankings915);
+  tabs.classList.add('clanActions992');
   const f=add(body,'form','','clanForm972');
   function input(label,example,max){
    const el=add(add(f,'label',label),'input');el.maxLength=max;el.placeholder=example;el.required=true;el.autocomplete='off';return el
@@ -252,7 +252,7 @@ function openClan916(){
  function render(c){
   body.replaceChildren();status.textContent='';
   if(!c.tag)return form(true);
-  const actions=add(body,'div','','rankTabs915 clanActions992');button(actions,'Il tuo clan',()=>render(c)).setAttribute('aria-pressed','true');button(actions,'Classifiche',openRankings915);add(body,'h2','['+c.tag+'] '+c.name).setAttribute('translate','no');
+  add(body,'h2','['+c.tag+'] '+c.name).setAttribute('translate','no');
   const role=r=>({leader:'Leader',deputy:'Vice leader',member:'Membro'}[r]||'Membro');
   add(body,'p',role(c.role)+' · '+c.members.length+' agenti');
   const stats=add(body,'div','','clanStats918');
@@ -455,7 +455,7 @@ function openProfile923(){
  const account=el('button','Gestisci account');account.onclick=()=>show92('online90');
 
  const status=el('p','Sincronizzazione medaglie…','rankStatus915'),body=el('div','','badges923');
- const evolution=el('div','','profileEvolution973');box.append(title,evolution,account,status,body);show92('detail92');renderEvolution953(evolution,p);
+ const evolution=el('div','','profileEvolution973');const rankings=el('button','Classifiche','profileRanks182');rankings.type='button';rankings.onclick=openRankings915;box.append(title,evolution,rankings,account,status,body);show92('detail92');renderEvolution953(evolution,p);
  const valid=()=>epoch===badgeEpoch923&&window.onlineMode91&&panel92.open&&!box.hidden&&body.isConnected;
  const seasonal=el('section','','seasonRewards136');box.append(seasonal);seasonalMedals136(seasonal,valid);
  const labels={walk:'Esplorazione',capture:'Conquista',victory:'Combattimento',defense:'Difesa',resource:'Risorse',level:'Esperienza',days:'Fedeltà',founder:'Leadership',clan:'Collaborazione'};
