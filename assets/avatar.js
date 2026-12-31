@@ -105,10 +105,11 @@ V.onpointerdown=e=>{
 }
 V.onpointermove=e=>{if(grab!==null){angle+=(e.clientX-grab)*.012;grab=e.clientX}}
 V.onlostpointercapture=()=>grab=null
+R.domElement.addEventListener('webglcontextrestored',()=>{redraw6();window.avatarLocate152?.()});
 function tick6(t){
  requestAnimationFrame(tick6)
  if(document.hidden||((P6.hidden||V.classList.contains('art96'))&&!(window.gpsActive7&&window.gpsActive7()))||!robot)return
- if(t-last<1000/(window.ucPerf946?.fps()||60)-1)return
+ if(t-last<1000/(gpsView94&&!window.avatarMotion152?.moving(t)&&!window.avatarFlying174?.()?Math.min(24,window.ucPerf946?.fps()||60):(window.ucPerf946?.fps()||60))-1)return
  let dt=Math.min(.05,(t-last)/1000);last=t
  let map=mode6===2,step=map?to.distanceTo(pos):0,moving=gpsView94?!!window.avatarMotion152?.moving(t):mode6===1||step>.001
  if(step>.001){yaw=Math.atan2(to.x-pos.x,to.z-pos.z);pos.lerp(to,Math.min(1,.88*dt/step))}

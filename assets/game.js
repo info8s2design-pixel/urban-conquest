@@ -41,6 +41,7 @@ window.avatarAngle152=()=>{
  return motion152.angle(atlas7?.getBearing()||0)
 };
 window.avatarLocate152=()=>locate7();
+window.avatarFlying174=()=>!!flight166?.raf||!!atlas7?.isMoving();
 function info7(t){W7('notice7').classList.remove('detail132');W7('notice7').textContent=t}
 function source7(name,features){if(atlas7&&atlas7.getSource(name))atlas7.getSource(name).setData({type:'FeatureCollection',features})}
 function feat7(type,coordinates,properties={}){return {type:'Feature',geometry:{type,coordinates},properties}}
@@ -138,12 +139,64 @@ function revealMap979(token){
 }
 function showGPSStartup9461(){W7('gpsStartupStatus9461').textContent='Ricerca del segnale satellitare…';W7('gpsStartup9461').hidden=false}
 function cancelGPSStartup9461(){if(watch7!==null)stop7();hideGPSStartup9461();if(atlas7&&!fix7)atlas7.jumpTo({center:[0,20],zoom:2,pitch:0,bearing:0});remember81();info7('Esplora la mappa · Attiva GPS per giocare.')}
+let lost174=null,retry174=0,lastRecovery174=-Infinity;
+function notice174(){
+ const flag=W7('flag7');flag.hidden=false;
+ flag.textContent=document.documentElement.lang==='en'?'Graphics interrupted · Restoring map…':'Grafica interrotta · Ripristino mappa…'
+}
+function recover174(){
+ clearTimeout(retry174);
+ if(!live7||document.hidden||!atlas7)return;
+ if(!lost174){
+  atlas7.resize();atlas7.triggerRepaint();
+  if(ready7)settleMap1003();
+  return
+ }
+ const old=lost174;
+ if(old!==atlas7)return;
+ if(fight7||starting151){retry174=setTimeout(recover174,3000);return}
+ const wait=15000-(performance.now()-lastRecovery174);
+ if(wait>0){retry174=setTimeout(recover174,wait);return}
+ lastRecovery174=performance.now();
+ const view={center:old.getCenter().toArray(),zoom:old.getZoom(),pitch:old.getPitch(),bearing:old.getBearing()};
+ ready7=false;lost174=null;
+ clearTimeout(mapSettle1003);clearTimeout(window.geoSync925);
+ window.ucLandmarks980?.reset();
+ try{old.remove()}catch(err){console.warn('Map cleanup',err)}
+ atlas7=null;mapTower967=null;
+ signature8=gridState8=supplySignature956='';supplyRenderAt958=0;
+ W7('world').classList.remove('mapMoving1003');
+ createMap174(view)
+}
+function watchMap174(map){
+ map.on('webglcontextlost',()=>{
+  if(map!==atlas7)return;
+  console.warn('Urban Conquest: map WebGL context lost');
+  lost174=map;ready7=false;notice174();
+  clearTimeout(retry174);retry174=setTimeout(recover174,5000)
+ });
+ map.on('webglcontextrestored',()=>{
+  if(lost174!==map)return;
+  clearTimeout(retry174);retry174=setTimeout(recover174,100)
+ })
+}
+function wake174(){
+ if(!live7||document.hidden)return;
+ clearTimeout(retry174);retry174=setTimeout(recover174,180)
+}
+window.addEventListener('pageshow',wake174);
+window.addEventListener('focus',wake174);
+document.addEventListener('visibilitychange',wake174);
 function enter7(){
  theme95();change6(0);live7=true;P6.hidden=true;W7('world').hidden=false
- read7();if(atlas7){atlas7.resize();rebuild8();return}
+ read7();if(atlas7){if(lost174)wake174();else{atlas7.resize();rebuild8()}return}
+ createMap174()
+}
+function createMap174(view={}){
  try{
- atlas7=new maplibregl.Map({container:'atlas',style:style7(),center:[0,20],zoom:2,minZoom:2,maxZoom:20,pitch:0,bearing:0,attributionControl:false,renderWorldCopies:true,fadeDuration:0})
- atlas7.on('load',setup7);atlas7.on('idle',check7);atlas7.on('move',locate7)
+ atlas7=new maplibregl.Map({container:'atlas',style:style7(),center:[0,20],zoom:2,minZoom:2,maxZoom:20,pitch:0,bearing:0,attributionControl:false,renderWorldCopies:true,fadeDuration:0,...view})
+ watchMap174(atlas7)
+ atlas7.on('load',()=>{if(!lost174){setup7();settleMap1003()}});atlas7.on('idle',check7);atlas7.on('move',locate7)
  atlas7.on('movestart',()=>{clearTimeout(mapSettle1003);W7('world').classList.add('mapMoving1003')});atlas7.on('moveend',()=>{W7('world').classList.remove('mapMoving1003');settleMap1003()});
  atlas7.on('dragstart',pause82);atlas7.on('zoomstart',e=>{if(e.originalEvent)pause82()})
  atlas7.on('dragend',pause82)
@@ -511,7 +564,7 @@ function setupTowerLayer967(){
  if(!this.map.isMoving())model.userData.tick969(now);
  this.camera.projectionMatrix.multiplyMatrices(this.matrix,model.userData.mapTransform968);if(!frustum.setFromProjectionMatrix(this.camera.projectionMatrix).intersectsSphere(model.geometry.boundingSphere))continue;
  model.visible=true;this.camera.projectionMatrixInverse.copy(this.camera.projectionMatrix).invert();this.renderer.render(this.scene,this.camera);model.visible=false;}
- if(!this.map.isMoving()&&!towers969.quiet&&window.ucPerf946?.effective()!=='low'&&!this.timer969&&!document.hidden&&!fight7)this.timer969=setTimeout(()=>{this.timer969=0;if(this.ready&&live7&&!document.hidden&&!fight7)this.map.triggerRepaint()},125);
+ if(ready7&&live7&&!this.map.isMoving()&&!towers969.quiet&&window.ucPerf946?.effective()!=='low'&&!this.timer969&&!document.hidden&&!fight7)this.timer969=setTimeout(()=>{this.timer969=0;if(this.ready&&live7&&!document.hidden&&!fight7)this.map.triggerRepaint()},125);
  },
  pick169(point){
   if(!this.ready||this.map.getPitch()<15||!this.models.length)return null;
