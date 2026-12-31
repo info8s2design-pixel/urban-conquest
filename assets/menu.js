@@ -196,7 +196,7 @@ function openRankings915(){
  const status=el('p','Sincronizzazione classifica mondiale…','rankStatus915');status.setAttribute('role','status');
  const content=el('div',undefined,'rankList915');box.append(status,content);
  const reload=el('button','Aggiorna classifiche','rankReload915');reload.type='button';reload.onclick=openRankings915;box.append(reload);
- const valid=()=>epoch===rankEpoch915&&window.onlineMode91&&panel92.open&&!box.hidden&&page81===3&&content.isConnected;
+ const valid=()=>epoch===rankEpoch915&&window.onlineMode91&&panel92.open&&!box.hidden&&page81===4&&content.isConnected;
  const fmt=n=>Number(n||0).toLocaleString('it-IT');
  function agent(a){const row=el('article',undefined,'rankRow915 agentRanking162'+(a.is_me?' rankMe915':''));row.style.setProperty('--rankColor',colors[a.faction]||'#b9d1df');const pos=el('strong','#'+fmt(a.position),'rankPos915');const who=el('div',undefined,'rankWho915');const crest=rankBadge953(agentRank953(a.level),a.faction);who.append(el('strong',safe916(a.agent_name)+(a.is_me?' · Tu':'')),el('small',(teams[a.faction]||'—')+' · LV '+fmt(a.level)+' · '+agentRank953(a.level)[1]));const score=el('div',undefined,'rankScore915');score.append(el('strong',fmt(rankSort915==='xp'?a.xp:a.towers)+(rankSort915==='xp'?' XP':' torri')),el('small',fmt(rankSort915==='xp'?a.towers:a.xp)+(rankSort915==='xp'?' torri':' XP')));row.append(pos,crest,who,score);return row}
  show92('detail92');
@@ -409,7 +409,7 @@ function renderGeo921(box,epoch){
  for(const [id,label] of [['agents','Agenti'],['factions','Fazioni'],['clans','Clan']]){const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(rankView915===id));b.onclick=()=>{rankView915=id;openRankings915()};tabs.append(b)}
  const status=el('p','Sincronizzazione…','rankStatus915'),list=el('div','','rankList915'),reload=el('button','Aggiorna classifiche');
  reload.onclick=openRankings915;box.append(tabs,status,list,reload);show92('detail92');
- const valid=()=>epoch===rankEpoch915&&window.onlineMode91&&panel92.open&&!box.hidden&&page81===3&&list.isConnected;
+ const valid=()=>epoch===rankEpoch915&&window.onlineMode91&&panel92.open&&!box.hidden&&page81===4&&list.isConnected;
  if(!center){status.textContent='Apri la mappa prima di consultare le classifiche locali.';return}
  const fmt=n=>Number(n||0).toLocaleString('it-IT');
  function row(name,sub,score,color,me=false){const r=el('article','','rankRow915'+(me?' rankMe915':''));r.style.setProperty('--rankColor',color||'var(--team)');const who=el('div','','rankWho915');who.append(el('strong',name),el('small',sub));r.style.gridTemplateColumns='minmax(0,1fr) auto';r.append(who,el('strong',score,'rankScore915'));return r}
