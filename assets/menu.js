@@ -186,7 +186,7 @@ function openRankings915(){
  const el=(tag,txt,cls)=>{const node=document.createElement(tag);if(txt!==undefined)node.textContent=txt;if(cls)node.className=cls;return node};
  hub916(box,true);
  const scopes=el('div',undefined,'geoScopes921');
- for(const [id,label] of [['world','Mondiale'],['country','Nazionale'],['local','Zona 25 km']]){const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(rankScope921===id));b.onclick=()=>{rankScope921=id;if(id==='world'&&rankView915==='clans')rankView915='agents';openRankings915()};scopes.append(b)}
+ for(const [id,label] of [['world','Mondiale'],['country','Nazionale'],['local','Zona 25 km']]){const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(rankScope921===id));b.onclick=()=>{rankScope921=id;openRankings915()};scopes.append(b)}
  box.append(scopes);
  if(rankScope921!=='world')return renderGeo921(box,epoch);
  const tabs=el('div',undefined,'rankTabs915');
@@ -221,10 +221,43 @@ function hub916(box,ranking){
  box.replaceChildren(heading,art);
  if(ranking){const back=document.createElement('button');back.type='button';back.className='clanReturn992';back.textContent='Torna al profilo';back.onclick=openProfile923;box.append(back)}
 }
+let clanScope184='world',clanSort184='xp';
+async function clanRanks184(){
+ if(!window.onlineMode91||!window.ucOnline91.profile())return;
+ active81(3);
+ const epoch=++rankEpoch915,box=$('detail92'),scope=clanScope184,world=scope==='world';
+ const en=document.documentElement.lang==='en',tr=(it,eng)=>en?eng:it;
+ const el=(tag,label='',cls='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=label;return n};
+ const btn=(label,fn,cls='')=>{const b=el('button',label,cls);b.type='button';b.onclick=fn;return b};
+ const tabs=(items,value,update,cls)=>{const group=el('div','',cls);for(const [v,label] of items){const b=btn(label,()=>{update(v);clanRanks184()});b.setAttribute('aria-pressed',String(v===value));group.append(b)}box.append(group)};
+ box.replaceChildren(el('h2',tr('Classifiche clan','Clan rankings')),btn(tr('Torna al clan','Back to clan'),openClan916,'clanReturn992'));
+ tabs([['world',tr('Mondiale','Global')],['country',tr('Nazionale','National')],['local',tr('Zona 25 km','Within 25 km')]],scope,v=>clanScope184=v,'geoScopes921');
+ if(world)tabs([['xp',tr('Per XP','By XP')],['territories',tr('Per torri','By towers')]],clanSort184,v=>clanSort184=v,'rankTabs915');
+ const status=el('p',tr('Sincronizzazione…','Syncing…'),'rankStatus915'),list=el('div','','rankList915');
+ box.append(status,list,btn(tr('Aggiorna classifiche','Refresh rankings'),clanRanks184,'rankReload915'));show92('detail92');
+ const valid=()=>epoch===rankEpoch915&&window.onlineMode91&&panel92.open&&!box.hidden&&page81===3&&list.isConnected;
+ const center=!world&&atlas7&&atlas7.getCenter();
+ if(!world&&!center){status.textContent=tr('Apri prima la mappa.','Open the map first.');return}
+ try{
+ const r=world?await window.ucOnline91.clanRankings(clanSort184):await window.ucOnline91.geoRankings(scope,center.lat,center.lng);
+ if(!valid())return;
+ const fmt=n=>Number(n||0).toLocaleString(en?'en-US':'it-IT');
+ const row=(c,pos)=>{
+ const card=el('article','','rankFaction915'+(c.is_me?' rankMe915':''));
+ const title=el('strong','#'+pos+' · ['+c.tag+'] '+c.name);title.translate=false;
+ card.append(title,el('small',world?fmt(c.members)+tr(' membri',' members')+' · '+fmt(c.towers)+tr(' torri',' towers')+' · '+fmt(c.xp)+' XP':fmt(c.agents)+tr(' agenti',' agents')+' · '+fmt(c.towers)+tr(' torri',' towers')));
+ list.append(card)};
+ status.textContent=world?tr('Classifica mondiale','Global rankings'):(scope==='country'?r.country||tr('Nazionale','National'):tr('Raggio di 25 km dal centro mappa','25 km from map center'))+' · '+tr('Per torri','By towers');
+ if(world&&r.me){list.append(el('h3',tr('Il tuo clan','Your clan')));row(r.me,r.me.position)}
+ if(!r.clans.length){list.append(el('p',tr('Nessun clan in classifica.','No ranked clans yet.')));return}
+ list.append(el('h3','Top 50'));r.clans.forEach((c,i)=>row(c,i+1));
+ }catch(e){if(valid())status.textContent=tr('Classifiche non disponibili. Riprova.','Rankings unavailable. Try again.')}
+}
 function openClan916(){
  if(!window.onlineMode91||!window.ucOnline91.profile())return;
  ++progressEpoch98;active81(3);const epoch=++rankEpoch915,box=$('detail92');
  hub916(box,false);
+ const ranks184=document.createElement('button');ranks184.type='button';ranks184.className='clanReturn992';ranks184.textContent=document.documentElement.lang==='en'?'Clan rankings':'Classifiche clan';ranks184.onclick=clanRanks184;box.append(ranks184);
  const add=(parent,tag,text='',cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=text;parent.append(el);return el};
  const body=add(box,'div','','body916'),status=add(box,'p','','rankStatus915');status.setAttribute('role','status');
  const button=(parent,label,fn)=>{const b=add(parent,'button',label);b.type='button';b.onclick=fn;return b};
@@ -405,8 +438,8 @@ function renderGeo921(box,epoch){
  const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.textContent=txt;e.className=cls;return e};
  const center=atlas7&&atlas7.getCenter();
  const note=el('p',scope==='country'?'Nazione del centro della mappa · confini semplificati':'Zona di gioco · raggio di 25 km dal centro della mappa','rankStatus915');box.append(note);
- const tabs=el('div','','geoScopes921');
- for(const [id,label] of [['agents','Agenti'],['factions','Fazioni'],['clans','Clan']]){const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(rankView915===id));b.onclick=()=>{rankView915=id;openRankings915()};tabs.append(b)}
+ const tabs=el('div','','rankTabs915');
+ for(const [id,label] of [['agents','Agenti'],['factions','Fazioni']]){const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(rankView915===id));b.onclick=()=>{rankView915=id;openRankings915()};tabs.append(b)}
  const status=el('p','Sincronizzazione…','rankStatus915'),list=el('div','','rankList915'),reload=el('button','Aggiorna classifiche');
  reload.onclick=openRankings915;box.append(tabs,status,list,reload);show92('detail92');
  const valid=()=>epoch===rankEpoch915&&window.onlineMode91&&panel92.open&&!box.hidden&&page81===4&&list.isConnected;
@@ -418,7 +451,7 @@ function renderGeo921(box,epoch){
  note.textContent=scope==='country'?(r.country||'Nazione')+' · confini semplificati':(r.country?r.country+' · ':'')+'Zona di 25 km dal centro mappa';
  status.textContent=fmt(r.total_agents)+' agenti · '+fmt(r.total_territories)+' territori';
  if(rankView915==='agents'){list.append(el('h3','La tua posizione'));if(r.me)list.append(row('#'+r.me.position+' · '+safe916(r.me.agent_name),(teams[r.me.faction]||'—')+' · LV '+r.me.level,fmt(r.me.towers)+' torri',colors[r.me.faction],true));else list.append(el('p','Non controlli ancora territori in questa zona.'));list.append(el('h3','Top 50 · Torri'));for(const a of r.agents)list.append(row('#'+a.position+' · '+safe916(a.agent_name),(teams[a.faction]||'—')+' · LV '+a.level,fmt(a.towers)+' torri',colors[a.faction],a.is_me))}
- else if(rankView915==='clans'){for(const [i,c] of r.clans.entries())list.append(row((i+1)+'. ['+c.tag+'] '+c.name,fmt(c.agents)+' agenti',fmt(c.towers)+' torri'))}
+
  else for(const [i,f] of r.factions.entries()){const item=el('article','','rankFaction915');item.style.setProperty('--rankColor',colors[f.faction]);const head=el('div','','rankFactionHead915');head.append(el('strong',(i+1)+'. '+teams[f.faction]),el('strong',fmt(f.share)+'%'));const bar=el('progress');bar.max=100;bar.value=Number(f.share)||0;item.append(head,bar,el('small',fmt(f.towers)+' torri · '+fmt(f.agents)+' agenti'));list.append(item)}
  if(!r.total_territories)list.append(el('p','Nessun territorio conquistato nella zona.'));
  list.append(el('small','Classifiche geografiche per torri attualmente controllate. Dati geografici: Natural Earth.'));
