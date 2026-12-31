@@ -1,3 +1,34 @@
+window.shopConfirm176=function({name,level=0,fee,balance,detail,valid,accept}){
+ if(document.getElementById('shopConfirm176')||!valid())return;
+ const en=document.documentElement.lang==='en',tr=(it,eng)=>en?eng:it;
+ const money=n=>Number(n).toLocaleString(en?'en-US':'it-IT')+' Ti';
+ const dlg=document.createElement('dialog');dlg.id='shopConfirm176';
+ dlg.setAttribute('aria-labelledby','title176');
+ const add=(tag,txt,cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=txt;dlg.append(el);return el};
+ add('div',tr('ARSENALE · ','ARSENAL · ')+(level?tr('POTENZIAMENTO','UPGRADE'):tr('ACQUISTO','PURCHASE')),'cap176');
+ add('h2',name).id='title176';
+ if(level){
+  add('p',tr('Dal livello ','From level ')+level+tr(' al livello ',' to level ')+(level+1),'level176');
+  if(detail)add('p',detail,'detail176')
+ }
+ for(const [label,value] of [[tr('Saldo attuale','Current balance'),balance],[tr('Costo','Cost'),fee],[tr('Saldo dopo la conferma','Remaining balance'),balance-fee]]){
+  const row=add('div','','row176'),num=document.createElement('strong');num.textContent=money(value);row.append(label,num)
+ }
+ const cancel=add('button',tr('Annulla','Cancel'),'cancel176');
+ const ok=add('button',(level?tr('Potenzia','Upgrade'):tr('Acquista','Buy'))+' · '+money(fee),'ok176');
+ cancel.type=ok.type='button';cancel.autofocus=true;
+ let done=false;
+ function finish(yes){
+  if(done)return;done=true;dlg.close();dlg.remove();
+  if(yes&&valid())accept()
+ }
+ ok.disabled=!(balance>=fee&&fee>=0);
+ cancel.onclick=()=>finish(false);ok.onclick=()=>finish(true);
+ dlg.oncancel=e=>{e.preventDefault();finish(false)};
+ dlg.onclose=()=>dlg.remove();
+ dlg.onkeydown=e=>e.stopPropagation();
+ document.body.append(dlg);dlg.showModal()
+};
 window.ucDefense117=(()=>{
  const tr=(it,en)=>document.documentElement.lang==='en'?en:it;
  const catalog={
@@ -116,8 +147,8 @@ window.ucDefense117=(()=>{
     const own=units.filter(x=>x.own&&x.kind===id);if(view==='inventory'&&!own.length)continue;
     const card=el('article','','arsenalCard973');card.dataset.defense=id;card.dataset.active=String(own.some(x=>x.sector));
     const art=el('div','','arsenalArt973');art.append(image(id));card.append(el('small',tr('DIFESA','DEFENSE'),'arsenalType973'),art,el('strong',name+' ×'+own.length));if(view==='shop')card.append(el('small',tr('Livello iniziale I / V','Starting level I / V'),'shopLevel116'),meter122(1),el('small',tr(...descriptions[id])),el('small',stats(id,1)));
-    if(view==='shop'){card.append(button(tr('Acquista','Buy')+' · '+price+' Ti',()=>{if(confirm(name+' · '+price+' Ti?'))run('buy',crypto.randomUUID(),id)},titanium<price));if(titanium<price)card.append(el('small',tr('Mancano ','Need ')+(price-titanium)+' Ti','defShort124'))}
-    else for(const x of own){card.append(el('small',tr('Livello ','Level ')+roman[x.lv]+' / V','shopLevel116'),meter122(x.lv),el('small',stats(id,x.lv)),el('small',x.sector?tr('Installato','Installed')+' · '+place(x.sector):tr('Disponibile','Available')));if(x.sector&&x.lv<5)card.append(el('small',tr('Rimuovi dalla torre per potenziare','Remove from tower to upgrade')));if(!x.sector&&x.lv<5)card.append(button(tr('Potenzia','Upgrade')+' · '+cost[x.lv]+' Ti',()=>{if(confirm(name+' · '+cost[x.lv]+' Ti?'))run('upgrade',x.id,null,x.lv)},titanium<cost[x.lv]));}
+    if(view==='shop'){card.append(button(tr('Acquista','Buy')+' · '+price+' Ti',()=>{window.shopConfirm176({name,fee:price,balance:titanium,valid,accept:()=>run('buy',crypto.randomUUID(),id)})},titanium<price));if(titanium<price)card.append(el('small',tr('Mancano ','Need ')+(price-titanium)+' Ti','defShort124'))}
+    else for(const x of own){card.append(el('small',tr('Livello ','Level ')+roman[x.lv]+' / V','shopLevel116'),meter122(x.lv),el('small',stats(id,x.lv)),el('small',x.sector?tr('Installato','Installed')+' · '+place(x.sector):tr('Disponibile','Available')));if(x.sector&&x.lv<5)card.append(el('small',tr('Rimuovi dalla torre per potenziare','Remove from tower to upgrade')));if(!x.sector&&x.lv<5)card.append(button(tr('Potenzia','Upgrade')+' · '+cost[x.lv]+' Ti',()=>{window.shopConfirm176({name,level:x.lv,fee:cost[x.lv],balance:titanium,detail:stats(id,x.lv+1),valid,accept:()=>run('upgrade',x.id,null,x.lv)})},titanium<cost[x.lv]));}
     grid.append(card)
    }
   }

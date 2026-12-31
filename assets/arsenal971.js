@@ -165,8 +165,8 @@ window.openShop116=window.openArsenal971=()=>{
     const desc=make('small',(device?'':ucTactical116.shotLabel(id)+' · ')+describe(id,lv),'arsenalDesc973');card.append(desc);
     if(id===assistant)card.append(make('small',tr('I Settori · II Difesa · III Luoghi e risorse · IV Reti · V Strategia','I Sectors · II Defense · III Landmarks and resources · IV Networks · V Strategy')));
     const b=button(active?(id===drone||id===assistant?tr('Attivo','Active'):tr('Equipaggiato','Equipped')):owned?tr('Equipaggia','Equip'):tr('Acquista','Buy')+' · '+fmt(price)+' Ti',()=>{
-     if(!owned&&!confirm(tr('Acquistare ','Buy ')+name+' · '+fmt(price)+' Ti?'))return;
-     load(owned?'equip':id===assistant?'buy_device':'buy',id)
+     if(owned)return load('equip',id);
+     window.shopConfirm176({name,fee:price,balance:r.titanium,valid,accept:()=>load(id===assistant?'buy_device':'buy',id)})
     },'buy116');
     b.disabled=!window.ucShop116Enabled||active||(!owned&&r.titanium<price);card.append(b);
     if(owned&&canLevel){
@@ -175,7 +175,7 @@ window.openShop116=window.openArsenal971=()=>{
       const gain=id===assistant?names[lv]:describe(id,lv+1);
       card.append(make('small','→ '+roman[lv+1]+' · '+gain));
       const up=button(tr('Potenzia','Upgrade')+' · '+fmt(fee)+' Ti',()=>{
-       if(confirm(name+' → '+roman[lv+1]+' · '+fmt(fee)+' Ti?'))load(id===drone||id===assistant?'upgrade_device':'upgrade',id,lv)
+       window.shopConfirm176({name,level:lv,fee,balance:r.titanium,detail:gain,valid,accept:()=>load(id===drone||id===assistant?'upgrade_device':'upgrade',id,lv)})
       },'up116');up.disabled=!window.ucShop116Enabled||r.titanium<fee;card.append(up)
      }else card.append(make('small',tr('Livello massimo','Maximum level')))
     }
